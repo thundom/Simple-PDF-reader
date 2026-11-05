@@ -378,3 +378,26 @@ rows(r"""
 页面对象已变化，请重试|The page changed; try again|ページが変更されました。再試行してください
 无法写入页面内容|Could not write the page content|ページ内容を書き込めません
 """)
+rows(r"""
+检查更新…|Check for updates…|更新を確認…
+检查更新|Check for updates|更新の確認
+自动检查更新（GitHub）|Check for updates automatically (GitHub)|更新を自動で確認（GitHub）
+无法连接 GitHub，请检查网络后重试。|Could not reach GitHub. Check your connection and try again.|GitHub に接続できません。ネットワークを確認して再試行してください。
+当前版本 {0}|Current version {0}|現在のバージョン {0}
+GitHub 上还没有发布的版本。|No release has been published on GitHub yet.|GitHub にはまだリリースがありません。
+发现新版本 {0}|Version {0} is available|新しいバージョン {0} があります
+已是最新版本（{0}）|You have the latest version ({0})|最新バージョンです（{0}）
+便携版不能自动升级，请从发布页下载新的便携版。|The portable edition cannot upgrade itself. Download the new portable edition from the release page.|ポータブル版は自動更新できません。リリースページから新しいポータブル版をダウンロードしてください。
+MSI 安装版不能自动升级。请在 Windows 设置中卸载 MSI 版，再从发布页下载 EXE 安装程序。|The MSI edition cannot upgrade itself. Uninstall it in Windows Settings, then install the EXE setup from the release page.|MSI 版は自動更新できません。Windows の設定でアンインストールし、リリースページから EXE インストーラーを入手してください。
+当前从源码运行，请用 git pull 更新。|Running from source: update with git pull.|ソースから実行中です。git pull で更新してください。
+这个版本没有安装程序，请打开发布页查看。|This release has no installer; see the release page.|このリリースにはインストーラーがありません。リリースページをご覧ください。
+正在下载 {0:.1f} / {1:.1f} MB|Downloading {0:.1f} / {1:.1f} MB|ダウンロード中 {0:.1f} / {1:.1f} MB
+立即升级|Upgrade now|今すぐ更新
+以后再说|Later|後で
+跳过此版本|Skip this version|このバージョンをスキップ
+GitHub 发布页|GitHub releases|GitHub リリース
+安装包已下载。保存修改后再次点击“立即升级”即可安装。|The installer is downloaded. Save your changes, then click Upgrade now again to install.|インストーラーをダウンロードしました。変更を保存してから、もう一度「今すぐ更新」を押してください。
+无法识别的新版本号|Unrecognized release version|リリースのバージョンを認識できません
+下载不完整，请重试|Download incomplete; try again|ダウンロードが不完全です。再試行してください
+安装包校验失败（SHA-256 不一致），已删除|Installer check failed (SHA-256 mismatch); the download was deleted|インストーラーの検証に失敗しました（SHA-256 不一致）。削除しました
+""")

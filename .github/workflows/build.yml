@@ -1,7 +1,9 @@
 name: Windows build
+# Every push builds and tests. Pushing a tag vX.Y.Z (matching version.py) also publishes a
+# GitHub release whose Simple-PDF-reader-Setup.exe the in-app updater downloads.
 on: [push, pull_request, workflow_dispatch]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -12,6 +14,15 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt pyinstaller
       - run: python -m unittest discover -s tests -v
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $version = python -c "from version import VERSION; print(VERSION)"
+          "value=$version" >> $env:GITHUB_OUTPUT
+          if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne "v$version") {
+            throw "Tag ${{ github.ref_name }} does not match version.py ($version)"
+          }
       - run: python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco app.py
       - name: Include docs and dependency license metadata
         shell: pwsh
@@ -20,7 +31,7 @@ jobs:
           python collect_licenses.py
       - name: Compile installer
         shell: pwsh
-        run: '& "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" installer.iss'
+        run: '& "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=${{ steps.version.outputs.value }}" installer.iss'
       - name: Build MSI
         run: python build_msi.py
       - name: Create portable ZIP
@@ -35,3 +46,14 @@ jobs:
         with:
           name: Simple-PDF-reader-Windows
           path: dist/
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Simple PDF reader ${{ steps.version.outputs.value }}
+          body_path: VERSION_NOTES.md
+          files: |
+            dist/Simple-PDF-reader-Setup.exe
+            dist/Simple-PDF-reader-Setup.msi
+            dist/Simple-PDF-reader-Portable.zip
+            dist/Simple PDF reader Portable.exe

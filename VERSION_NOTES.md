@@ -1,13 +1,9 @@
-# Version 0.4.0 — Interactive installer update
+# Version 0.5.0 — Edit PDF mode and online updates
 
-The desktop application is unchanged from v0.4.0. The recommended installer is now an interactive EXE wizard with destination folder selection, start menu options, an optional desktop shortcut, installation progress, and a completion-page checkbox to launch the reader.
+**Edit PDF.** The Edit PDF button now opens an editing mode similar to Acrobat's instead of a pop-up that, on Windows, opened behind the reader window. Dotted boxes mark text blocks, images, and form objects. Click text to edit it in place; position, size, colour, and alignment are kept and paragraphs re-wrap to their width. The Format panel sets font, size, colour, bold, italic, underline, and alignment; characters missing from a font fall back to an installed CJK font. Objects can be moved, resized, rotated, flipped, deleted, or replaced. The tool bar also adds text, images, and links, crops pages, and stamps headers, footers, and watermarks.
 
-The destination page is always visible, including updates. The launch action runs only when selected on the completion page and is skipped during silent installation. Installer languages are English, Simplified Chinese, and Japanese.
+**Online updates.** The reader checks GitHub Releases shortly after starting and every six hours (Preferences can turn this off; Help → Check for updates… checks on demand). Upgrade now downloads the EXE installer, verifies its size and SHA-256 digest, upgrades silently in place, and reopens the reader. Portable and MSI editions show the release page instead. This is the first version with the updater: upgrading from 0.4.0 still needs a manual install of this release.
 
-The public installer explicitly excludes the personal Google OAuth configuration and portable reading data. A configured personal build is produced separately. Public GitHub documentation, commit messages, and release descriptions are in English.
+Verification: 28 automated tests (PDF operations, the editing engine on a fictional sample letter, repeated CJK edits, the update protocol and download verification); the editing mode and the update prompt were driven in the source UI. Real Google authorization, physical printing, an end-to-end upgrade between two published releases, and HTML browser validation remain untested. See README.md for functional limits.
 
-The MSI remains a minimal package and does not provide this wizard. Before switching from an older MSI to the EXE installer, close the reader and uninstall the MSI through Windows Settings. Neither uninstaller deliberately deletes the reading-state directory.
-
-Desktop verification already completed: twelve PDF, backup-protocol, and printing-geometry tests; source UI checks in English, Chinese, and Japanese; menus, home library, navigation, panel visibility, preferences, property tabs, custom metadata round-trip, and encrypted source permission inspection. The compiled v0.4 desktop executable starts and responds.
-
-Real Google authorization, physical printing, and HTML browser end-to-end validation remain untested. See README.md for functional limits.
+The MSI remains a minimal package without the wizard or self-update. Before switching from an MSI installation to the EXE installer, close the reader and uninstall the MSI through Windows Settings. Neither uninstaller deliberately deletes the reading-state directory.

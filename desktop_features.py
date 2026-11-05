@@ -81,7 +81,7 @@ class DesktopFeatures:
         tools=menu('工具')
         for label,action,key in [('组织页面',self.page_tools_menu,'organize'),('提取页面',self.extract,'extract'),('分割 PDF',self.split_pdf,'split'),('加密 PDF',self.encrypt,'lock'),('解密另存',self.decrypt,'unlock'),('扫描和 OCR',self.ocr,'ocr'),('云端书库',self.cloud_window,'cloud'),('关联 PDF',self.default_app,'link')]: command(tools,label,action,key)
         window=menu('窗口'); command(window,'最小化',self.iconify,'minus'); command(window,'全屏',self.fullscreen,'fullscreen','F11')
-        helpmenu=menu('帮助'); command(helpmenu,'快捷键',self.shortcut_help,'keyboard'); command(helpmenu,'关于',self.about,'info')
+        helpmenu=menu('帮助'); command(helpmenu,'快捷键',self.shortcut_help,'keyboard'); command(helpmenu,'检查更新…',self.check_updates,'cloud'); command(helpmenu,'关于',self.about,'info')
 
     def goto_index(self,index):
         self.require(); self.hide_home(); self.jump_to(max(0,min(len(self.doc)-1,index)))
@@ -196,6 +196,8 @@ class DesktopFeatures:
         left=tk.BooleanVar(value=self.preferences.get('left_collapsed',False));right=tk.BooleanVar(value=self.preferences.get('right_collapsed',False))
         ttk.Checkbutton(general,text=tr('默认收起页面导航'),variable=left).pack(anchor='w',pady=8)
         ttk.Checkbutton(general,text=tr('默认收起工具栏'),variable=right).pack(anchor='w',pady=8)
+        updates=tk.BooleanVar(value=self.preferences.get('check_updates',True))
+        ttk.Checkbutton(general,text=tr('自动检查更新（GitHub）'),variable=updates).pack(anchor='w',pady=8)
         toolbar=ttk.Frame(tabs,padding=20);tabs.add(toolbar,text=tr('快捷工具栏'));visible={}
         ttk.Label(toolbar,text=tr('选择顶部快捷工具栏显示的功能')).pack(anchor='w',pady=10)
         for label,button in self.toolbar_items:
@@ -207,7 +209,7 @@ class DesktopFeatures:
         ttk.Label(advanced,text=tr('本地密码不保存；云盘仅在主动操作时连接。'),wraplength=540).pack(anchor='w',pady=10)
         def apply():
             chosen=i18n.LANGUAGES[lang.get()]
-            self.preferences.update(layout=modes[[tr(x) for x in modes].index(layout.get())],left_collapsed=left.get(),right_collapsed=right.get(),hidden_tools=[name for name,var in visible.items() if not var.get()])
+            self.preferences.update(layout=modes[[tr(x) for x in modes].index(layout.get())],left_collapsed=left.get(),right_collapsed=right.get(),check_updates=updates.get(),hidden_tools=[name for name,var in visible.items() if not var.get()])
             self.save_preferences();dialog.destroy();self.switch_language(chosen)
         ttk.Button(dialog,text=tr('保存设置'),command=lambda:self.guard(apply)).pack(pady=(0,15))
 

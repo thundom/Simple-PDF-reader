@@ -1,6 +1,6 @@
 # Simple PDF reader
 
-A free, local-first Windows PDF reader and basic editor, released under the MIT license. Version 0.4.0. The interface defaults to English and supports Simplified Chinese and Japanese. No subscription, advertisements, or telemetry.
+A free, local-first Windows PDF reader and basic editor, released under the MIT license. Version 0.5.0. The interface defaults to English and supports Simplified Chinese and Japanese. No subscription, advertisements, or telemetry.
 
 ## Downloads and installation
 
@@ -57,6 +57,14 @@ Other editing tools:
 - OCR text extraction requires a separately installed Tesseract engine and language packs.
 
 Edits are kept in memory until saved. Metadata changes are also saved through Save a copy. Keep an original copy, especially for signed documents.
+
+## Online updates
+
+The reader looks for a new version on GitHub Releases a few seconds after starting and every six hours (turn this off in Preferences), and Help → Check for updates… checks on demand. When a newer version is found it offers Upgrade now, Later, or Skip this version. Upgrade now downloads `Simple-PDF-reader-Setup.exe` to `%TEMP%\Simple-PDF-reader-update`, checks its size and the SHA-256 digest GitHub publishes, runs it with `/SILENT /SP- /RELAUNCH=1`, and closes the reader; the installer keeps the previous folder, language, and options and opens the reader again when it finishes. Unsaved edits are offered for saving first.
+
+Only the EXE installation upgrades itself. The portable and MSI editions, and running from source, show the release page instead.
+
+To publish a version: set `VERSION` in `version.py`, describe it in `VERSION_NOTES.md`, commit, and push a tag `vX.Y.Z` with the same number. The Windows build workflow then attaches the installer, MSI, and portable builds to a GitHub release.
 
 ## Printing
 

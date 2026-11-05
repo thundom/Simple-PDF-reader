@@ -14,8 +14,10 @@ from library import Library, make_bundle, restore_bundle
 
 from desktop_features import DesktopFeatures
 from edit_mode import EditMode
+from update_ui import Updates
+from version import VERSION
 
-class App(EditMode, DesktopFeatures, tk.Tk):
+class App(EditMode, Updates, DesktopFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
@@ -46,6 +48,7 @@ class App(EditMode, DesktopFeatures, tk.Tk):
         for key, dx, dy in [('<Right>', 1, 0), ('<Left>', -1, 0), ('<Up>', 0, 1), ('<Down>', 0, -1)]:
             self.bind(key, lambda e, dx=dx, dy=dy: self.guard(lambda: self.arrow(e, dx, dy)))
         self.install_shortcuts()
+        self.start_update_checks()
         self.protocol('WM_DELETE_WINDOW', self.close)
         if len(sys.argv) > 1:
             self.after(100, lambda: self.guard(lambda: self.open(sys.argv[1])))
@@ -167,7 +170,7 @@ class App(EditMode, DesktopFeatures, tk.Tk):
 
     def about(self):
         directory=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))
-        window=tk.Toplevel(self); window.title('Simple PDF reader · 0.4.0 · MIT')
+        window=tk.Toplevel(self); window.title(f'Simple PDF reader · {VERSION} · MIT')
         box=tk.Text(window,width=95,height=28,wrap='word'); box.pack(fill='both',expand=True)
         for name in ['LICENSE','THIRD_PARTY_NOTICES.md']:
             file=directory/name
