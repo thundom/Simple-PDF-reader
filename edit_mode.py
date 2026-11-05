@@ -499,11 +499,18 @@ class EditMode:
         self.update_object_buttons()
 
     def edit_hover(self, event):
-        if not (self.editing and self.doc) or self.drag or self.edit_tool != 'edit' or getattr(self, 'home_frame', None):
+        if not self.doc or self.drag or getattr(self, 'home_frame', None):
             return
         canvas = self.canvas
         cx, cy = canvas.canvasx(event.x), canvas.canvasy(event.y)
         canvas.delete('edit-hover')
+        # Sticky notes open on click, in and out of Edit PDF mode.
+        if not self.mode and self.note_at(cx, cy):
+            canvas.configure(cursor='hand2')
+            return
+        if not self.editing or self.edit_tool != 'edit':
+            canvas.configure(cursor='' if not self.editing else {'text': 'xterm'}.get(self.edit_tool, 'crosshair'))
+            return
         handle = self.handle_at(cx, cy)
         if handle:
             canvas.configure(cursor='size_nw_se' if handle in ('nw', 'se') else 'size_ne_sw')

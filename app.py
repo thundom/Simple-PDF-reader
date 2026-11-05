@@ -752,9 +752,65 @@ class App(EditMode, Updates, DesktopFeatures, tk.Tk):
         self.status.set(tr(tr('点击页面放置文字') if mode == 'text' else tr('点击页面放置注释') if mode == 'comment' else tr('依次点击高亮区域的两个角')))
         self.corner = None
 
+    def note_at(self, cx, cy):
+        """(page, position) of the sticky note under a canvas point, if any."""
+        page = self.page_at(cx, cy) if self.doc else None
+        if page is None:
+            return None
+        x, y = self.to_user(page, cx, cy)
+        return next(((page, position) for position, (l, b, r, t), *_ in self.doc.notes(page) if l - 4 <= x <= r + 4 and b - 4 <= y <= t + 4), None)
+
+    def note_dialog(self, page, position=None, at=None):
+        """View, edit or delete a sticky note; with at=(x, y) and no position it creates one."""
+        note = next((n for n in self.doc.notes(page) if n[0] == position), None) if position is not None else None
+        yellow = '#fff3a3'
+        window = tk.Toplevel(self, bg=yellow)
+        window.title(tr('注释'))
+        window.transient(self)
+        stamp = note[4][2:] if note and note[4].startswith('D:') else ''
+        header = ' · '.join(v for v in (note[3] if note else '', f'{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]} {stamp[8:10]}:{stamp[10:12]}' if len(stamp) >= 12 else '') if v)
+        if header:
+            tk.Label(window, text=header, bg=yellow, fg='#5c4d00', font=('Segoe UI', 9)).pack(anchor='w', padx=12, pady=(10, 0))
+        box = tk.Text(window, width=46, height=10, wrap='word', bg='#fffbe0', relief='flat', font=('Segoe UI', 10), padx=8, pady=8, undo=True)
+        box.pack(fill='both', expand=True, padx=12, pady=10)
+        box.insert('1.0', note[2] if note else '')
+        box.focus_set()
+        bar = tk.Frame(window, bg=yellow)
+        bar.pack(fill='x', padx=12, pady=(0, 12))
+
+        def save():
+            text = box.get('1.0', 'end-1c').strip()
+            window.destroy()
+            if note is None and text:
+                self.doc.comment(page, text, *at)
+            elif note is not None and text != note[2]:
+                self.doc.edit_note(page, position, text)
+            else:
+                return
+            self.refresh()
+
+        def remove():
+            if messagebox.askyesno(tr('删除注释'), tr('删除这条注释？'), parent=window):
+                window.destroy()
+                self.doc.delete_note(page, position)
+                self.refresh()
+        ttk.Button(bar, text=tr('保存'), style='Accent.TButton', command=lambda: self.guard(save)).pack(side='right')
+        ttk.Button(bar, text=tr('关闭'), command=window.destroy).pack(side='right', padx=6)
+        if note:
+            ttk.Button(bar, text=tr('删除'), command=lambda: self.guard(remove)).pack(side='left')
+        window.update_idletasks()
+        x = min(self.winfo_pointerx() + 12, self.winfo_screenwidth() - window.winfo_reqwidth() - 20)
+        y = min(self.winfo_pointery() + 12, self.winfo_screenheight() - window.winfo_reqheight() - 60)
+        window.geometry(f'+{max(0, x)}+{max(0, y)}')
+
     def click(self, event):
+        found = None if self.mode else self.note_at(self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
+        if found:
+            self.drag = None
+            self.guard(self.finish_text_edit)
+            self.guard(lambda: self.note_dialog(*found))
         # Highlight, comment and signature placement still work while Edit PDF mode is open.
-        if self.editing and not self.mode:
+        elif self.editing and not self.mode:
             self.guard(lambda: self.edit_press(event))
         else:
             self.guard(lambda: self.place(event))
@@ -782,11 +838,8 @@ class App(EditMode, Updates, DesktopFeatures, tk.Tk):
             self.mode = None
             self.refresh()
         elif self.mode == 'comment':
-            text = simpledialog.askstring(tr('注释'), tr('注释内容：'), parent=self)
-            if text:
-                self.doc.comment(self.page, text, x, y)
-                self.refresh()
             self.mode = None
+            self.note_dialog(self.page, at=(x, y))
         elif self.mode == 'text':
             text = simpledialog.askstring(tr('添加文字'), tr('文字（支持中文）：'), parent=self)
             if text:

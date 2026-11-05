@@ -4,6 +4,8 @@
 
 **Online updates.** The reader checks GitHub Releases shortly after starting and every six hours (Preferences can turn this off; Help → Check for updates… checks on demand). Upgrade now downloads the EXE installer, verifies its size and SHA-256 digest, upgrades silently in place, and reopens the reader. Portable and MSI editions show the release page instead. This is the first version with the updater: upgrading from 0.4.0 still needs a manual install of this release.
 
-Verification: 28 automated tests (PDF operations, the editing engine on a fictional sample letter, repeated CJK edits, the update protocol and download verification); the editing mode and the update prompt were driven in the source UI. Real Google authorization, physical printing, an end-to-end upgrade between two published releases, and HTML browser validation remain untested. See README.md for functional limits.
+**Comments.** Clicking a sticky-note icon now opens the note to read, edit, or delete it; new notes can span several lines. Notes are saved with a popup and a date so other PDF readers open them too.
+
+Verification: 29 automated tests (PDF operations, the editing engine on a fictional sample letter, repeated CJK edits, the update protocol and download verification); the editing mode and the update prompt were driven in the source UI. Real Google authorization, physical printing, an end-to-end upgrade between two published releases, and HTML browser validation remain untested. See README.md for functional limits.
 
 The MSI remains a minimal package without the wizard or self-update. Before switching from an MSI installation to the EXE installer, close the reader and uninstall the MSI through Windows Settings. Neither uninstaller deliberately deletes the reading-state directory.

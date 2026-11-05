@@ -401,3 +401,7 @@ GitHub 发布页|GitHub releases|GitHub リリース
 下载不完整，请重试|Download incomplete; try again|ダウンロードが不完全です。再試行してください
 安装包校验失败（SHA-256 不一致），已删除|Installer check failed (SHA-256 mismatch); the download was deleted|インストーラーの検証に失敗しました（SHA-256 不一致）。削除しました
 """)
+rows(r"""
+删除注释|Delete comment|注釈を削除
+删除这条注释？|Delete this comment?|この注釈を削除しますか？
+""")

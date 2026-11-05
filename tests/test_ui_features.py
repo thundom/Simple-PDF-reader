@@ -30,8 +30,26 @@ class Features(unittest.TestCase):
             doc.save(output); restored=Document(output)
             self.assertEqual(restored.writer.get_fields()['Name']['/V'],'Reader')
             self.assertGreaterEqual(len(restored.writer.pages[0]['/Annots']),3)
-            self.assertIn('Review note',str(restored.writer.pages[0]['/Annots'][-2].get_object()))
+            self.assertEqual([n[2] for n in restored.notes(0)],['Review note'])
             self.assertGreater(len(restored.render(0,.5).tobytes()),100)
+
+    def test_notes_open_edit_delete(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source=Path(folder)/'input.pdf'; output=Path(folder)/'output.pdf'
+            c=canvas.Canvas(str(source)); c.drawString(40,750,'Test'); c.showPage(); c.save()
+            doc=Document(source); doc.comment(0,'First note',30,300); doc.comment(0,'第二条注释',90,300)
+            note=doc.writer.pages[0]['/Annots'][0].get_object()
+            self.assertEqual(note['/Popup'].get_object()['/Subtype'],'/Popup')
+            self.assertTrue(str(note['/M']).startswith('D:'))
+            (position,rect,text,_,_),second=doc.notes(0)
+            self.assertEqual((text,rect),('First note',[30,300,52,322]))
+            doc.edit_note(0,position,'Edited note')
+            doc.delete_note(0,second[0])
+            doc.save(output); restored=Document(output)
+            self.assertEqual([n[2] for n in restored.notes(0)],['Edited note'])
+            self.assertEqual(len(restored.writer.pages[0]['/Annots']),2)  # the note and its popup
+            doc.undo()
+            self.assertEqual([n[2] for n in doc.notes(0)],['Edited note','第二条注释'])
 
     def test_languages(self):
         previous=i18n.language

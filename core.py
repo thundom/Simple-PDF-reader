@@ -5,11 +5,12 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 
 from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter
-from pypdf.annotations import Highlight, Text
-from pypdf.generic import ArrayObject, FloatObject
+from pypdf.annotations import Highlight, Popup, Text
+from pypdf.generic import ArrayObject, FloatObject, NameObject, TextStringObject
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
@@ -22,6 +23,10 @@ pdfmetrics.registerFont(UnicodeCIDFont('HeiseiMin-W3'))
 
 class PasswordRequired(ValueError):
     pass
+
+
+def pdf_date():
+    return 'D:' + time.strftime('%Y%m%d%H%M%S')
 
 
 def read_pdf(path, password=''):
@@ -143,7 +148,35 @@ class Document:
 
     def comment(self,index,text,x,y):
         self.checkpoint()
-        self.writer.add_annotation(index,Text(rect=(x,y,x+22,y+22),text=text,open=False))
+        note=self.writer.add_annotation(index,Text(rect=(x,y,x+22,y+22),text=text,open=False))
+        note[NameObject('/M')]=TextStringObject(pdf_date())
+        # Readers such as Acrobat open a note through its popup annotation.
+        popup=self.writer.add_annotation(index,Popup(rect=(x+26,y-110,x+246,y+22),parent=note))
+        note[NameObject('/Popup')]=popup.indirect_reference
+
+    def notes(self,index):
+        """Sticky notes on a page: (position in /Annots, rect, text, author, date)."""
+        result=[]
+        for position,ref in enumerate(self.writer.pages[index].get('/Annots') or []):
+            note=ref.get_object()
+            if note.get('/Subtype')=='/Text' and '/Rect' in note:
+                result.append((position,[float(v) for v in note['/Rect']],str(note.get('/Contents','')),str(note.get('/T','')),str(note.get('/M',''))))
+        return result
+
+    def edit_note(self,index,position,text):
+        self.checkpoint()
+        note=self.writer.pages[index]['/Annots'][position].get_object()
+        note[NameObject('/Contents')]=TextStringObject(text)
+        note[NameObject('/M')]=TextStringObject(pdf_date())
+
+    def delete_note(self,index,position):
+        self.checkpoint()
+        page=self.writer.pages[index]
+        annots=page['/Annots']
+        note=annots[position].get_object()
+        popup=note.get('/Popup')
+        gone={id(note)}|({id(popup.get_object())} if popup else set())
+        page[NameObject('/Annots')]=ArrayObject([ref for ref in annots if id(ref.get_object()) not in gone])
 
     def add_image(self,index,image,x,y,width,height):
         self.checkpoint()
