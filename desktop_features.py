@@ -79,7 +79,7 @@ class DesktopFeatures:
         for label,action,key,shortcut in [('放大',lambda:self.zoom(.15),'plus',''),('缩小',lambda:self.zoom(-.15),'minus',''),('适应宽度',self.fit,'fit',''),('显示／隐藏页面导航',lambda:self.toggle_panel('left'),'sidebar',''),('显示／隐藏工具栏',lambda:self.toggle_panel('right'),'tools',''),('自定义快捷工具栏',self.settings,'settings',''),('主页',self.show_home,'home',''),('全屏',self.fullscreen,'fullscreen','F11')]: command(view,label,action,key,shortcut)
         sign=menu('签名'); command(sign,'填写表单',self.fill_form,'form'); command(sign,'填写和签名',self.signature,'signature')
         tools=menu('工具')
-        for label,action,key in [('组织页面',self.edit_toolbar,'organize'),('提取页面',self.extract,'extract'),('分割 PDF',self.split_pdf,'split'),('加密 PDF',self.encrypt,'lock'),('解密另存',self.decrypt,'unlock'),('扫描和 OCR',self.ocr,'ocr'),('云端书库',self.cloud_window,'cloud'),('关联 PDF',self.default_app,'link')]: command(tools,label,action,key)
+        for label,action,key in [('组织页面',self.page_tools_menu,'organize'),('提取页面',self.extract,'extract'),('分割 PDF',self.split_pdf,'split'),('加密 PDF',self.encrypt,'lock'),('解密另存',self.decrypt,'unlock'),('扫描和 OCR',self.ocr,'ocr'),('云端书库',self.cloud_window,'cloud'),('关联 PDF',self.default_app,'link')]: command(tools,label,action,key)
         window=menu('窗口'); command(window,'最小化',self.iconify,'minus'); command(window,'全屏',self.fullscreen,'fullscreen','F11')
         helpmenu=menu('帮助'); command(helpmenu,'快捷键',self.shortcut_help,'keyboard'); command(helpmenu,'关于',self.about,'info')
 
@@ -115,7 +115,7 @@ class DesktopFeatures:
         return sorted((b for b in self.library.books.values() if isinstance(b,dict) and 'path' in b),key=lambda b:b.get('updated',0),reverse=True)
 
     def show_home(self):
-        self.hide_toolbar(); self.hide_home()
+        self.exit_edit_mode(redraw=False); self.hide_home()
         if self.doc: self.remember()
         frame=tk.Frame(self.center,bg='#f4f5f7'); self.home_frame=frame
         frame.place(relx=0,rely=0,relwidth=1,relheight=1)
@@ -158,7 +158,7 @@ class DesktopFeatures:
 
     def close_document(self):
         if not self.discard(): return
-        self.remember(); self.hide_toolbar(); self.doc=None;self.mode=None
+        self.remember(); self.exit_edit_mode(redraw=False); self.doc=None;self.mode=None
         self.images.clear();self.positions.clear();self.canvas.delete('all');self.pages.delete(0,'end')
         self.title('Simple PDF reader');self.page_label.set(tr('未打开文件'));self.page_entry.set('');self.show_home()
 
@@ -173,7 +173,9 @@ class DesktopFeatures:
     def insert_image(self):
         from tkinter import filedialog
         from PIL import Image
-        self.require();path=filedialog.askopenfilename(filetypes=[('Image','*.png *.jpg *.jpeg')],parent=self)
+        self.require()
+        if self.editing: return self.choose_edit_tool('image')
+        path=filedialog.askopenfilename(filetypes=[('Image','*.png *.jpg *.jpeg')],parent=self)
         if path:
             with Image.open(path) as image: self.signature_image=image.convert('RGBA').copy()
             self.mode='signature';self.status.set(tr('点击页面放置图片'))

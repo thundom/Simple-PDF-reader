@@ -13,8 +13,9 @@ from core import Document, PasswordRequired, convert_to_pdf
 from library import Library, make_bundle, restore_bundle
 
 from desktop_features import DesktopFeatures
+from edit_mode import EditMode
 
-class App(DesktopFeatures, tk.Tk):
+class App(EditMode, DesktopFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
@@ -31,7 +32,6 @@ class App(DesktopFeatures, tk.Tk):
         self.positions = {}
         self.render_job = None
         self.resize_job = None
-        self.floating = None
         self.library = Library()
         self.events = queue.Queue()
         self.cloud_busy = False
@@ -43,8 +43,8 @@ class App(DesktopFeatures, tk.Tk):
         self.bind('<Control-z>', lambda e: self.guard(self.undo))
         self.bind('<Control-p>', lambda e: self.guard(self.print_pdf))
         self.bind('<Control-f>', lambda e: self.guard(self.search))
-        self.bind('<Right>', lambda e: self.guard(lambda: self.navigate(1)))
-        self.bind('<Left>', lambda e: self.guard(lambda: self.navigate(-1)))
+        for key, dx, dy in [('<Right>', 1, 0), ('<Left>', -1, 0), ('<Up>', 0, 1), ('<Down>', 0, -1)]:
+            self.bind(key, lambda e, dx=dx, dy=dy: self.guard(lambda: self.arrow(e, dx, dy)))
         self.install_shortcuts()
         self.protocol('WM_DELETE_WINDOW', self.close)
         if len(sys.argv) > 1:
@@ -113,7 +113,7 @@ class App(DesktopFeatures, tk.Tk):
         tools = tk.Frame(body, bg='#343941', width=200)
         tools.pack(side='right', fill='y')
         tk.Label(tools, text=tr('工具'), bg='#343941', fg='white', font=('Segoe UI', 13, 'bold')).pack(anchor='w', padx=18, pady=16)
-        for label, key, action in [('创建 PDF', 'create', self.convert), ('合并文件', 'merge', self.merge), ('编辑工具', 'edit', self.edit_toolbar), ('填写和签名', 'signature', self.signature), ('导出 PDF', 'export', self.export_menu), ('组织页面', 'organize', self.edit_toolbar), ('注释', 'comment', lambda: self.set_mode('comment')), ('区域高亮', 'highlight', lambda: self.set_mode('highlight')), ('扫描和 OCR', 'ocr', self.ocr), ('保护', 'lock', self.encrypt), ('请求电子签名', 'signature', self.collaboration), ('发送以供注释', 'cloud', self.collaboration), ('更多工具', 'tools', self.edit_toolbar), ('关联 PDF', 'link', self.default_app)]:
+        for label, key, action in [('创建 PDF', 'create', self.convert), ('合并文件', 'merge', self.merge), ('编辑工具', 'edit', self.edit_toolbar), ('填写和签名', 'signature', self.signature), ('导出 PDF', 'export', self.export_menu), ('组织页面', 'organize', self.page_tools_menu), ('注释', 'comment', lambda: self.set_mode('comment')), ('区域高亮', 'highlight', lambda: self.set_mode('highlight')), ('扫描和 OCR', 'ocr', self.ocr), ('保护', 'lock', self.encrypt), ('请求电子签名', 'signature', self.collaboration), ('发送以供注释', 'cloud', self.collaboration), ('更多工具', 'tools', self.page_tools_menu), ('关联 PDF', 'link', self.default_app)]:
             self.tool_button(tools, label, key, action, show_text=True).pack(fill='x', padx=8, pady=2)
         self.right_panel = tools
         center = ttk.Frame(body)
@@ -127,6 +127,11 @@ class App(DesktopFeatures, tk.Tk):
         xs.pack(side='bottom', fill='x')
         self.canvas.pack(fill='both', expand=True)
         self.canvas.bind('<Button-1>', self.click)
+        self.canvas.bind('<B1-Motion>', self.edit_drag)
+        self.canvas.bind('<ButtonRelease-1>', self.edit_release)
+        self.canvas.bind('<Motion>', self.edit_hover)
+        for key in ('<Delete>', '<BackSpace>', '<Escape>'):
+            self.canvas.bind(key, self.edit_key)
         self.canvas.bind('<MouseWheel>', self.wheel)
         self.canvas.bind('<Button-3>', self.context_menu)
         self.canvas.bind('<Configure>', self.resized)
@@ -149,7 +154,7 @@ class App(DesktopFeatures, tk.Tk):
 
     def switch_language(self, code):
         self.remember()
-        self.hide_toolbar()
+        self.exit_edit_mode(redraw=False)
         i18n.choose(code)
         for widget in list(self.winfo_children()):
             widget.destroy()
@@ -295,49 +300,24 @@ class App(DesktopFeatures, tk.Tk):
     def require(self):
         if not self.doc:
             raise ValueError(tr('请先打开 PDF'))
+        self.finish_text_edit()
 
-    def hide_toolbar(self):
-        if self.floating and self.floating.winfo_exists():
-            self.floating.destroy()
-        self.floating = None
-
-    def edit_toolbar(self, event=None):
+    def page_tools_menu(self, event=None):
+        # A real menu: the old borderless pop-up had no owner window on Windows and opened behind the reader.
         self.require()
-        self.hide_toolbar()
-        if event:
-            cx, cy = (self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
-            self.page = next((i for i, (x, y, w, h) in self.positions.items() if x <= cx <= x + w and y <= cy <= y + h), self.page)
-        pop = tk.Toplevel(self)
-        self.floating = pop
-        pop.overrideredirect(True)
-        pop.configure(bg='#cdd5df')
-        pop.transient(self)
-        content = tk.Frame(pop, bg='white', padx=12, pady=12)
-        content.pack(padx=1, pady=1)
-        top = tk.Frame(content, bg='white')
-        top.pack(fill='x')
-        tk.Label(top, text=tr('编辑工具  ·  第 {0} 页').format(self.page + 1), font=('Segoe UI', 11, 'bold'), bg='white', fg='#263447').pack(side='left')
-        ttk.Button(top, text=tr('×'), width=3, command=self.hide_toolbar).pack(side='right')
-        actions = [('添加文字', lambda: self.set_mode('text')), ('区域高亮', lambda: self.set_mode('highlight')), ('旋转页面', lambda: self.mutate('rotate')), ('删除页面', self.delete), ('撤销', self.undo), ('合并文件', self.merge), ('提取页面', self.extract), ('分割 PDF', self.split_pdf), ('填写和签名', self.signature), ('注释', lambda: self.set_mode('comment')), ('加密 PDF', self.encrypt), ('解密另存', self.decrypt), ('导出 PNG', self.export), ('查找文字', self.search)]
-        grid = tk.Frame(content, bg='white')
-        grid.pack(pady=(10, 0))
-        for i, (label, action) in enumerate(actions):
-
-            def activate(f=action):
-                self.hide_toolbar()
-                self.guard(f)
-            key={'添加文字':'text','区域高亮':'highlight','旋转页面':'rotate','删除页面':'delete','撤销':'undo','填写和签名':'signature','注释':'comment','加密 PDF':'lock','分割 PDF':'split','查找文字':'search','合并文件':'merge','提取页面':'extract','解密另存':'unlock','导出 PNG':'export'}.get(label,'single')
-            cache='popup-'+key
-            if cache not in self.icon_cache: self.icon_cache[cache]=icon(self,key,'#263447')
-            button=ttk.Button(grid, text=tr(label),image=self.icon_cache[cache],compound='left',command=activate, width=17)
-            button.grid(row=i // 4, column=i % 4, padx=3, pady=3)
-            Tooltip(button,tr(label))
-        pop.update_idletasks()
-        x = event.x_root if event else self.winfo_rootx() + 240
-        y = event.y_root if event else self.winfo_rooty() + 165
-        x = max(0, min(x, self.winfo_screenwidth() - pop.winfo_reqwidth() - 20))
-        y = max(0, min(y, self.winfo_screenheight() - pop.winfo_reqheight() - 50))
-        pop.geometry(f'+{x}+{y}')
+        menu = tk.Menu(self, tearoff=False)
+        actions = [('旋转页面', 'rotate', lambda: self.mutate('rotate')), ('删除页面', 'delete', self.delete), ('插入空白页', 'create', self.insert_blank_page), ('提取页面', 'extract', self.extract), ('分割 PDF', 'split', self.split_pdf), ('合并文件', 'merge', self.merge), ('撤销', 'undo', self.undo), None, ('填写和签名', 'signature', self.signature), ('注释', 'comment', lambda: self.set_mode('comment')), ('区域高亮', 'highlight', lambda: self.set_mode('highlight')), ('加密 PDF', 'lock', self.encrypt), ('解密另存', 'unlock', self.decrypt), ('导出 PNG', 'export', self.export), ('查找文字', 'search', self.search)]
+        for entry in actions:
+            if entry is None:
+                menu.add_separator()
+                continue
+            label, key, action = entry
+            menu.add_command(label=tr(label), image=self.dark_icon(key), compound='left', command=lambda f=action: self.guard(f))
+        x, y = (event.x_root, event.y_root) if event else self.winfo_pointerxy()
+        try:
+            menu.tk_popup(x, y)
+        finally:
+            menu.grab_release()
 
     def page_range(self, value):
         indices = []
@@ -388,6 +368,7 @@ class App(DesktopFeatures, tk.Tk):
         show(self)
 
     def discard(self):
+        self.finish_text_edit(redraw=False)
         return not self.doc or not self.doc.dirty or messagebox.askyesno(tr('未保存的修改'), tr('放弃未保存的修改？'), parent=self)
 
     def open(self, path=None):
@@ -549,9 +530,9 @@ class App(DesktopFeatures, tk.Tk):
         return max(0, min(1, (self.canvas.canvasy(0) - y) / h))
 
     def refresh(self, jump=False, offset=0):
+        self.finish_text_edit(redraw=False)
         self.require()
         self.hide_home()
-        self.hide_toolbar()
         previous_offset = self.reading_offset() if not jump else offset
         self.page = min(self.page, len(self.doc) - 1)
         self.pages.delete(0, 'end')
@@ -627,6 +608,8 @@ class App(DesktopFeatures, tk.Tk):
             self.pages.selection_set(self.page)
             self.page_entry.set(str(self.page + 1))
             self.page_label.set(tr('{0} / {1} 页  ·  {2:.0%}').format(self.page + 1, len(self.doc), self.scale))
+        if self.editing:
+            self.draw_edit_overlay()
 
     def scroll(self, *args):
         self.canvas.yview(*args)
@@ -639,7 +622,6 @@ class App(DesktopFeatures, tk.Tk):
             self.scroll('scroll', -int(event.delta / 120) * 3, 'units')
 
     def schedule_render(self):
-        self.hide_toolbar()
         if self.render_job:
             self.after_cancel(self.render_job)
         self.render_job = self.after(40, lambda: self.guard(self.render_visible))
@@ -761,13 +743,18 @@ class App(DesktopFeatures, tk.Tk):
 
     def set_mode(self, mode):
         self.require()
-        self.hide_toolbar()
+        if self.editing and mode == 'text':
+            return self.choose_edit_tool('text')
         self.mode = mode
         self.status.set(tr(tr('点击页面放置文字') if mode == 'text' else tr('点击页面放置注释') if mode == 'comment' else tr('依次点击高亮区域的两个角')))
         self.corner = None
 
     def click(self, event):
-        self.guard(lambda: self.place(event))
+        # Highlight, comment and signature placement still work while Edit PDF mode is open.
+        if self.editing and not self.mode:
+            self.guard(lambda: self.edit_press(event))
+        else:
+            self.guard(lambda: self.place(event))
 
     def place(self, event):
         if not self.doc or not self.mode:

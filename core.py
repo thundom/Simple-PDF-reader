@@ -36,6 +36,7 @@ def read_pdf(path, password=''):
 class Document:
     def __init__(self, path, password=''):
         self.path = Path(path)
+        self._data = self._pdf = None
         reader = read_pdf(path, password)
         self.source_reader = reader
         self.writer = PdfWriter()
@@ -47,39 +48,55 @@ class Document:
         return len(self.writer.pages)
 
     def data(self):
-        out = BytesIO()
-        self.writer.write(out)
-        return out.getvalue()
+        # Every change goes through checkpoint() or undo(), which drop this cache.
+        if self._data is None:
+            out = BytesIO()
+            self.writer.write(out)
+            self._data = out.getvalue()
+        return self._data
+
+    def pdfium(self):
+        data = self.data()
+        if self._pdf is None or self._pdf[0] is not data:
+            if self._pdf is not None:
+                self._pdf[1].close()
+            self._pdf = (data, pdfium.PdfDocument(data))
+        return self._pdf[1]
 
     def checkpoint(self):
         self.history.append(self.data())
         self.history = self.history[-10:]
         self.dirty = True
+        self._data = None
+
+    def replace(self, writer):
+        self.checkpoint()
+        self.writer = writer
 
     def undo(self):
         if not self.history:
             return
         self.writer = PdfWriter(clone_from=BytesIO(self.history.pop()))
         self.dirty = True
+        self._data = None
 
     def render(self, index, scale=1):
-        with pdfium.PdfDocument(self.data()) as pdf:
-            page = pdf[index]
-            bitmap = page.render(scale=scale)
-            try:
-                return bitmap.to_pil().copy()
-            finally:
-                bitmap.close()
-                page.close()
+        page = self.pdfium()[index]
+        bitmap = page.render(scale=scale)
+        try:
+            return bitmap.to_pil().copy()
+        finally:
+            bitmap.close()
+            page.close()
 
     def page_sizes(self):
-        with pdfium.PdfDocument(self.data()) as pdf:
-            sizes = []
-            for i in range(len(pdf)):
-                page = pdf[i]
-                sizes.append(page.get_size())
-                page.close()
-            return sizes
+        pdf = self.pdfium()
+        sizes = []
+        for i in range(len(pdf)):
+            page = pdf[i]
+            sizes.append(page.get_size())
+            page.close()
+        return sizes
 
     def split(self, directory, groups):
         directory = Path(directory)

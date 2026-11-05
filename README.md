@@ -27,7 +27,7 @@ The application and its installer are not code-signed.
 - Single page, two pages, continuous scrolling, and continuous two-page layouts.
 - Page number entry, first/last page, previous/next page, zoom, fit width, and text search.
 - File, Edit, View, Sign, Tools, Window, and Help menus; an icon context menu.
-- Original flat icons, hover tooltips, a fixed toolbar, and a popup editing toolbar.
+- Original flat icons, hover tooltips, a fixed toolbar, and an Edit PDF mode with its own docked toolbar and format panel.
 - Collapsible navigation and tool panels; customizable quick toolbar actions.
 - A home screen listing recent documents with their reading position, last-read time, and location. Double-click a file to resume.
 - Saved preferences for language, new-file layout, panel visibility, and toolbar actions.
@@ -36,6 +36,16 @@ The application and its installer are not code-signed.
 Progress saves every five seconds and when closing a document: page, zoom, layout, and position within a page. Missing recent files remain listed with a helpful message. Older records without timestamps display a dash.
 
 ## Editing and conversion
+
+**Edit PDF** (Tools panel, Edit menu, or the page context menu) opens an editing mode similar to Acrobat's:
+
+- Dotted boxes mark every text block, image, and form object. Click text to edit it in place; the block keeps its position, font size, colour, and alignment, and paragraphs re-wrap to their original width (justified text stays justified).
+- The Format panel changes the font, size, colour, bold, italic, underline, and alignment of the selection, or of the whole block when nothing is selected. Characters a font cannot show (for example Chinese in Helvetica) automatically use an installed CJK font.
+- Drag any object to move it; drag the corners of an image to resize it (Shift for free resizing); arrow keys nudge by 1 pt (Shift: 10 pt). The Object panel deletes, rotates, flips, or replaces the selected object.
+- Add text (click for a line, or drag a box for wrapped text), add images, add links to a web address or page, crop pages, stamp headers and footers with `{page}` / `{pages}`, and add watermarks. More holds rotate, delete, insert blank, extract, and split page tools.
+- Press Esc or click elsewhere to finish a text box. Undo reverts the last committed edit.
+
+Other editing tools:
 
 - Add text or images, highlight areas, add sticky comments, and place handwritten or imported image signatures.
 - Fill supported text and checkbox AcroForm fields.
@@ -68,7 +78,7 @@ Installer reading data: `%LOCALAPPDATA%\Simple PDF reader`. Portable reading dat
 
 ## Limits
 
-This is a basic editor, not a complete Acrobat replacement. It does not reflow or directly edit original paragraphs, provide certificate signatures, perform secure redaction, offer remote signing or collaboration servers, or implement professional prepress, ICC color management, booklet printing, or poster printing. Visual signatures are images. OCR does not include scanner acquisition or searchable PDF creation. Some rotated or crop-offset pages do not support click-based annotations. Two-page layouts do not treat the first page as a separate cover.
+This is a basic editor, not a complete Acrobat replacement. Edited text is rewritten with the matching installed font; when the original font is not installed (for example a custom corporate font), a similar font is used and the look can change. Text inside form XObjects can be moved or deleted only as a whole object, invisible OCR text layers are not editable, and text that is not upright on screen is edited in a dialog. It does not provide certificate signatures, perform secure redaction, offer remote signing or collaboration servers, or implement professional prepress, ICC color management, booklet printing, or poster printing. Visual signatures are images. OCR does not include scanner acquisition or searchable PDF creation. Some rotated or crop-offset pages do not support click-based annotations. Two-page layouts do not treat the first page as a separate cover.
 
 The security properties page reports permissions declared by the source file; the app does not enforce every declared PDF permission. Changing a signed PDF can invalidate its signature. Office conversion can differ from the original application's layout.
 
