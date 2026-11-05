@@ -11,7 +11,7 @@
 #endif
 ; The build passes /DAppVersion from version.py.
 #ifndef AppVersion
-  #define AppVersion "0.5.0"
+  #define AppVersion "0.5.1"
 #endif
 
 [Setup]
@@ -46,6 +46,7 @@ SolidCompression=yes
 ChangesAssociations=yes
 InfoBeforeFile=LICENSE
 UninstallDisplayIcon={app}\Simple PDF reader.exe
+SetupIconFile=assets\app.ico
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

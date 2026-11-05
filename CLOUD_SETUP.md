@@ -14,7 +14,9 @@ The reader uses the `https://www.googleapis.com/auth/drive.appdata` scope, PKCE,
 
 ## Configure a personal build
 
-Use `oauth-clients.example.json` as the format reference. Place `oauth-clients.json` beside the source or executable. It contains a Google Drive entry with `client_id` and `client_secret` from your registered desktop client. Do not paste user access tokens, passwords, or refresh tokens into that file.
+The simplest way: open Cloud library, click **Import Google configuration…**, and choose the `client_secret_….json` downloaded for your Desktop app client. The reader copies the client ID and secret into `%LOCALAPPDATA%\Simple PDF reader\oauth-clients.json`, which updates and reinstalls leave in place, so a public installer (including in-app upgrades) keeps working with your configuration.
+
+Alternatively, use `oauth-clients.example.json` as the format reference. Place `oauth-clients.json` in the data folder above, or beside the source or executable. It contains a Google Drive entry with `client_id` and `client_secret` from your registered desktop client. Do not paste user access tokens, passwords, or refresh tokens into that file.
 
 The configuration is ignored by Git and excluded from public source archives. The public EXE installer also excludes it by default. To build a personal installer that embeds the configuration, pass `/DIncludeGoogle` to the Inno Setup compiler. Keep that build separate from public release assets.
 

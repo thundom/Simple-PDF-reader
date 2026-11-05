@@ -23,7 +23,7 @@ jobs:
           if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne "v$version") {
             throw "Tag ${{ github.ref_name }} does not match version.py ($version)"
           }
-      - run: python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco app.py
+      - run: python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --icon assets/app.ico --add-data "assets/app.ico;assets" --add-data "assets/app.png;assets" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco app.py
       - name: Include docs and dependency license metadata
         shell: pwsh
         run: |
@@ -41,7 +41,7 @@ jobs:
           Compress-Archive -Path 'dist/Simple PDF reader' -DestinationPath 'dist/Simple-PDF-reader-Portable.zip'
       - name: Build single-file portable EXE
         shell: pwsh
-        run: python -m PyInstaller --noconfirm --windowed --onefile --name "Simple PDF reader Portable" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
+        run: python -m PyInstaller --noconfirm --windowed --onefile --name "Simple PDF reader Portable" --icon assets/app.ico --add-data "assets/app.ico;assets" --add-data "assets/app.png;assets" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
       - uses: actions/upload-artifact@v4
         with:
           name: Simple-PDF-reader-Windows

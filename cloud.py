@@ -25,6 +25,24 @@ PROVIDERS = {
 SERVICE = 'Simple PDF reader OAuth'
 
 
+def import_clients(path):
+    """Copy a Google desktop OAuth client (Google's client_secret_*.json download, or an
+    oauth-clients.json) into the data folder, where updates do not remove it."""
+    try:
+        data = json.loads(Path(path).read_text('utf-8'))
+    except (OSError, ValueError):
+        data = {}
+    google = (data.get('Google Drive') or data.get('installed') or {}) if isinstance(data, dict) else {}
+    if not google.get('client_id'):
+        raise ValueError('不是有效的 Google 桌面应用 OAuth 配置文件')
+    target = DATA_DIR/'oauth-clients.json'
+    try: clients = json.loads(target.read_text('utf-8'))
+    except (OSError, ValueError): clients = {}
+    clients['Google Drive'] = {key: google[key] for key in ('client_id','client_secret') if google.get(key)}
+    DATA_DIR.mkdir(parents=True,exist_ok=True)
+    target.write_text(json.dumps(clients,indent=2),encoding='utf-8')
+
+
 class Cloud:
     def __init__(self, provider):
         self.provider = provider
@@ -34,13 +52,18 @@ class Cloud:
         try: self.config = json.loads(self.config_path.read_text('utf-8'))
         except (FileNotFoundError, ValueError): self.config = {}
         self.client = self.config.get(provider,{})
-        directories = [Path(sys.executable).parent,Path(getattr(sys,'_MEIPASS',Path(__file__).parent)),Path(__file__).parent]
+        # The data folder comes first: a configuration imported there survives updates and reinstalls.
+        directories = [DATA_DIR,Path(sys.executable).parent,Path(getattr(sys,'_MEIPASS',Path(__file__).parent)),Path(__file__).parent]
         for directory in directories:
             file = directory/'oauth-clients.json'
             if file.is_file():
                 values = json.loads(file.read_text('utf-8')).get(provider,{})
                 if values.get('client_id'): self.client = values
                 break
+
+    @property
+    def configured(self):
+        return bool(self.client.get('client_id'))
         stored = keyring.get_password(SERVICE, provider)
         self.tokens = json.loads(stored) if stored else {}
 

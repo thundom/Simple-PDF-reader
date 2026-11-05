@@ -1,6 +1,6 @@
 # Simple PDF reader
 
-A free, local-first Windows PDF reader and basic editor, released under the MIT license. Version 0.5.0. The interface defaults to English and supports Simplified Chinese and Japanese. No subscription, advertisements, or telemetry.
+A free, local-first Windows PDF reader and basic editor, released under the MIT license. Version 0.5.1. The interface defaults to English and supports Simplified Chinese and Japanese. No subscription, advertisements, or telemetry.
 
 ## Downloads and installation
 
@@ -74,7 +74,7 @@ Preview and driver-aware printing include paper size, orientation, page ranges, 
 
 Configured personal builds use official browser sign-in with OAuth PKCE and a local callback. Users do not enter a client ID into the app. Manually upload the current PDF and reading position, or restore a saved book after reinstalling Windows. Backups use the app's hidden Drive data folder.
 
-Public builds omit the personal OAuth configuration. See `CLOUD_SETUP.md` for developer registration. OneDrive is not included.
+Public builds omit the personal OAuth configuration. In Cloud library, Import Google configuration… adds your registered desktop client from Google's `client_secret_….json`; it is stored in the data folder and survives updates and reinstalls. See `CLOUD_SETUP.md` for developer registration. OneDrive is not included.
 
 No PDFs are uploaded automatically. Uploads are limited to 200 MB; restored PDFs are limited to 512 MB. Different PDF bytes identify different versions. Save edits before uploading. Encrypted source bytes remain encrypted in backup, and PDF passwords are never saved. Drive tokens use the operating system credential store; another computer needs a new sign-in.
 

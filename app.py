@@ -17,11 +17,15 @@ from edit_mode import EditMode
 from update_ui import Updates
 from version import VERSION
 
+ASSETS = Path(getattr(sys, '_MEIPASS', Path(__file__).parent))/'assets'
+
 class App(EditMode, Updates, DesktopFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
         self.title('Simple PDF reader')
+        if ASSETS.joinpath('app.ico').exists():
+            self.iconbitmap(default=str(ASSETS/'app.ico'))  # default= applies to every window
         self.geometry('1280x850')
         self.minsize(900, 600)
         self.configure(bg='#f6f7f9')
@@ -64,7 +68,11 @@ class App(EditMode, Updates, DesktopFeatures, tk.Tk):
         self.build_menus()
         header = tk.Frame(self, bg='#ffffff', height=58)
         header.pack(fill='x')
-        tk.Label(header, text=tr('▣'), font=('Segoe UI', 24, 'bold'), fg='#df3033', bg='white').pack(side='left', padx=(22, 8))
+        try:
+            self.logo = ImageTk.PhotoImage(Image.open(ASSETS/'app.png').resize((34, 34), Image.Resampling.LANCZOS), master=self)
+            tk.Label(header, image=self.logo, bg='white').pack(side='left', padx=(20, 10))
+        except OSError:
+            tk.Label(header, text=tr('▣'), font=('Segoe UI', 24, 'bold'), fg='#df3033', bg='white').pack(side='left', padx=(22, 8))
         tk.Label(header, text=tr('Simple PDF reader'), font=('Segoe UI', 17, 'bold'), fg='#202631', bg='white').pack(side='left', pady=17)
         tk.Label(header, text=tr('你的私人 PDF 书库  ·  免费 / MIT'), fg='#7b8492', bg='white', font=('Segoe UI', 10)).pack(side='right', padx=24)
         bar = tk.Frame(self, bg='#333840', padx=12, pady=7)
@@ -520,8 +528,26 @@ class App(EditMode, Updates, DesktopFeatures, tk.Tk):
             box.delete(0, 'end')
             items.clear()
             self.status.set(tr('已清除本机云盘令牌；撤销授权可到云盘账户设置完成'))
-        for label, function in [('网页登录', login), ('刷新书库', refresh), ('上传当前书籍与进度', upload), ('继续阅读', download), ('退出登录', logout)]:
+
+        def import_config():
+            from cloud import import_clients
+            path = filedialog.askopenfilename(title=tr('导入 Google 配置文件…'), filetypes=[('JSON', '*.json')], parent=window)
+            if path:
+                import_clients(path)
+                show_setup()
+                messagebox.showinfo(tr('私人云端书库'), tr('已导入 Google 配置。现在可以点击“网页登录”。'), parent=window)
+        for label, function in [('网页登录', login), ('刷新书库', refresh), ('上传当前书籍与进度', upload), ('继续阅读', download), ('退出登录', logout), ('导入 Google 配置文件…', import_config)]:
             ttk.Button(toolbar, text=tr(label), command=lambda f=function: self.guard(f)).pack(side='left', padx=2)
+        setup = tk.Label(window, fg='#b3261e', justify='left', wraplength=740)
+
+        def show_setup():
+            # Public builds carry no OAuth client; say so instead of failing at sign-in.
+            if Cloud(provider.get()).configured:
+                setup.pack_forget()
+            else:
+                setup.configure(text=tr('此版本还没有 Google 登录配置。点击“导入 Google 配置文件…”，选择从 Google Cloud 控制台下载的桌面应用 client_secret_….json；导入后升级或重装都会保留。'))
+                setup.pack(before=box, anchor='w', padx=15)
+        show_setup()
         provider.trace_add('write', lambda *args: (box.delete(0, 'end'), items.clear()))
         tk.Label(window, text=tr('同步为手动一键上传；多设备以最后一次上传的进度为准。加密 PDF 保持原文件加密。'), fg='#526176').pack(pady=8)
 

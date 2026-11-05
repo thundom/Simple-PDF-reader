@@ -81,5 +81,25 @@ class UpdaterTests(unittest.TestCase):
             self.assertEqual(updater.install_kind(frozen=True, executable=executable), 'installer')
 
 
+class CloudConfigTests(unittest.TestCase):
+    def test_import_google_download_survives_in_data_folder(self):
+        import json
+        from unittest.mock import patch
+        import cloud
+        with tempfile.TemporaryDirectory() as folder, patch.object(cloud, 'DATA_DIR', Path(folder)/'data'), \
+                patch.object(cloud.keyring, 'get_password', lambda *a: None):
+            self.assertFalse(cloud.Cloud('Google Drive').configured)
+            download = Path(folder)/'client_secret_123.json'
+            download.write_text(json.dumps({'installed': {'client_id': 'id.apps.googleusercontent.com', 'client_secret': 'desktop', 'redirect_uris': ['http://localhost']}}))
+            cloud.import_clients(download)
+            saved = json.loads((Path(folder)/'data'/'oauth-clients.json').read_text())
+            self.assertEqual(saved, {'Google Drive': {'client_id': 'id.apps.googleusercontent.com', 'client_secret': 'desktop'}})
+            self.assertTrue(cloud.Cloud('Google Drive').configured)
+            bad = Path(folder)/'other.json'
+            bad.write_text('{"web": {}}')
+            with self.assertRaises(ValueError):
+                cloud.import_clients(bad)
+
+
 if __name__ == '__main__':
     unittest.main()

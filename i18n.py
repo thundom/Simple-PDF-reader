@@ -405,3 +405,9 @@ rows(r"""
 删除注释|Delete comment|注釈を削除
 删除这条注释？|Delete this comment?|この注釈を削除しますか？
 """)
+rows(r"""
+导入 Google 配置文件…|Import Google configuration…|Google 設定ファイルをインポート…
+已导入 Google 配置。现在可以点击“网页登录”。|Google configuration imported. You can now click Sign in with browser.|Google 設定をインポートしました。「ブラウザーでログイン」を押してください。
+此版本还没有 Google 登录配置。点击“导入 Google 配置文件…”，选择从 Google Cloud 控制台下载的桌面应用 client_secret_….json；导入后升级或重装都会保留。|This build has no Google sign-in configuration. Click Import Google configuration… and choose the desktop-app client_secret_….json downloaded from Google Cloud Console; it is kept across updates and reinstalls.|この版には Google ログイン設定がありません。「Google 設定ファイルをインポート…」で Google Cloud コンソールからダウンロードしたデスクトップアプリの client_secret_….json を選んでください。更新や再インストール後も保持されます。
+不是有效的 Google 桌面应用 OAuth 配置文件|Not a valid Google desktop-app OAuth configuration file|有効な Google デスクトップアプリの OAuth 設定ファイルではありません
+""")
