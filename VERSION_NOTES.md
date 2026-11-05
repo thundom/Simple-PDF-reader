@@ -1,15 +1,9 @@
-# Version 0.11.4
+# Version 0.12.0
 
-Reopen all previous files on startup restores the last workspace, including document order, each reading position and the active document or Home tab. Closed documents are excluded. Missing or unreadable files are skipped, and encrypted PDFs request their password normally without persisting it. An explicitly opened file is activated after restoration.
+**Edit PDF.** The Edit PDF tool used to open a borderless pop-up that Windows placed behind the reader, so nothing seemed to happen. It now opens an editing mode similar to Acrobat's: dotted boxes mark text blocks, images, and form objects; click text to edit it in place (position, size, colour, and alignment are kept and paragraphs re-wrap); the Format panel sets font, size, colour, bold, italic, underline, and alignment, with an installed CJK font for characters a font lacks. Objects can be moved, resized, rotated, flipped, deleted, or replaced, and the edit bar adds text, images, links, page cropping, headers and footers, and watermarks, with Undo and Redo. The mode follows the current theme and works per tab. Organize pages opens a regular menu.
 
-Older profiles without an open-tab snapshot seed the first restoration from available Recent files. Subsequent exits save the exact open-tab set. The Restore reading position preference remains independently respected.
+**Online updates.** The public EXE installation checks GitHub Releases shortly after starting and every six hours (Preferences can turn this off; Help → Check for updates… checks on demand). Upgrade now downloads the installer, verifies its size and SHA-256 digest, upgrades silently, and reopens the reader. Portable and MSI editions show the release page instead.
 
-Recent files now keep one entry per normalized local path across edits and saves. Identical PDFs at different paths keep independent history. Older repeated path records are merged using the newest reading progress.
+Everything from 0.11.4 is preserved: workspace restore, themes, dockable toolbars, bookmarks, home thumbnails, comments, markup, and document tools.
 
-The larger top-left toolbar control and optional, configurable idle hiding introduced in version 0.11.3 are preserved.
-
-With Auto sync enabled, closing linked books or exiting waits for pending transfers and silently performs smart synchronization, including changes made during an upload. Local edits and bookmarks are saved before closing. A synchronization or save failure keeps the reader open with its status message; signed-out linked books with pending changes also stay open. Unchanged books can close without a connection. Ordinary unsaved local PDFs retain their existing discard confirmation. With Auto sync disabled, the optional close-sync prompt remains available.
-
-Repeated caches of the same cloud-book identity produce one Recent row with the latest reading progress. Removing that Recent row removes its duplicate history records without deleting PDFs. Independent Save As copies remain separate books.
-
-The configured personal Google edition is delivered locally only. Every personal executable filename includes Version for Frank with Google. OAuth configuration and configured personal binaries must not be published.
+**Personal edition.** Google Drive sync from 0.11.4 is unchanged. This edition is delivered locally and never upgrades itself from public GitHub releases, which do not contain it.
