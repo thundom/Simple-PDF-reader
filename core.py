@@ -76,6 +76,11 @@ class Document:
         self.dirty = True
         self._data_cache=None;self._size_cache=None;self._native_text_cache.clear()
 
+    def replace(self, writer):
+        """Swap in a rewritten document (Edit PDF) as one undoable step."""
+        self.checkpoint()
+        self.writer = writer
+
     def undo(self):
         if not self.history:
             return

@@ -24,7 +24,7 @@ def icon(master, name, color='#dbe0e7'):
     elif name=='cloud': d.arc((6,24,38,56),90,270,fill=color,width=5); d.arc((23,10,56,45),180,360,fill=color,width=5); d.arc((45,27,67,56),270,90,fill=color,width=5); line([(20,56),(57,56)]); line([(36,47),(36,26),(26,36)]); line([(36,26),(46,36)])
     elif name=='edit': line([(16,56),(20,40),(49,11),(61,23),(32,52),(16,56)]); line([(43,17),(55,29)]); line([(12,64),(61,64)])
     elif name=='highlight':line([(12,45),(42,12),(60,30),(30,62),(12,45)]);line([(17,54),(12,63),(30,63)]);line([(33,22),(50,39)])
-    elif name=='rotate' or name=='undo': d.arc((13,13,59,59),25,300,fill=color,width=5); line([(15,9),(15,28),(32,27)])
+    elif name in ('rotate','undo','rotate-left','rotate-right'): d.arc((13,13,59,59),25,300,fill=color,width=5); line([(15,9),(15,28),(32,27)])
     elif name=='redo': d.arc((13,13,59,59),240,515,fill=color,width=5);line([(57,9),(57,28),(40,27)])
     elif name=='hand':
         line([(19,37),(19,24),(25,24),(25,12),(31,12),(31,8),(37,8),(37,13),(43,13),(43,20),(49,20),(49,44),(43,60),(27,60),(13,42),(14,35),(19,37)])
@@ -70,7 +70,22 @@ def icon(master, name, color='#dbe0e7'):
             for x in range(15,60,11):line([(x,y),(x+3,y)])
         line([(22,47),(50,47)])
     elif name=='properties':rect((15,8,57,64));line([(24,21),(46,21)]);line([(24,32),(46,32)]);line([(24,43),(46,43)]);line([(24,54),(39,54)])
+    elif name=='crop':line([(20,6),(20,52),(66,52)]);line([(6,20),(52,20),(52,66)])
+    elif name=='header':rect((13,7,59,65));d.rectangle((21,14,51,21),fill=color);d.rectangle((21,51,51,58),fill=color);line([(21,33),(45,33)])
+    elif name=='watermark':rect((13,7,59,65));line([(22,54),(50,18)]);d.ellipse((30,30,42,42),outline=color,width=4)
+    elif name=='more':
+        for x in (16,36,56):d.ellipse((x-5,31,x+5,41),fill=color)
+    elif name.startswith('align-'):
+        kind=name[6:]
+        for y,length in ((14,44),(28,30),(42,44),(56,30)):
+            length=44 if kind=='justify' else length
+            x=14 if kind in ('left','justify') else 58-length if kind=='right' else 36-length//2
+            line([(x,y),(x+length,y)])
+    elif name in ('flip-h','flip-v'):line([(36,6),(36,66)]);line([(28,18),(28,54),(6,54),(28,18)]);d.polygon([(44,18),(44,54),(66,54)],fill=color)
+    elif name=='replace':rect((8,8,40,40));d.arc((26,26,64,64),180,90,fill=color,width=5);line([(56,22),(64,30),(70,22)])
     else: rect((17,9,55,63)); line([(25,25),(47,25)]); line([(25,36),(47,36)]); line([(25,47),(42,47)])
+    if name=='rotate-right': image=image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    elif name=='flip-v': image=image.transpose(Image.Transpose.ROTATE_90)
     return ImageTk.PhotoImage(image.resize((24,24),Image.Resampling.LANCZOS),master=master)
 
 class Tooltip:

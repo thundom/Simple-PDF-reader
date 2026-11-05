@@ -5,14 +5,19 @@
 #ifndef OutputFolder
   #define OutputFolder "dist"
 #endif
+; Same name for every release: the in-app updater looks for this asset on GitHub.
 #ifndef OutputName
   #define OutputName "Simple-PDF-reader-Setup"
+#endif
+; The build passes /DAppVersion from version.py.
+#ifndef AppVersion
+  #define AppVersion "0.12.0"
 #endif
 
 [Setup]
 AppId=SimplePDFreader.thundom
 AppName=Simple PDF reader
-AppVersion=0.11.4
+AppVersion={#AppVersion}
 AppPublisher=thundom
 DefaultDirName={localappdata}\Programs\Simple PDF reader
 DefaultGroupName=Simple PDF reader
@@ -76,6 +81,8 @@ Name: "{autodesktop}\Simple PDF reader"; Filename: "{app}\Simple PDF reader.exe"
 
 [Run]
 Filename: "{app}\Simple PDF reader.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchReader}"; Flags: postinstall nowait skipifsilent
+; In-app update ("/SILENT /RELAUNCH=1"): start the reader again once the upgrade is done.
+Filename: "{app}\Simple PDF reader.exe"; WorkingDir: "{app}"; Flags: nowait; Check: IsRelaunch
 
 Filename: "ms-settings:defaultapps?registeredAppUser=Simple%20PDF%20reader"; Description: "{cm:SetDefaultPDF}"; Flags: postinstall shellexec nowait skipifsilent unchecked
 
@@ -87,3 +94,9 @@ Root: HKCU; Subkey: "Software\Simple PDF reader\Capabilities"; ValueName: "Appli
 Root: HKCU; Subkey: "Software\Simple PDF reader\Capabilities"; ValueName: "ApplicationDescription"; ValueType: string; ValueData: "Free PDF reader and editor"
 Root: HKCU; Subkey: "Software\Simple PDF reader\Capabilities\FileAssociations"; ValueName: ".pdf"; ValueType: string; ValueData: "SimplePDFreader.Document"
 Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueName: "Simple PDF reader"; ValueType: string; ValueData: "Software\Simple PDF reader\Capabilities"; Flags: uninsdeletevalue
+
+[Code]
+function IsRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;

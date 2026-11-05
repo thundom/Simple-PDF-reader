@@ -13,8 +13,11 @@ from library import Library
 from desktop_features import DesktopFeatures
 from workspace_ui import WorkspaceFeatures
 from advanced_tools import AdvancedTools
+from edit_mode import EditMode
+from update_ui import Updates
+from version import VERSION
 
-class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
+class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
@@ -44,9 +47,10 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
         self.bind('<Control-Shift-Z>',lambda e:self.guard(self.redo))
         self.bind('<Control-p>', lambda e: self.guard(self.print_pdf))
         self.bind('<Control-f>', lambda e: self.guard(self.search))
-        self.bind('<Right>', lambda e: self.guard(lambda: self.navigate(1)))
-        self.bind('<Left>', lambda e: self.guard(lambda: self.navigate(-1)))
+        for key, dx, dy in [('<Right>', 1, 0), ('<Left>', -1, 0), ('<Up>', 0, 1), ('<Down>', 0, -1)]:
+            self.bind(key, lambda e, dx=dx, dy=dy: self.guard(lambda: self.arrow(e, dx, dy)))
         self.install_shortcuts()
+        self.start_update_checks()
         self.protocol('WM_DELETE_WINDOW', self.close)
         if self.preferences.get('reopen_last',False):
             self.after(150,lambda:self.restore_last_document(sys.argv[1] if len(sys.argv)>1 else None))
@@ -76,7 +80,7 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
         tools = tk.Frame(body, bg='#f4f5f7', width=190)
         tools.pack(side='right', fill='y')
         tk.Label(tools, text=tr('工具'), bg='#f4f5f7', fg='#677589', font=('Segoe UI',10,'bold')).pack(anchor='w', padx=16, pady=(14,8))
-        for label, key, action in [('创建 PDF', 'create', self.convert), ('合并文件', 'merge', self.merge), ('编辑工具', 'edit', self.edit_toolbar), ('填写和签名', 'signature', self.signature), ('导出 PDF', 'export', self.export_menu), ('组织页面', 'organize', self.edit_toolbar), ('注释', 'comment', lambda: self.set_mode('comment')), ('区域高亮', 'highlight', self.highlight_options), ('直线', 'line', lambda:self.shape_tool('line')), ('方框', 'rectangle', lambda:self.shape_tool('rectangle')), ('扫描和 OCR', 'ocr', self.ocr), ('保护', 'lock', self.encrypt)]:
+        for label, key, action in [('创建 PDF', 'create', self.convert), ('合并文件', 'merge', self.merge), ('编辑工具', 'edit', self.edit_toolbar), ('填写和签名', 'signature', self.signature), ('导出 PDF', 'export', self.export_menu), ('组织页面', 'organize', self.page_tools_menu), ('注释', 'comment', lambda: self.set_mode('comment')), ('区域高亮', 'highlight', self.highlight_options), ('直线', 'line', lambda:self.shape_tool('line')), ('方框', 'rectangle', lambda:self.shape_tool('rectangle')), ('扫描和 OCR', 'ocr', self.ocr), ('保护', 'lock', self.encrypt)]:
             self.tool_button(tools, label, key, action, show_text=True).pack(fill='x', padx=10, pady=1)
         self.right_panel = tools
         self.right_rail = self.panel_rail(body,'right')
@@ -137,6 +141,7 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
         return button
 
     def switch_language(self, code):
+        self.exit_edit_mode(redraw=False)
         offset=self.reading_offset() if self.doc else 0
         self.stash_session()
         self.remember()
@@ -153,7 +158,7 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
 
     def about(self):
         directory=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))
-        window=tk.Toplevel(self); window.title('Simple PDF reader · 0.11.4 · MIT')
+        window=tk.Toplevel(self); window.title(f'Simple PDF reader · {VERSION} · MIT')
         box=tk.Text(window,width=95,height=28,wrap='word'); box.pack(fill='both',expand=True)
         for name in ['LICENSE','THIRD_PARTY_NOTICES.md']:
             file=directory/name
@@ -205,49 +210,12 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
     def require(self):
         if not self.doc:
             raise ValueError(tr('请先打开 PDF'))
+        self.finish_text_edit()
 
     def hide_toolbar(self):
         if self.floating and self.floating.winfo_exists():
             self.floating.destroy()
         self.floating = None
-
-    def edit_toolbar(self, event=None):
-        self.require()
-        self.hide_toolbar()
-        if event:
-            cx, cy = (self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
-            self.page = next((i for i, (x, y, w, h) in self.positions.items() if x <= cx <= x + w and y <= cy <= y + h), self.page)
-        pop = tk.Toplevel(self)
-        self.floating = pop
-        pop.overrideredirect(True)
-        pop.configure(bg='#cdd5df')
-        pop.transient(self)
-        content = tk.Frame(pop, bg='white', padx=12, pady=12)
-        content.pack(padx=1, pady=1)
-        top = tk.Frame(content, bg='white')
-        top.pack(fill='x')
-        tk.Label(top, text=tr('编辑工具  ·  第 {0} 页').format(self.page + 1), font=('Segoe UI', 11, 'bold'), bg='white', fg='#263447').pack(side='left')
-        ttk.Button(top, text=tr('×'), width=3, command=self.hide_toolbar).pack(side='right')
-        actions = [('添加文字', lambda: self.set_mode('text')), ('区域高亮', self.highlight_options), ('旋转页面', self.rotate_options), ('删除页面', self.delete), ('撤销', self.undo), ('合并文件', self.merge), ('提取页面', self.extract), ('分割 PDF', self.split_pdf), ('填写和签名', self.signature), ('注释', lambda: self.set_mode('comment')), ('加密 PDF', self.encrypt), ('解密另存', self.decrypt), ('导出 PNG', self.export), ('查找文字', self.search)]
-        grid = tk.Frame(content, bg='white')
-        grid.pack(pady=(10, 0))
-        for i, (label, action) in enumerate(actions):
-
-            def activate(f=action):
-                self.hide_toolbar()
-                self.guard(f)
-            key={'添加文字':'text','区域高亮':'highlight','旋转页面':'rotate','删除页面':'delete','撤销':'undo','填写和签名':'signature','注释':'comment','加密 PDF':'lock','分割 PDF':'split','查找文字':'search','合并文件':'merge','提取页面':'extract','解密另存':'unlock','导出 PNG':'export'}.get(label,'single')
-            cache='popup-'+key
-            if cache not in self.icon_cache: self.icon_cache[cache]=icon(self,key,'#263447')
-            button=ttk.Button(grid, text=tr(label),image=self.icon_cache[cache],compound='left',command=activate, width=17)
-            button.grid(row=i // 4, column=i % 4, padx=3, pady=3)
-            shortcut=self.shortcut_map.get(label,'');Tooltip(button,tr(label)+(' ('+shortcut+')' if shortcut else ''))
-        pop.update_idletasks()
-        x = event.x_root if event else self.winfo_rootx() + 240
-        y = event.y_root if event else self.winfo_rooty() + 165
-        x = max(0, min(x, self.winfo_screenwidth() - pop.winfo_reqwidth() - 20))
-        y = max(0, min(y, self.winfo_screenheight() - pop.winfo_reqheight() - 50))
-        pop.geometry(f'+{x}+{y}')
 
     def page_range(self, value):
         indices = []
@@ -299,6 +267,7 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
         show(self)
 
     def discard(self):
+        self.finish_text_edit(redraw=False)
         return not self.doc or not self.doc.dirty or messagebox.askyesno(tr('未保存的修改'), tr('放弃未保存的修改？'), parent=self)
 
     def open(self, path=None):
@@ -362,6 +331,7 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
         return max(0, min(1, (self.canvas.canvasy(0) - y) / h))
 
     def refresh(self, jump=False, offset=0):
+        self.finish_text_edit(redraw=False)
         self.require()
         self.hide_home()
         self.hide_toolbar()
@@ -447,6 +417,8 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
             self.pages.selection_set(self.page)
             self.page_entry.set(str(self.page + 1))
             self.page_label.set(tr('{0} / {1} 页  ·  {2:.0%}').format(self.page + 1, len(self.doc), self.scale))
+        if self.editing:
+            self.draw_edit_overlay()
 
         self.schedule_auto_ocr()
 
@@ -579,6 +551,8 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
 
     def set_mode(self, mode):
         self.require()
+        if self.editing and mode == 'text':
+            return self.choose_edit_tool('text')
         self.hide_toolbar()
         self.mode = mode
         self.status.set(tr('拖动选择文字并高亮') if mode=='text_highlight' else tr(tr('点击页面放置文字') if mode == 'text' else tr('点击页面放置注释') if mode == 'comment' else tr('依次点击高亮区域的两个角')))
@@ -679,6 +653,7 @@ class App(AdvancedTools, WorkspaceFeatures, tk.Tk):
             messagebox.showinfo(tr('文件关联'), tr('在系统文件管理器中选择 PDF → 打开方式 → Simple PDF reader。'))
 
     def close(self):
+        self.finish_text_edit(redraw=False)
         if self.confirm_close_workspace():
             self.guard(self.remember)
             self.cancel_render_jobs()

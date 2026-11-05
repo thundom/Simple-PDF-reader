@@ -564,3 +564,81 @@ rows(r'''
 未登录，文件保持打开；登录后可重试关闭。|Not signed in; files remain open. Sign in and try closing again.|未ログインのため、ファイルを開いたままにします。ログイン後にもう一度閉じてください。
 另存为|Save as|名前を付けて保存
 ''')
+
+rows(r"""
+编辑 PDF|Edit PDF|PDF を編集
+添加文本|Add text|テキストを追加
+添加图像|Add image|画像を追加
+链接|Link|リンク
+裁剪页面|Crop pages|ページをトリミング
+页眉和页脚|Header & footer|ヘッダーとフッター
+水印|Watermark|透かし
+更多|More|その他
+关闭|Close|閉じる
+格式|Format|書式
+对象|Object|オブジェクト
+颜色|Color|色
+字号|Font size|フォントサイズ
+粗体|Bold|太字
+斜体|Italic|斜体
+下划线|Underline|下線
+左对齐|Align left|左揃え
+居中|Center|中央揃え
+右对齐|Align right|右揃え
+两端对齐|Justify|両端揃え
+向左旋转|Rotate left|左に回転
+向右旋转|Rotate right|右に回転
+水平翻转|Flip horizontally|左右反転
+垂直翻转|Flip vertically|上下反転
+替换图像|Replace image|画像を置換
+显示外框|Show bounding boxes|境界線を表示
+单击文字即可修改，按 Esc 完成。编辑后的文字用所选字体重新写入；电脑上没有原字体时会换成相近字体。|Click text to edit it; press Esc when done. Edited text is rewritten in the chosen font; if the original font is not installed, a similar one is used.|テキストをクリックして編集し、Esc で確定します。編集したテキストは選択したフォントで書き直されます。元のフォントがない場合は近いフォントを使用します。
+单击文字直接修改；拖动对象移动，拖动角点缩放；Delete 删除所选对象|Click text to edit it; drag objects to move, drag corners to resize; Delete removes the selection|テキストをクリックして編集、ドラッグで移動、角のドラッグで拡大縮小、Delete で選択を削除
+单击页面添加一行文字，或拖出文本框自动换行|Click to add a line of text, or drag a box for wrapped text|クリックで 1 行のテキスト、ドラッグで折り返しテキストボックスを追加
+单击放置图片，或拖出放置区域|Click to place the image, or drag the area to fill|クリックで画像を配置、またはドラッグで領域を指定
+拖出链接区域|Drag the area for the link|リンク領域をドラッグしてください
+拖出要保留的页面区域|Drag the part of the page to keep|残すページ領域をドラッグしてください
+插入空白页|Insert blank page|空白ページを挿入
+图片|Images|画像
+编辑文字|Edit text|テキストを編集
+文字：|Text:|テキスト：
+添加链接|Add link|リンクを追加
+网址（https://…）或页码：|Web address (https://…) or page number:|Web アドレス（https://…）またはページ番号：
+已添加链接|Link added|リンクを追加しました
+将裁剪应用到所有页面？\n“是”= 所有页面，“否”= 仅当前页|Apply the crop to all pages?\nYes = all pages, No = this page only|すべてのページをトリミングしますか？\nはい = すべてのページ、いいえ = このページのみ
+页眉|Header|ヘッダー
+页脚|Footer|フッター
+边距|Margin|余白
+对齐|Alignment|配置
+应用|Apply|適用
+{page} 为页码，{pages} 为总页数|{page} is the page number, {pages} the page count|{page} はページ番号、{pages} は総ページ数
+不透明度 %|Opacity %|不透明度 %
+角度|Angle|角度
+机密|CONFIDENTIAL|社外秘
+请输入水印文字|Enter watermark text|透かしのテキストを入力してください
+字号必须是 1–500 之间的数字|Font size must be a number from 1 to 500|フォントサイズは 1～500 の数値で指定してください
+页面对象已变化，请重试|The page changed; try again|ページが変更されました。再試行してください
+无法写入页面内容|Could not write the page content|ページ内容を書き込めません
+检查更新…|Check for updates…|更新を確認…
+检查更新|Check for updates|更新の確認
+自动检查更新（GitHub）|Check for updates automatically (GitHub)|更新を自動で確認（GitHub）
+无法连接 GitHub，请检查网络后重试。|Could not reach GitHub. Check your connection and try again.|GitHub に接続できません。ネットワークを確認して再試行してください。
+当前版本 {0}|Current version {0}|現在のバージョン {0}
+GitHub 上还没有发布的版本。|No release has been published on GitHub yet.|GitHub にはまだリリースがありません。
+发现新版本 {0}|Version {0} is available|新しいバージョン {0} があります
+已是最新版本（{0}）|You have the latest version ({0})|最新バージョンです（{0}）
+便携版不能自动升级，请从发布页下载新的便携版。|The portable edition cannot upgrade itself. Download the new portable edition from the release page.|ポータブル版は自動更新できません。リリースページから新しいポータブル版をダウンロードしてください。
+MSI 安装版不能自动升级。请在 Windows 设置中卸载 MSI 版，再从发布页下载 EXE 安装程序。|The MSI edition cannot upgrade itself. Uninstall it in Windows Settings, then install the EXE setup from the release page.|MSI 版は自動更新できません。Windows の設定でアンインストールし、リリースページから EXE インストーラーを入手してください。
+当前从源码运行，请用 git pull 更新。|Running from source: update with git pull.|ソースから実行中です。git pull で更新してください。
+个人版不从 GitHub 自动升级（公开版不含个人功能）；新版本由本地安装包提供。|The personal edition does not upgrade from GitHub (public releases lack its personal features); new versions come as local installers.|個人版は GitHub から自動更新しません（公開版には個人機能がありません）。新しい版はローカルのインストーラーで提供されます。
+这个版本没有安装程序，请打开发布页查看。|This release has no installer; see the release page.|このリリースにはインストーラーがありません。リリースページをご覧ください。
+正在下载 {0:.1f} / {1:.1f} MB|Downloading {0:.1f} / {1:.1f} MB|ダウンロード中 {0:.1f} / {1:.1f} MB
+立即升级|Upgrade now|今すぐ更新
+以后再说|Later|後で
+跳过此版本|Skip this version|このバージョンをスキップ
+GitHub 发布页|GitHub releases|GitHub リリース
+安装包已下载。保存修改后再次点击“立即升级”即可安装。|The installer is downloaded. Save your changes, then click Upgrade now again to install.|インストーラーをダウンロードしました。変更を保存してから、もう一度「今すぐ更新」を押してください。
+无法识别的新版本号|Unrecognized release version|リリースのバージョンを認識できません
+下载不完整，请重试|Download incomplete; try again|ダウンロードが不完全です。再試行してください
+安装包校验失败（SHA-256 不一致），已删除|Installer check failed (SHA-256 mismatch); the download was deleted|インストーラーの検証に失敗しました（SHA-256 不一致）。削除しました
+""")

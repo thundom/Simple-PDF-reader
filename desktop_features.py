@@ -110,9 +110,9 @@ class DesktopFeatures(EditingFeatures,ThemeFeatures):
         for label,action,key,shortcut in [('放大',lambda:self.zoom(.15),'plus',''),('缩小',lambda:self.zoom(-.15),'minus',''),('适应宽度',self.fit,'fit',''),('显示／隐藏页面导航',lambda:self.toggle_panel('left'),'sidebar',''),('显示／隐藏工具栏',lambda:self.toggle_panel('right'),'tools',''),('自定义快捷工具栏',self.settings,'settings',''),('主页',self.show_home,'home',''),('全屏',self.fullscreen,'fullscreen','F11')]: command(view,label,action,key,shortcut)
         sign=menu('签名'); command(sign,'填写表单',self.fill_form,'form'); command(sign,'填写和签名',self.signature,'signature');command(sign,'删除页面签名',self.placed_signatures,'delete')
         tools=menu('工具')
-        for label,action,key in [('组织页面',self.edit_toolbar,'organize'),('提取页面',self.extract,'extract'),('分割 PDF',self.split_pdf,'split'),('加密 PDF',self.encrypt,'lock'),('去掉加密',self.decrypt,'unlock'),('去掉水印',self.remove_watermark,'delete'),('选择文字',self.select_text,'text'),('扫描和 OCR',self.ocr,'ocr')]: command(tools,label,action,key)
+        for label,action,key in [('组织页面',self.page_tools_menu,'organize'),('提取页面',self.extract,'extract'),('分割 PDF',self.split_pdf,'split'),('加密 PDF',self.encrypt,'lock'),('去掉加密',self.decrypt,'unlock'),('去掉水印',self.remove_watermark,'delete'),('选择文字',self.select_text,'text'),('扫描和 OCR',self.ocr,'ocr')]: command(tools,label,action,key)
         window=menu('窗口');command(window,'下一个标签页',lambda:self.cycle_tabs(1),'next','Ctrl+Tab');command(window,'上一个标签页',lambda:self.cycle_tabs(-1),'previous','Ctrl+Shift+Tab'); command(window,'最小化',self.iconify,'minus'); command(window,'全屏',self.fullscreen,'fullscreen','F11')
-        helpmenu=menu('帮助'); command(helpmenu,'快捷键',self.shortcut_help,'keyboard'); command(helpmenu,'关于',self.about,'info')
+        helpmenu=menu('帮助'); command(helpmenu,'快捷键',self.shortcut_help,'keyboard'); command(helpmenu,'检查更新…',self.check_updates,'recent'); command(helpmenu,'关于',self.about,'info')
 
     def goto_index(self,index):
         self.require(); self.hide_home(); self.jump_to(max(0,min(len(self.doc)-1,index)))
@@ -277,6 +277,7 @@ class DesktopFeatures(EditingFeatures,ThemeFeatures):
         ttk.Checkbutton(general,text=tr('默认收起工具栏'),variable=right).pack(anchor='w',pady=8)
         auto=tk.BooleanVar(value=self.preferences.get('auto_ocr',True));ttk.Checkbutton(general,text=tr('自动识别当前图片页文字'),variable=auto).pack(anchor='w',pady=5)
         ocrlang=tk.StringVar(value=self.preferences.get('ocr_language','en-US'));ttk.Combobox(general,textvariable=ocrlang,values=('en-US','zh-Hans-CN','ja-JP'),state='readonly').pack(fill='x',pady=5)
+        updates=tk.BooleanVar(master=self,value=self.preferences.get('check_updates',True));ttk.Checkbutton(general,text=tr('自动检查更新（GitHub）'),variable=updates).pack(anchor='w',pady=5)
         toolbar=ttk.Frame(tabs,padding=20);tabs.add(toolbar,text=tr('快捷工具栏'));visible={}
         auto_toolbar=tk.BooleanVar(master=self,value=self.preferences.get('toolbar_auto_hide',False))
         idle_seconds=tk.StringVar(master=self,value=str(self.preferences.get('toolbar_auto_hide_seconds',3)))
@@ -300,7 +301,7 @@ class DesktopFeatures(EditingFeatures,ThemeFeatures):
             delay=self.toolbar_idle_seconds(idle_seconds.get())
             self.preferences.update(toolbar_auto_hide=auto_toolbar.get(),toolbar_auto_hide_seconds=delay)
             chosen=i18n.LANGUAGES[lang.get()]
-            self.preferences.update(auto_ocr=auto.get(),ocr_language=ocrlang.get(),theme=next(k for k,v in THEMES.items() if tr(v['name'])==theme.get()),reopen_last=reopen.get(),restore_position=restore.get(),layout=(('双页连续' if scrolling.get()==tr('连续滚动') else '双页') if columns.get()==tr('双页') else ('连续滚动' if scrolling.get()==tr('连续滚动') else '单页')),left_collapsed=left.get(),right_collapsed=right.get(),hidden_tools=[name for name,var in visible.items() if not var.get()])
+            self.preferences.update(check_updates=updates.get(),auto_ocr=auto.get(),ocr_language=ocrlang.get(),theme=next(k for k,v in THEMES.items() if tr(v['name'])==theme.get()),reopen_last=reopen.get(),restore_position=restore.get(),layout=(('双页连续' if scrolling.get()==tr('连续滚动') else '双页') if columns.get()==tr('双页') else ('连续滚动' if scrolling.get()==tr('连续滚动') else '单页')),left_collapsed=left.get(),right_collapsed=right.get(),hidden_tools=[name for name,var in visible.items() if not var.get()])
             self.save_preferences();dialog.destroy();self.switch_language(chosen)
         ttk.Button(dialog,text=tr('保存设置'),style='Accent.TButton',command=lambda:self.guard(apply)).pack(pady=(0,15));self.theme_dialog(dialog)
 
