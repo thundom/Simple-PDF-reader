@@ -52,6 +52,7 @@ def printers():
 
 
 def print_document(document, printer, indices, copies=1, progress=None,options=None,driver=None,cancelled=None):
+    document.ensure_allowed("print_high" if (options or {}).get("dpi",300)>150 else "print")
     if sys.platform!='win32': raise ValueError('打印目前仅支持 Windows')
     from printing import driver_settings,sheet_groups,cells,placement
     options=options or {}

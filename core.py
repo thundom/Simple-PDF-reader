@@ -5,17 +5,17 @@ import os
 import shutil
 import subprocess
 import tempfile
-import time
 
 from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter
-from pypdf.annotations import Highlight, Popup, Text
-from pypdf.generic import ArrayObject, FloatObject, NameObject, TextStringObject
+from pypdf.annotations import Highlight, Text
+from pypdf.generic import ArrayObject, FloatObject, NameObject, DictionaryObject, DecodedStreamObject, TextStringObject, NumberObject
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.lib.utils import ImageReader
 import pypdfium2 as pdfium
+from home_thumbnails import PDFIUM_LOCK
 
 pdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'))
 pdfmetrics.registerFont(UnicodeCIDFont('HeiseiMin-W3'))
@@ -25,14 +25,14 @@ class PasswordRequired(ValueError):
     pass
 
 
-def pdf_date():
-    return 'D:' + time.strftime('%Y%m%d%H%M%S')
-
-
 def read_pdf(path, password=''):
     reader = PdfReader(BytesIO(Path(path).read_bytes()))
-    if reader.is_encrypted and not reader.decrypt(password):
-        raise PasswordRequired('密码错误或需要密码')
+    reader._simplepdf_owner=True;reader._simplepdf_requires_password=False
+    if reader.is_encrypted:
+        reader._simplepdf_requires_password=not bool(reader.decrypt(''))
+        result=reader.decrypt(password)
+        if not result:raise PasswordRequired('密码错误或需要密码')
+        reader._simplepdf_owner=int(result)==2
     if not reader.pages:
         raise ValueError('PDF 没有页面')
     return reader
@@ -41,67 +41,74 @@ def read_pdf(path, password=''):
 class Document:
     def __init__(self, path, password=''):
         self.path = Path(path)
-        self._data = self._pdf = None
+        self._open_password=password
         reader = read_pdf(path, password)
         self.source_reader = reader
         self.writer = PdfWriter()
         self.writer.clone_document_from_reader(reader)
         self.dirty = False
-        self.history = []
+        self.history = [];self.future=[]
+        self.ocr_cache={};self._native_text_cache={};self._data_cache=None;self._size_cache=None
+
+    def ensure_allowed(self,operation):
+        from i18n import tr
+        reader=self.source_reader
+        if not reader.is_encrypted or getattr(reader,'_simplepdf_owner',False):return
+        if operation=='security':raise ValueError(tr('请使用权限密码重新打开文件后修改安全设置或解密另存'))
+        bits={'print':(3,),'print_high':(3,12),'modify':(4,),'copy':(5,),'annotate':(6,),'forms':(6,9),'assemble':(11,)}[operation]
+        mask=int(reader.trailer['/Encrypt'].get('/P',0)) & 0xffffffff
+        allowed=any(mask & (1<<(bit-1)) for bit in bits) if operation=='forms' else all(mask & (1<<(bit-1)) for bit in bits)
+        if not allowed:raise ValueError(tr('PDF 安全权限不允许此操作；如有权限，请用权限密码重新打开'))
 
     def __len__(self):
         return len(self.writer.pages)
 
     def data(self):
-        # Every change goes through checkpoint() or undo(), which drop this cache.
-        if self._data is None:
-            out = BytesIO()
-            self.writer.write(out)
-            self._data = out.getvalue()
-        return self._data
-
-    def pdfium(self):
-        data = self.data()
-        if self._pdf is None or self._pdf[0] is not data:
-            if self._pdf is not None:
-                self._pdf[1].close()
-            self._pdf = (data, pdfium.PdfDocument(data))
-        return self._pdf[1]
+        if self._data_cache is not None:return self._data_cache
+        out = BytesIO()
+        self.writer.write(out)
+        self._data_cache=out.getvalue();return self._data_cache
 
     def checkpoint(self):
+        self.future.clear()
         self.history.append(self.data())
         self.history = self.history[-10:]
         self.dirty = True
-        self._data = None
-
-    def replace(self, writer):
-        self.checkpoint()
-        self.writer = writer
+        self._data_cache=None;self._size_cache=None;self._native_text_cache.clear()
 
     def undo(self):
         if not self.history:
             return
+        self.future.append(self.data())
         self.writer = PdfWriter(clone_from=BytesIO(self.history.pop()))
         self.dirty = True
-        self._data = None
+        self._data_cache=None;self._size_cache=None;self._native_text_cache.clear()
+
+    def redo(self):
+        if not self.future:return
+        self.history.append(self.data());self.history=self.history[-10:]
+        self.writer=PdfWriter(clone_from=BytesIO(self.future.pop()));self.dirty=True
+        self._data_cache=None;self._size_cache=None;self._native_text_cache.clear()
 
     def render(self, index, scale=1):
-        page = self.pdfium()[index]
-        bitmap = page.render(scale=scale)
-        try:
-            return bitmap.to_pil().copy()
-        finally:
-            bitmap.close()
-            page.close()
+        with PDFIUM_LOCK, pdfium.PdfDocument(self.data()) as pdf:
+            page = pdf[index]
+            bitmap = page.render(scale=scale,draw_annots=True)
+            try:
+                return bitmap.to_pil().copy()
+            finally:
+                bitmap.close()
+                page.close()
 
     def page_sizes(self):
-        pdf = self.pdfium()
-        sizes = []
-        for i in range(len(pdf)):
-            page = pdf[i]
-            sizes.append(page.get_size())
-            page.close()
-        return sizes
+        if self._size_cache is not None:return self._size_cache
+        with PDFIUM_LOCK, pdfium.PdfDocument(self.data()) as pdf:
+            sizes = []
+            for i in range(len(pdf)):
+                page = pdf[i]
+                sizes.append(page.get_size())
+                page.close()
+            self._size_cache=sizes;return sizes
 
     def split(self, directory, groups):
         directory = Path(directory)
@@ -113,22 +120,29 @@ class Document:
         for path,group in zip(targets,groups): self.save(path,indices=group)
         return targets
 
-    def rotate(self, index):
+    def rotate(self, index, angle=90):
+        self.ensure_allowed('assemble')
+        if angle not in (-90,90,180): raise ValueError("Invalid rotation")
         self.checkpoint()
-        self.writer.pages[index].rotate(90)
+        self.writer.pages[index].rotate(angle)
+        self.ocr_cache.clear()
 
     def delete(self, index):
+        self.ensure_allowed('assemble')
         if len(self) <= 1:
             raise ValueError('至少保留一页')
         self.checkpoint()
         self.writer.remove_page(index)
+        self.ocr_cache.clear()
 
     def append(self, path, password=''):
+        self.ensure_allowed('assemble')
         reader = read_pdf(path, password)
         self.checkpoint()
         self.writer.append(reader)
 
     def add_text(self, index, text, x, y, size=14,font='STSong-Light'):
+        self.ensure_allowed('modify')
         page = self.writer.pages[index]
         self.checkpoint()
         page.transfer_rotation_to_content()
@@ -140,45 +154,48 @@ class Document:
         c.save()
         page.merge_page(PdfReader(stream).pages[0])
 
-    def highlight(self, index, rect):
+    def highlight(self, index, rect, color="#ffff00"):
+        self.highlight_rects(index,[rect],color)
+
+    def highlight_rects(self,index,rects,color='#ffff00'):
+        self.ensure_allowed('annotate')
+        if not rects:return
         self.checkpoint()
-        x1, y1, x2, y2 = rect
-        points = ArrayObject([FloatObject(v) for v in (x1,y2,x2,y2,x1,y1,x2,y1)])
-        self.writer.add_annotation(index, Highlight(rect=rect, quad_points=points))
+        for rect in rects:
+            x1, y1, x2, y2 = rect
+            points = ArrayObject([FloatObject(v) for v in (x1,y2,x2,y2,x1,y1,x2,y1)])
+            annotation=Highlight(rect=rect,quad_points=points)
+            annotation[NameObject('/C')]=ArrayObject([FloatObject(int(color.lstrip('#')[i:i+2],16)/255) for i in (0,2,4)])
+            self.writer.add_annotation(index,annotation)
 
     def comment(self,index,text,x,y):
+        self.ensure_allowed('annotate')
         self.checkpoint()
-        note=self.writer.add_annotation(index,Text(rect=(x,y,x+22,y+22),text=text,open=False))
-        note[NameObject('/M')]=TextStringObject(pdf_date())
-        # Readers such as Acrobat open a note through its popup annotation.
-        popup=self.writer.add_annotation(index,Popup(rect=(x+26,y-110,x+246,y+22),parent=note))
-        note[NameObject('/Popup')]=popup.indirect_reference
+        self.writer.add_annotation(index,Text(rect=(x,y,x+22,y+22),text=text,open=False))
 
-    def notes(self,index):
-        """Sticky notes on a page: (position in /Annots, rect, text, author, date)."""
-        result=[]
-        for position,ref in enumerate(self.writer.pages[index].get('/Annots') or []):
-            note=ref.get_object()
-            if note.get('/Subtype')=='/Text' and '/Rect' in note:
-                result.append((position,[float(v) for v in note['/Rect']],str(note.get('/Contents','')),str(note.get('/T','')),str(note.get('/M',''))))
-        return result
-
-    def edit_note(self,index,position,text):
-        self.checkpoint()
-        note=self.writer.pages[index]['/Annots'][position].get_object()
-        note[NameObject('/Contents')]=TextStringObject(text)
-        note[NameObject('/M')]=TextStringObject(pdf_date())
-
-    def delete_note(self,index,position):
-        self.checkpoint()
-        page=self.writer.pages[index]
-        annots=page['/Annots']
-        note=annots[position].get_object()
-        popup=note.get('/Popup')
-        gone={id(note)}|({id(popup.get_object())} if popup else set())
-        page[NameObject('/Annots')]=ArrayObject([ref for ref in annots if id(ref.get_object()) not in gone])
+    def draw_shape(self,index,points,kind,color='#f15a24',width=2):
+        self.ensure_allowed('annotate');self.checkpoint()
+        bounds=[min(p[0] for p in points)-width,min(p[1] for p in points)-width,max(p[0] for p in points)+width,max(p[1] for p in points)+width]
+        annotation=DictionaryObject({NameObject('/Type'):NameObject('/Annot'),NameObject('/Subtype'):NameObject({'line':'/Line','rectangle':'/Square','marker':'/Ink'}[kind]),NameObject('/Rect'):ArrayObject([FloatObject(v) for v in bounds]),NameObject('/F'):NumberObject(4),NameObject('/C'):ArrayObject([FloatObject(int(color.lstrip('#')[i:i+2],16)/255) for i in (0,2,4)]),NameObject('/BS'):DictionaryObject({NameObject('/W'):FloatObject(width),NameObject('/S'):NameObject('/S')})})
+        if kind=='rectangle':annotation[NameObject('/RD')]=ArrayObject([FloatObject(width) for _ in range(4)])
+        if kind=='line':annotation[NameObject('/L')]=ArrayObject([FloatObject(v) for point in (points[0],points[-1]) for v in point])
+        elif kind=='marker':
+            annotation[NameObject('/CA')]=FloatObject(.65);annotation[NameObject('/InkList')]=ArrayObject([ArrayObject([FloatObject(v) for point in points for v in point])])
+        stream=BytesIO();drawing=canvas.Canvas(stream,pagesize=(bounds[2]-bounds[0],bounds[3]-bounds[1]))
+        drawing.setStrokeColor(color);drawing.setLineWidth(width);drawing.setLineCap(1);drawing.setLineJoin(1)
+        if kind=='marker':drawing.setStrokeAlpha(.65);drawing.setBlendMode('Multiply')
+        if kind=='rectangle':drawing.rect(points[0][0]-bounds[0],points[0][1]-bounds[1],points[-1][0]-points[0][0],points[-1][1]-points[0][1],stroke=1,fill=0)
+        else:
+            path=drawing.beginPath();path.moveTo(points[0][0]-bounds[0],points[0][1]-bounds[1])
+            for x,y in points[1:]:path.lineTo(x-bounds[0],y-bounds[1])
+            drawing.drawPath(path,stroke=1,fill=0)
+        drawing.save();appearance_page=PdfReader(stream).pages[0];appearance=DecodedStreamObject();appearance.set_data(appearance_page.get_contents().get_data())
+        appearance.update({NameObject('/Type'):NameObject('/XObject'),NameObject('/Subtype'):NameObject('/Form'),NameObject('/BBox'):ArrayObject([FloatObject(v) for v in (0,0,bounds[2]-bounds[0],bounds[3]-bounds[1])]),NameObject('/Resources'):appearance_page['/Resources'].clone(self.writer)})
+        annotation[NameObject('/AP')]=DictionaryObject({NameObject('/N'):self.writer._add_object(appearance)})
+        self.writer.add_annotation(index,annotation)
 
     def add_image(self,index,image,x,y,width,height):
+        self.ensure_allowed('modify')
         self.checkpoint()
         page=self.writer.pages[index]
         stream=BytesIO()
@@ -187,26 +204,83 @@ class Document:
         c.save()
         page.merge_page(PdfReader(stream).pages[0])
 
+    def add_signature(self,index,image,x,y,width,height):
+        self.ensure_allowed('annotate')
+        import uuid
+        if width<=0 or height<=0: raise ValueError('Invalid signature size')
+        self.checkpoint()
+        temporary=BytesIO();drawing=canvas.Canvas(temporary,pagesize=(width,height))
+        drawing.drawImage(ImageReader(image),0,0,width=width,height=height,mask='auto');drawing.save()
+        appearance_page=PdfReader(temporary).pages[0]
+        appearance=DecodedStreamObject();appearance.set_data(appearance_page.get_contents().get_data())
+        resources=appearance_page['/Resources'].clone(self.writer)
+        appearance.update({NameObject('/Type'):NameObject('/XObject'),NameObject('/Subtype'):NameObject('/Form'),NameObject('/BBox'):ArrayObject([FloatObject(v) for v in (0,0,width,height)]),NameObject('/Resources'):resources})
+        token='SimplePDFreader-Signature-'+uuid.uuid4().hex
+        annotation=DictionaryObject({NameObject('/Type'):NameObject('/Annot'),NameObject('/Subtype'):NameObject('/Stamp'),NameObject('/Rect'):ArrayObject([FloatObject(v) for v in (x,y,x+width,y+height)]),NameObject('/F'):NumberObject(4),NameObject('/NM'):TextStringObject(token),NameObject('/Contents'):TextStringObject('Visual signature'),NameObject('/AP'):DictionaryObject({NameObject('/N'):self.writer._add_object(appearance)})})
+        self.writer.add_annotation(index,annotation)
+        return token
+
+    def signatures(self,index):
+        result=[]
+        references=self.writer.pages[index].get('/Annots',[])
+        if hasattr(references,'get_object'):references=references.get_object()
+        for reference in references:
+            annotation=reference.get_object();token=str(annotation.get('/NM',''))
+            if annotation.get('/Subtype')=='/Stamp' and token.startswith('SimplePDFreader-Signature-'):
+                result.append({'id':token,'rect':tuple(float(v) for v in annotation['/Rect'])})
+        return result
+
+    def delete_signature(self,index,token):
+        self.ensure_allowed('annotate')
+        page=self.writer.pages[index];references=page.get('/Annots',[])
+        if hasattr(references,'get_object'):references=references.get_object()
+        keep=[ref for ref in references if not (ref.get_object().get('/Subtype')=='/Stamp' and str(ref.get_object().get('/NM',''))==token and token.startswith('SimplePDFreader-Signature-'))]
+        if len(keep)==len(references): return False
+        self.checkpoint();page[NameObject('/Annots')]=ArrayObject(keep);return True
+
     def fill_form(self,values):
+        self.ensure_allowed('forms')
         self.checkpoint()
         self.writer.update_page_form_field_values(None,values,auto_regenerate=False)
 
-    def save(self, path, password=None, indices=None):
+    def save(self, path, password=None, indices=None, owner_password=None, permissions=None,preserve_original_security=False):
+        if password is not None:self.ensure_allowed("security")
+        if indices is not None:self.ensure_allowed("assemble");self.ensure_allowed("copy")
         writer = PdfWriter(clone_from=BytesIO(self.data()))
+        # Reading OCR stays transient; add its invisible layer only to a saved copy.
+        if self.ocr_cache:
+            try:self.ensure_allowed('modify');allow_ocr=True
+            except ValueError:allow_ocr=False
+            if allow_ocr:
+                from document_tools import add_ocr_layer
+                class Output:
+                    def ensure_allowed(self,operation):pass
+                    def checkpoint(self):pass
+                output=Output();output.writer=writer
+                for index,cached in self.ocr_cache.items():
+                    if index<len(writer.pages) and not writer.pages[index].rotation and writer.pages[index].cropbox==writer.pages[index].mediabox:
+                        add_ocr_layer(output,index,cached['words'],cached['image_size'],cached['language'])
         if indices is not None:
             writer = PdfWriter()
             for i in indices:
                 writer.add_page(self.writer.pages[i])
         if password is not None:
-            if not password:
-                raise ValueError('加密密码不能为空')
-            writer.encrypt(password, algorithm='AES-256')
+            if not password and not owner_password:raise ValueError('加密密码不能为空')
+            options={'algorithm':'AES-256','owner_password':owner_password}
+            if permissions is not None:options['permissions_flag']=permissions
+            writer.encrypt(password,**options)
+        preserve_security=self.source_reader.is_encrypted and (preserve_original_security or not getattr(self.source_reader,'_simplepdf_owner',False)) and password is None
+        if preserve_security:
+            writer._encryption=self.source_reader._encryption
+            writer._encrypt_entry=self.source_reader.trailer['/Encrypt'].clone(writer)
+            if '/ID' in self.source_reader.trailer:writer._ID=self.source_reader.trailer['/ID'].clone(writer)
         target = Path(path)
         fd, temporary = tempfile.mkstemp(suffix='.pdf', dir=target.parent)
         try:
             with os.fdopen(fd, 'wb') as out:
                 writer.write(out)
-            read_pdf(temporary, password or '')
+            verified=read_pdf(temporary,self._open_password if preserve_security else password or owner_password or '')
+            if preserve_security and not verified.is_encrypted:raise ValueError('Security preservation failed')
             os.replace(temporary, target)
         finally:
             if os.path.exists(temporary):

@@ -16,7 +16,6 @@ rows(r'''
 保存副本|Save a copy|コピーを保存
 编辑工具|Edit PDF|PDF を編集
 创建 PDF|Create PDF|PDF を作成
-云端书库|Cloud library|クラウドライブラリ
 关联 PDF|Associate PDF|PDF の関連付け
 打印|Print|印刷
 适应宽度|Fit width|幅に合わせる
@@ -24,7 +23,7 @@ rows(r'''
 页面导航|Pages|ページ
 你的私人 PDF 书库  ·  免费 / MIT|Your private PDF library · Free / MIT|プライベート PDF ライブラリ · 無料 / MIT
 打开 PDF 开始阅读\n\n支持密码文件、页面编辑与本地转换|Open a PDF to start reading\n\nPassword PDFs, page tools and local conversion|PDF を開いて読書を開始\n\nパスワード PDF・ページ編集・ローカル変換
-就绪 · 文件不会上传到服务器|Ready · Files stay local unless you upload to Drive|準備完了 · Drive にアップロードするまでローカルで処理
+就绪 · 文件不会上传到服务器|Ready · Files stay local|準備完了 · ファイルはローカルで処理
 操作未完成|Operation failed|操作に失敗しました
 请先打开 PDF|Open a PDF first|先に PDF を開いてください
 单页|Single page|単一ページ
@@ -63,19 +62,9 @@ N 至少为 1|N must be at least 1|N は 1 以上にしてください
 密码文件|Password-protected file|パスワード付きファイル
 输入 PDF 密码：|PDF password:|PDF パスワード：
 继续阅读|Continue reading|読書を続ける
-云盘操作失败|Cloud operation failed|クラウド操作に失敗しました
-云盘操作正在进行，请稍候|Cloud operation in progress. Please wait.|クラウド操作中です。お待ちください。
-云盘操作进行中…|Working with Google Drive…|Google Drive 処理中…
-私人云端书库|Private cloud library|プライベートクラウドライブラリ
-在官方网页安全登录，将 PDF 与阅读位置备份到自己的云盘。|Sign in on Google's website to back up PDFs and reading progress.|Google の公式ページでログインし、PDF と読書位置をバックアップします。
-云盘操作完成|Cloud operation complete|クラウド操作が完了しました
-请先另存当前编辑版本，再同步；云端上传的是磁盘上已保存的 PDF|Save your edits before syncing. Drive receives the saved PDF.|同期する前に編集を保存してください。保存済み PDF がアップロードされます。
-请先选择云端书籍|Select a cloud book first|クラウドの本を選択してください
-网页登录|Sign in with browser|ブラウザーでログイン
 刷新书库|Refresh library|ライブラリを更新
 上传当前书籍与进度|Upload PDF and progress|PDF と読書位置をアップロード
 退出登录|Sign out|ログアウト
-已清除本机云盘令牌；撤销授权可到云盘账户设置完成|Local token removed. Revoke access in your Google account settings.|ローカルトークンを削除しました。アクセス権の取消は Google アカウント設定で行えます。
 同步为手动一键上传；多设备以最后一次上传的进度为准。加密 PDF 保持原文件加密。|Sync manually with one click. Latest upload wins. Encrypted PDFs remain encrypted.|ワンクリックで手動同期。最新アップロードの読書位置が優先され、暗号化 PDF は暗号化のままです。
 有未保存修改|Unsaved changes|未保存の変更あり
 阅读进度自动保存|Reading progress saved automatically|読書位置を自動保存
@@ -191,8 +180,6 @@ Office / HTML 转换需要先安装免费 LibreOffice|Install free LibreOffice f
 PDF 没有页面|PDF has no pages|PDF にページがありません
 PDF 超过 512 MB 限制|PDF exceeds the 512 MB limit|PDF が 512 MB の上限を超えています
 不支持此格式|Unsupported file format|未対応のファイル形式
-云盘登录被取消或拒绝|Cloud sign-in was cancelled or denied|クラウドログインが取り消されたか拒否されました
-云端文件不是有效的阅读备份|Cloud file is not a valid reading backup|クラウドファイルは有効な読書バックアップではありません
 分割页码无效|Invalid split page range|分割ページ範囲が無効です
 加密密码不能为空|Encryption password cannot be empty|暗号化パスワードを空にできません
 单次同步限制 200 MB，请拆分大文件|Sync is limited to 200 MB per file. Split large PDFs.|同期は 1 ファイル 200 MB までです。大きい PDF は分割してください
@@ -207,17 +194,14 @@ PDF 超过 512 MB 限制|PDF exceeds the 512 MB limit|PDF が 512 MB の上限�
 无效的 PDF 文件名|Invalid PDF filename|PDF ファイル名が無効です
 无效的登录回调|Invalid sign-in callback|ログインコールバックが無効です
 无法连接打印机|Cannot connect to printer|プリンターに接続できません
-此版本的开发者尚未完成云盘网页登录注册。完成注册并更新程序后即可点击登录，无需用户输入 ID。|This build has no registered Google OAuth client. Use a configured build; users do not need to enter an ID.|この版には Google OAuth クライアントが登録されていません。設定済み版をご利用ください。利用者の ID 入力は不要です
 登录完成，可以关闭此页面。|Sign-in complete. You can close this page.|ログインが完了しました。このページを閉じてください
 登录超时，请重试|Sign-in timed out. Try again.|ログインがタイムアウトしました。再試行してください
 登录过期，请重新登录|Session expired. Sign in again.|セッションが期限切れです。再度ログインしてください
 目标目录已有同名分割文件，请选择另一个目录|Split files already exist. Choose another folder.|同名の分割ファイルがあります。別のフォルダーを選択してください
 至少保留一页|At least one page must remain|最低 1 ページは残してください
-请先登录云盘|Sign in to Google Drive first|先に Google Drive にログインしてください
 进度信息异常|Invalid progress information|読書位置情報が無効です
 进度数据无效|Invalid progress data|読書位置データが無効です
 阅读布局数据无效|Invalid reading layout data|読書レイアウトデータが無効です
-云盘请求失败（HTTP {0}）；检查应用配置、权限和网络|Cloud request failed (HTTP {0}); check app settings, permissions and network|クラウド要求に失敗（HTTP {0}）。アプリ設定・権限・ネットワークを確認してください
 填写表单|Fill form|フォームに入力
 没有可填写的表单字段。可使用添加文字或签名工具。|No fillable form fields. Use Add text or Fill & sign.|入力可能なフィールドがありません。テキスト追加や署名ツールを使用してください
 关于|About|情報
@@ -277,7 +261,6 @@ rows(r"""
 高级|Advanced|詳細
 阅读进度每 5 秒及关闭文档时保存。|Progress is saved every 5 seconds and when closing a document.|読書位置は 5 秒ごとおよび文書を閉じる際に保存されます。
 数据目录|Data folder|データフォルダー
-本地密码不保存；云盘仅在主动操作时连接。|PDF passwords are not stored. Drive connects only when you request it.|PDF パスワードは保存されません。Drive は操作時のみ接続します。
 保存设置|Save preferences|設定を保存
 描述|Description|概要
 标题|Title|タイトル
@@ -323,91 +306,261 @@ rows(r"""
 """)
 
 rows(r"""
-编辑 PDF|Edit PDF|PDF を編集
-添加文本|Add text|テキストを追加
-添加图像|Add image|画像を追加
-链接|Link|リンク
-裁剪页面|Crop pages|ページをトリミング
-页眉和页脚|Header & footer|ヘッダーとフッター
-水印|Watermark|透かし
-更多|More|その他
-关闭|Close|閉じる
-格式|Format|書式
-对象|Object|オブジェクト
-颜色|Color|色
-字号|Font size|フォントサイズ
-粗体|Bold|太字
-斜体|Italic|斜体
-下划线|Underline|下線
-左对齐|Align left|左揃え
-居中|Center|中央揃え
-右对齐|Align right|右揃え
-两端对齐|Justify|両端揃え
+顺时针 90°|Clockwise 90°|時計回り 90°
+逆时针 90°|Counterclockwise 90°|反時計回り 90°
+旋转 180°|Rotate 180°|180° 回転
+高亮颜色|Highlight color|ハイライト色
+黄色|Yellow|黄
+绿色|Green|緑
+蓝色|Blue|青
+粉色|Pink|ピンク
+橙色|Orange|オレンジ
+紫色|Purple|紫
+选择颜色后，点击区域的两个角|Choose a color, then click two corners of the area|色を選び、範囲の 2 つの角をクリック
+已保存的签名|Saved signatures|保存済みの署名
+请先绘制签名|Draw a signature first|先に署名を描いてください
+保存签名|Save signature|署名を保存
+签名名称|Signature name|署名名
+请先选择签名|Select a signature first|先に署名を選択してください
+使用已保存签名|Use saved signature|保存済みの署名を使用
+删除已保存签名|Delete saved signature|保存済みの署名を削除
+删除页面签名|Remove page signature|ページの署名を削除
+签名保存在本机；页面签名可单独删除。|Signatures are stored locally. Placed signatures can be removed individually.|署名はローカルに保存され、配置した署名は個別に削除できます。
+签名 {0}|Signature {0}|署名 {0}
+当前页没有可删除的签名；旧版叠加签名需用撤销或原文件恢复。|No removable signatures on this page. Older flattened signatures need Undo or the original PDF.|削除できる署名はありません。旧版の平坦化された署名は、元の PDF または取り消しで復元します。
+删除选中签名|Remove selected signature|選択した署名を削除
+点击页面签名删除|Click signature to remove|クリックして署名を削除
+点击要删除的签名|Click the signature to remove|削除する署名をクリック
+PDF 安全设置|PDF security settings|PDF のセキュリティ設定
+打开文件需要密码|Require a password to open|文書を開くためのパスワードが必要
+打开密码|Open password|文書を開くパスワード
+确认打开密码|Confirm open password|文書パスワードを確認
+权限密码|Permissions password|権限パスワード
+确认权限密码|Confirm permissions password|権限パスワードを確認
+打印权限|Printing permission|印刷の権限
+禁止打印|Not allowed|印刷不可
+低分辨率打印|Low resolution printing|低解像度の印刷
+高质量打印|High quality printing|高品質の印刷
+打开密码为空或两次不一致|Open password is empty or does not match|文書パスワードが空か一致しません
+限制权限时，请设置与打开密码不同的权限密码|Set a distinct permissions password when restricting permissions|権限を制限する場合は文書パスワードと異なる権限パスワードを設定してください
+加密另存为|Save encrypted copy|暗号化したコピーを保存
+请使用权限密码重新打开文件后修改安全设置或解密另存|Reopen with the permissions password to change security or save a decrypted copy|権限パスワードで開き直してからセキュリティ変更または暗号化解除を行ってください
+PDF 安全权限不允许此操作；如有权限，请用权限密码重新打开|PDF permissions do not allow this action. Reopen with the permissions password if authorized.|PDF の権限でこの操作は許可されません。権限がある場合は権限パスワードで開き直してください。
+命令|Command|コマンド
+界面模板|Interface template|表示テンプレート
+橘红|Orange red|オレンジレッド
+经典深灰|Classic charcoal|クラシックチャコール
+海洋蓝|Ocean blue|オーシャンブルー
+森林绿|Forest green|フォレストグリーン
+暖白|Warm cream|ウォームクリーム
+启动时打开上次的文件|Reopen the last file on startup|起動時に最後のファイルを開く
+恢复上次阅读位置|Restore the last reading position|前回の読書位置を復元
+安全选项|Security option|セキュリティ項目
+状态|Status|状態
+加密方式|Encryption method|暗号化方式
+权限密码访问|Opened with permissions password|権限パスワードで開いた
+名称|Name|名前
+值|Value|値
+请输入属性名称|Enter a property name|プロパティ名を入力してください
+此属性请在描述页编辑|Edit this property in the Description tab|このプロパティは概要タブで編集してください
+添加／更新|Add / update|追加／更新
 删除|Delete|削除
-向左旋转|Rotate left|左に回転
-向右旋转|Rotate right|右に回転
-水平翻转|Flip horizontally|左右反転
-垂直翻转|Flip vertically|上下反転
-替换图像|Replace image|画像を置換
-显示外框|Show bounding boxes|境界線を表示
-单击文字即可修改，按 Esc 完成。编辑后的文字用所选字体重新写入；电脑上没有原字体时会换成相近字体。|Click text to edit it; press Esc when done. Edited text is rewritten in the chosen font; if the original font is not installed, a similar one is used.|テキストをクリックして編集し、Esc で確定します。編集したテキストは選択したフォントで書き直されます。元のフォントがない場合は近いフォントを使用します。
-单击文字直接修改；拖动对象移动，拖动角点缩放；Delete 删除所选对象|Click text to edit it; drag objects to move, drag corners to resize; Delete removes the selection|テキストをクリックして編集、ドラッグで移動、角のドラッグで拡大縮小、Delete で選択を削除
-单击页面添加一行文字，或拖出文本框自动换行|Click to add a line of text, or drag a box for wrapped text|クリックで 1 行のテキスト、ドラッグで折り返しテキストボックスを追加
-单击放置图片，或拖出放置区域|Click to place the image, or drag the area to fill|クリックで画像を配置、またはドラッグで領域を指定
-拖出链接区域|Drag the area for the link|リンク領域をドラッグしてください
-拖出要保留的页面区域|Drag the part of the page to keep|残すページ領域をドラッグしてください
-插入空白页|Insert blank page|空白ページを挿入
-图片|Images|画像
-编辑文字|Edit text|テキストを編集
-文字：|Text:|テキスト：
-添加链接|Add link|リンクを追加
-网址（https://…）或页码：|Web address (https://…) or page number:|Web アドレス（https://…）またはページ番号：
-已添加链接|Link added|リンクを追加しました
-将裁剪应用到所有页面？\n“是”= 所有页面，“否”= 仅当前页|Apply the crop to all pages?\nYes = all pages, No = this page only|すべてのページをトリミングしますか？\nはい = すべてのページ、いいえ = このページのみ
-页眉|Header|ヘッダー
-页脚|Footer|フッター
-边距|Margin|余白
-对齐|Alignment|配置
-应用|Apply|適用
-{page} 为页码，{pages} 为总页数|{page} is the page number, {pages} the page count|{page} はページ番号、{pages} は総ページ数
-不透明度 %|Opacity %|不透明度 %
-角度|Angle|角度
-机密|CONFIDENTIAL|社外秘
-请输入水印文字|Enter watermark text|透かしのテキストを入力してください
-字号必须是 1–500 之间的数字|Font size must be a number from 1 to 500|フォントサイズは 1～500 の数値で指定してください
-页面对象已变化，请重试|The page changed; try again|ページが変更されました。再試行してください
-无法写入页面内容|Could not write the page content|ページ内容を書き込めません
 """)
-rows(r"""
-检查更新…|Check for updates…|更新を確認…
-检查更新|Check for updates|更新の確認
-自动检查更新（GitHub）|Check for updates automatically (GitHub)|更新を自動で確認（GitHub）
-无法连接 GitHub，请检查网络后重试。|Could not reach GitHub. Check your connection and try again.|GitHub に接続できません。ネットワークを確認して再試行してください。
-当前版本 {0}|Current version {0}|現在のバージョン {0}
-GitHub 上还没有发布的版本。|No release has been published on GitHub yet.|GitHub にはまだリリースがありません。
-发现新版本 {0}|Version {0} is available|新しいバージョン {0} があります
-已是最新版本（{0}）|You have the latest version ({0})|最新バージョンです（{0}）
-便携版不能自动升级，请从发布页下载新的便携版。|The portable edition cannot upgrade itself. Download the new portable edition from the release page.|ポータブル版は自動更新できません。リリースページから新しいポータブル版をダウンロードしてください。
-MSI 安装版不能自动升级。请在 Windows 设置中卸载 MSI 版，再从发布页下载 EXE 安装程序。|The MSI edition cannot upgrade itself. Uninstall it in Windows Settings, then install the EXE setup from the release page.|MSI 版は自動更新できません。Windows の設定でアンインストールし、リリースページから EXE インストーラーを入手してください。
-当前从源码运行，请用 git pull 更新。|Running from source: update with git pull.|ソースから実行中です。git pull で更新してください。
-这个版本没有安装程序，请打开发布页查看。|This release has no installer; see the release page.|このリリースにはインストーラーがありません。リリースページをご覧ください。
-正在下载 {0:.1f} / {1:.1f} MB|Downloading {0:.1f} / {1:.1f} MB|ダウンロード中 {0:.1f} / {1:.1f} MB
-立即升级|Upgrade now|今すぐ更新
-以后再说|Later|後で
-跳过此版本|Skip this version|このバージョンをスキップ
-GitHub 发布页|GitHub releases|GitHub リリース
-安装包已下载。保存修改后再次点击“立即升级”即可安装。|The installer is downloaded. Save your changes, then click Upgrade now again to install.|インストーラーをダウンロードしました。変更を保存してから、もう一度「今すぐ更新」を押してください。
-无法识别的新版本号|Unrecognized release version|リリースのバージョンを認識できません
-下载不完整，请重试|Download incomplete; try again|ダウンロードが不完全です。再試行してください
-安装包校验失败（SHA-256 不一致），已删除|Installer check failed (SHA-256 mismatch); the download was deleted|インストーラーの検証に失敗しました（SHA-256 不一致）。削除しました
-""")
-rows(r"""
-删除注释|Delete comment|注釈を削除
-删除这条注释？|Delete this comment?|この注釈を削除しますか？
-""")
-rows(r"""
-导入 Google 配置文件…|Import Google configuration…|Google 設定ファイルをインポート…
-已导入 Google 配置。现在可以点击“网页登录”。|Google configuration imported. You can now click Sign in with browser.|Google 設定をインポートしました。「ブラウザーでログイン」を押してください。
-此版本还没有 Google 登录配置。点击“导入 Google 配置文件…”，选择从 Google Cloud 控制台下载的桌面应用 client_secret_….json；导入后升级或重装都会保留。|This build has no Google sign-in configuration. Click Import Google configuration… and choose the desktop-app client_secret_….json downloaded from Google Cloud Console; it is kept across updates and reinstalls.|この版には Google ログイン設定がありません。「Google 設定ファイルをインポート…」で Google Cloud コンソールからダウンロードしたデスクトップアプリの client_secret_….json を選んでください。更新や再インストール後も保持されます。
-不是有效的 Google 桌面应用 OAuth 配置文件|Not a valid Google desktop-app OAuth configuration file|有効な Google デスクトップアプリの OAuth 設定ファイルではありません
-""")
+
+rows(r'''
+主题|Theme|テーマ
+珊瑚晨光|Coral Light|コーラルライト
+石墨夜色|Graphite Dark|グラファイトダーク
+薄荷花园|Mint Studio|ミントスタジオ
+象牙纸张|Ivory Paper|アイボリーペーパー
+薰衣草雾|Lavender Mist|ラベンダーミスト
+午夜星空|Midnight Blue|ミッドナイトブルー
+自定义颜色|Custom colors|カスタムカラー
+选择颜色或输入十六进制色值，例如 #F15A24|Choose a color or enter a hex value, such as #F15A24|色を選ぶか #F15A24 のような値を入力してください
+强调色|Accent color|アクセントカラー
+工具栏与侧栏|Toolbar and sidebars|ツールバーとサイドバー
+折叠栏|Collapse rails|折りたたみバー
+阅读背景|Reading background|閲覧背景
+窗口背景|Window background|ウィンドウ背景
+内容与输入区域|Content and inputs|コンテンツと入力欄
+选择颜色|Choose color|色を選択
+保存并应用颜色|Save and apply colors|保存して色を適用
+请输入有效颜色，例如 #F15A24|Enter a valid color, such as #F15A24|#F15A24 のような有効な色を入力してください
+已保存 PDF|PDF saved|PDF を保存しました
+''')
+
+rows(r'''
+切换标签页|Switch tab|タブを切り替え
+下一个标签页|Next tab|次のタブ
+上一个标签页|Previous tab|前のタブ
+拖动以移动工具组|Drag to move this tool group|ドラッグしてツールグループを移動
+缩放|Zoom|ズーム
+页码|Page number|ページ番号
+关闭 {0} 并放弃未保存的修改？|Close {0} and discard unsaved changes?|{0} を閉じ、未保存の変更を破棄しますか？
+以下文件有未保存修改，仍然退出？|These files have unsaved changes. Exit anyway?|次のファイルに未保存の変更があります。終了しますか？
+同步文件夹名称|Sync folder name|同期フォルダー名
+保存文件夹名称|Save folder name|フォルダー名を保存
+同步文件夹名称需要 1 到 100 个字符|Sync folder name must contain 1 to 100 characters|同期フォルダー名は 1～100 文字で入力してください
+''')
+
+rows(r'''
+滚动标签页|Scroll tabs|タブをスクロール
+''')
+
+rows(r'''
+识别后文字可以选择、复制和高亮。|Recognized text can be selected, copied and highlighted.|認識された文字は選択、コピー、ハイライトできます。
+所有页面|All pages|すべてのページ
+正在识别页面|Recognizing page|ページを認識中
+扫描页面倾斜，请先校正后识别。|The scan is tilted. Straighten it before recognition.|スキャンが傾いています。補正してから認識してください。
+已识别文字数量|Recognized word count|認識された単語数
+识别完成。拖动选择文字，或选择高亮颜色后拖动。保存 PDF 可保留文字层。|Recognition complete. Drag to select text, or choose a highlight color and drag. Save the PDF to retain its text layer.|認識完了。ドラッグして文字を選択、または色を選んでハイライトできます。文字レイヤーを保持するには PDF を保存してください。
+识别文字|Recognize text|文字を認識
+拖动选择文字；Ctrl+C 复制|Drag to select text; Ctrl+C to copy|ドラッグで文字を選択、Ctrl+C でコピー
+此页为图片，先识别文字吗？|This page is an image. Recognize its text first?|画像のページです。先に文字を認識しますか？
+去掉水印|Remove watermark|透かしを削除
+删除独立水印对象或与输入完全相同的文字。图片内的水印无法无损删除。|Remove separate watermark objects or exact matching text. Watermarks baked into images cannot be removed losslessly.|独立した透かしや完全一致する文字を削除します。画像に埋め込まれた透かしは無損失では削除できません。
+水印文字（可留空）|Watermark text (optional)|透かしの文字（省略可）
+删除标记为水印的对象|Remove objects tagged as watermarks|透かしとして指定されたオブジェクトを削除
+删除的水印数量|Removed watermark count|削除された透かし数
+去掉加密|Remove encryption|暗号化を解除
+文件没有加密|The file is not encrypted|このファイルは暗号化されていません
+已保存无密码 PDF|Saved a password-free PDF|パスワードなしの PDF を保存しました
+选择文字|Select text|文字を選択
+拖动选择文字并高亮|Drag to select and highlight text|ドラッグして文字をハイライト
+未找到文字；扫描 PDF 请先运行 OCR。|No text found. Run OCR first for scanned PDFs.|文字が見つかりません。スキャン PDF は先に OCR を実行してください。
+''')
+
+rows(r'''
+关闭前上传最新阅读进度吗？|Upload the latest reading progress before closing?|閉じる前に最新の読書位置をアップロードしますか？
+未保存的编辑不会上传；同步的是磁盘上的 PDF 和当前阅读位置。|Unsaved edits are not uploaded. Sync uses the saved PDF and current reading position.|未保存の編集は送信されません。保存済み PDF と現在の読書位置を同期します。
+上传并关闭|Upload and close|アップロードして閉じる
+不同步，直接关闭|Close without syncing|同期せずに閉じる
+取消，保持打开|Cancel, keep open|キャンセルして開いたままにする
+关闭前保存 {0} 的编辑吗？|Save edits to {0} before closing?|閉じる前に {0} の編集を保存しますか？
+关闭已同步 PDF 时提示更新阅读进度|Prompt to update progress when closing synced PDFs|同期済み PDF を閉じる際に読書位置の更新を確認
+''')
+
+rows(r'''
+请输入权限密码：|Enter the permissions password:|権限パスワードを入力してください：
+''')
+
+rows(r'''
+直线|Line|直線
+方框|Rectangle|四角形
+重置工具栏布局|Reset toolbar layout|ツールバーの配置をリセット
+自动识别当前图片页文字|Automatically recognize scanned pages|スキャンページを自動認識
+自动识别当前页|Recognizing current page|現在のページを認識中
+自动 OCR 不可用，请检查识别语言包|Automatic OCR unavailable; check the language pack|自動 OCR が利用できません。言語パックをご確認ください
+文字已就绪，可以选择或使用记号笔|Text ready: select or use the marker|文字を選択、またはマーカーを使用できます
+拖动画亮线；靠近文字时自动对齐|Draw a highlight stroke; snap to nearby text|ドラッグしてハイライト。文字に自動整列
+拖动绘制直线或方框|Drag to draw a line or rectangle|ドラッグして直線や四角形を描画
+''')
+
+rows(r'''
+分页|Paged scrolling|ページ単位
+适应页面高度|Fit page height|ページの高さに合わせる
+''')
+
+rows(r'''
+宽度|Width|幅
+''')
+
+rows(r'''
+停靠|Dock|ドッキング
+浮动工具栏|Float toolbar|ツールバーをフローティング
+收起或展开工具栏|Collapse or expand toolbars|ツールバーを折りたたむ／展開
+''')
+
+rows(r'''
+开始|Home|ホーム
+插入|Insert|挿入
+绘图|Draw|描画
+页面布局|Page Layout|ページレイアウト
+审阅|Review|校閲
+Office 深色|Office Dark|Office ダーク
+''')
+
+rows(r'''
+工具属性|Tool properties|ツールのプロパティ
+''')
+
+rows(r'''
+书签|Bookmarks|ブックマーク
+添加书签|Add bookmark|ブックマークを追加
+重命名书签|Rename bookmark|ブックマークの名前を変更
+删除书签|Delete bookmark|ブックマークを削除
+书签名称|Bookmark name|ブックマーク名
+''')
+
+rows(r'''
+文档已改变，请重新打开注释|The document changed; reopen the comment|文書が変更されました。注釈を再度開いてください
+删除签名|Delete signature|署名を削除
+''')
+
+rows(r'''
+准备上传…|Preparing upload…|アップロードを準備中…
+正在上传|Uploading|アップロード中
+等待服务器确认…|Waiting for server confirmation…|サーバーの確認を待機中…
+上传完成，服务器已确认|Upload complete, confirmed by server|アップロード完了、サーバー確認済み
+上传失败|Upload failed|アップロード失敗
+''')
+
+rows(r'''
+''')
+
+rows(r'''
+复制|Copy|コピー
+删除标记|Delete markup|マークアップを削除
+重做|Redo|やり直し
+拖动页面|Hand tool|手のひらツール
+''')
+
+rows(r'''
+Office 绿色|Office Colorful (Green)|Office カラフル（緑）
+Office 白色|Office White|Office ホワイト
+Office 深灰|Office Dark Gray|Office ダークグレー
+Office 黑色|Office Black|Office ブラック
+''')
+
+rows(r'''
+Cupertino 浅色|Cupertino Light|Cupertino ライト
+Cupertino 深色|Cupertino Dark|Cupertino ダーク
+你的 PDF，井然有序。|Your PDFs, beautifully in order.|PDF を、すっきり整理。
+书库还是空的|Your library starts here|ここから始まるライブラリ
+打开一份 PDF，阅读进度会自动保存在本机。|Open a PDF. Your reading progress stays on this device.|PDF を開くと、読書の進捗がこのデバイスに保存されます。
+''')
+
+rows(r'''
+柔雾绿|Sage Mist|セージミスト
+''')
+
+rows(r'''
+星标|Star|スター
+星标文件|Starred|スター付き
+添加星标|Add star|スターを付ける
+取消星标|Remove star|スターを外す
+查看全部|See all|すべて表示
+还没有星标文件|No starred files yet|スター付きファイルはありません
+点击文件旁的星星，常用 PDF 就会显示在这里。|Click a file's star to keep your favorite PDFs here.|ファイルのスターをクリックすると、よく使う PDF がここに表示されます。
+点击打开；右上角星星可取消收藏。|Click to open; use the top-right star to remove it.|クリックして開く。右上のスターで解除できます。
+上传会先保存当前编辑，包含书签、注释和签名。|Uploading first saves your current edits, including bookmarks, comments and signatures.|アップロード前に、ブックマーク、コメント、署名を含む編集内容を保存します。
+无法保存当前编辑，云端上传已取消。|Current edits could not be saved. Cloud upload was cancelled.|編集内容を保存できなかったため、アップロードを中止しました。
+''')
+
+rows(r'''
+收起工具栏|Hide toolbar|ツールバーを隠す
+展开工具栏|Show toolbar|ツールバーを表示
+自动隐藏顶部工具栏|Auto-hide top toolbar|上部ツールバーを自動で隠す
+自动隐藏设置…|Auto-hide settings…|自動非表示の設定…
+无操作后隐藏|Hide after inactivity|操作がない場合に隠す
+秒（默认 3 秒）|seconds (default: 3)|秒（既定：3秒）
+点击左上角展开工具栏；浮动工具栏保持可见。|Use the top-left button to show the toolbar. Floating toolbars stay visible.|左上のボタンで表示できます。フローティングツールバーは表示されたままです。
+请输入 1 到 3600 秒|Enter a delay from 1 to 3600 seconds|1〜3600秒を入力してください
+''')
+
+rows(r'''
+启动时恢复上次打开的所有文件|Reopen all previous files on startup|起動時に前回開いていたすべてのファイルを復元
+已跳过 {0} 个无法恢复的文件|Skipped {0} files that could not be restored|復元できない {0} 件のファイルをスキップしました
+未登录，文件保持打开；登录后可重试关闭。|Not signed in; files remain open. Sign in and try closing again.|未ログインのため、ファイルを開いたままにします。ログイン後にもう一度閉じてください。
+另存为|Save as|名前を付けて保存
+''')

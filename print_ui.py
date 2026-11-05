@@ -6,7 +6,7 @@ from printing import PAPERS,DEVMODE,driver_settings,placement,cells,sheet_groups
 from windows import printers,print_document
 
 def show(app):
-    app.require()
+    app.require();app.doc.ensure_allowed('print')
     available=printers()
     if not available: raise ValueError(tr('未找到打印机，请先安装打印机驱动'))
     win=tk.Toplevel(app); win.title(tr('打印 PDF')); win.geometry('1020x730'); win.transient(app); win.grab_set()
@@ -21,6 +21,8 @@ def show(app):
     printer=tk.StringVar(value=available[0]); paper=tk.StringVar(value='A4'); orientation=tk.IntVar(value=1)
     scaling=tk.StringVar(value='fit'); duplex=tk.IntVar(value=1); mode=tk.StringVar(value='all'); filtering=tk.StringVar(value='all')
     gray=tk.BooleanVar(); reverse=tk.BooleanVar(); nup=tk.StringVar(value='1'); count=tk.StringVar(value='1'); page_text=tk.StringVar(value=str(app.page+1)); dpi=tk.StringVar(value='300')
+    try:app.doc.ensure_allowed('print_high')
+    except ValueError:dpi.set('150')
     selected_driver=[None]; driver_choice=[None]; preview_index=[0]; preview_image=[None]; cancelled=[False]; busy=[False]
     def label(text): ttk.Label(settings,text=tr(text),font=('Segoe UI',10,'bold')).pack(anchor='w',pady=(10,4))
     def combo(variable,values):
@@ -99,6 +101,7 @@ def show(app):
         result=indices(); copies=int(count.get())
         if not 1<=copies<=99: raise ValueError(tr('份数必须在 1 到 99 之间'))
         opts=options()
+        app.doc.ensure_allowed('print_high' if opts['dpi']>150 else 'print')
         # Revalidate selected values with the driver; unsupported duplex/paper is an error.
         driver=selected_driver[0] if driver_choice[0]==(printer.get(),opts) else driver_settings(printer.get(),opts)
         busy[0]=True; cancelled[0]=False; start.configure(state='disabled')
@@ -114,4 +117,5 @@ def show(app):
     ttk.Button(buttons,text=tr('驱动属性'),command=lambda:app.guard(properties)).pack(side='left',padx=4)
     start=ttk.Button(buttons,text=tr('开始打印'),command=lambda:app.guard(submit)); start.pack(side='left',padx=4)
     ttk.Button(buttons,text=tr('取消'),command=close).pack(side='left',padx=4)
+    app.theme_dialog(win)
     win.protocol('WM_DELETE_WINDOW',close); win.after(100,update)

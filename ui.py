@@ -15,6 +15,8 @@ def icon(master, name, color='#dbe0e7'):
         else:
             rect((19,7,53,49))
             if scroll: rect((19,57,53,70))
+    elif name=='line':line([(12,59),(60,13)])
+    elif name=='rectangle':rect((10,16,62,57))
     elif name=='open': line([(8,54),(8,20),(29,20),(35,28),(64,28),(56,56),(8,56)] )
     elif name=='save': rect((13,10,59,62)); rect((25,10,48,28)); rect((24,40,49,62))
     elif name=='print': rect((12,26,60,51)); rect((23,8,49,26)); rect((23,43,49,64)); d.ellipse((51,32,55,36),fill=color)
@@ -22,7 +24,10 @@ def icon(master, name, color='#dbe0e7'):
     elif name=='cloud': d.arc((6,24,38,56),90,270,fill=color,width=5); d.arc((23,10,56,45),180,360,fill=color,width=5); d.arc((45,27,67,56),270,90,fill=color,width=5); line([(20,56),(57,56)]); line([(36,47),(36,26),(26,36)]); line([(36,26),(46,36)])
     elif name=='edit': line([(16,56),(20,40),(49,11),(61,23),(32,52),(16,56)]); line([(43,17),(55,29)]); line([(12,64),(61,64)])
     elif name=='highlight':line([(12,45),(42,12),(60,30),(30,62),(12,45)]);line([(17,54),(12,63),(30,63)]);line([(33,22),(50,39)])
-    elif name in ('rotate','undo','rotate-left','rotate-right'): d.arc((13,13,59,59),25,300,fill=color,width=5); line([(15,9),(15,28),(32,27)])
+    elif name=='rotate' or name=='undo': d.arc((13,13,59,59),25,300,fill=color,width=5); line([(15,9),(15,28),(32,27)])
+    elif name=='redo': d.arc((13,13,59,59),240,515,fill=color,width=5);line([(57,9),(57,28),(40,27)])
+    elif name=='hand':
+        line([(19,37),(19,24),(25,24),(25,12),(31,12),(31,8),(37,8),(37,13),(43,13),(43,20),(49,20),(49,44),(43,60),(27,60),(13,42),(14,35),(19,37)])
     elif name=='delete': line([(15,18),(57,18)]); rect((23,18,49,62)); line([(29,9),(43,9)]); line([(31,28),(31,52)]); line([(41,28),(41,52)])
     elif name=='lock': d.arc((23,7,49,39),180,360,fill=color,width=5); rect((15,29,57,62)); line([(36,41),(36,52)])
     elif name=='split': rect((11,9,61,63)); line([(3,36),(25,36)]); line([(33,36),(45,36)]); line([(53,36),(69,36)])
@@ -32,6 +37,7 @@ def icon(master, name, color='#dbe0e7'):
     elif name=='plus': line([(14,36),(58,36)]); line([(36,14),(36,58)])
     elif name=='minus': line([(14,36),(58,36)])
     elif name=='fit': rect((9,16,63,56)); line([(16,36),(56,36)]); line([(24,28),(16,36),(24,44)]); line([(48,28),(56,36),(48,44)])
+    elif name=='fit_height': rect((16,9,56,63));line([(36,16),(36,56)]);line([(28,24),(36,16),(44,24)]);line([(28,48),(36,56),(44,48)])
     elif name=='recent': d.ellipse((10,10,62,62),outline=color,width=5); line([(36,19),(36,37),(48,44)])
     elif name=='home': line([(8,33),(36,9),(64,33)]); line([(17,29),(17,63),(55,63),(55,29)]); rect((29,43,43,63))
     elif name=='settings':
@@ -64,22 +70,7 @@ def icon(master, name, color='#dbe0e7'):
             for x in range(15,60,11):line([(x,y),(x+3,y)])
         line([(22,47),(50,47)])
     elif name=='properties':rect((15,8,57,64));line([(24,21),(46,21)]);line([(24,32),(46,32)]);line([(24,43),(46,43)]);line([(24,54),(39,54)])
-    elif name=='crop':line([(20,6),(20,52),(66,52)]);line([(6,20),(52,20),(52,66)])
-    elif name=='header':rect((13,7,59,65));d.rectangle((21,14,51,21),fill=color);d.rectangle((21,51,51,58),fill=color);line([(21,33),(45,33)])
-    elif name=='watermark':rect((13,7,59,65));line([(22,54),(50,18)]);d.ellipse((30,30,42,42),outline=color,width=4)
-    elif name=='more':
-        for x in (16,36,56):d.ellipse((x-5,31,x+5,41),fill=color)
-    elif name.startswith('align-'):
-        kind=name[6:]
-        for y,length in ((14,44),(28,30),(42,44),(56,30)):
-            length=44 if kind=='justify' else length
-            x=14 if kind in ('left','justify') else 58-length if kind=='right' else 36-length//2
-            line([(x,y),(x+length,y)])
-    elif name in ('flip-h','flip-v'):line([(36,6),(36,66)]);line([(28,18),(28,54),(6,54),(28,18)]);d.polygon([(44,18),(44,54),(66,54)],fill=color)
-    elif name=='replace':rect((8,8,40,40));d.arc((26,26,64,64),180,90,fill=color,width=5);line([(56,22),(64,30),(70,22)])
     else: rect((17,9,55,63)); line([(25,25),(47,25)]); line([(25,36),(47,36)]); line([(25,47),(42,47)])
-    if name=='rotate-right': image=image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    elif name=='flip-v': image=image.transpose(Image.Transpose.ROTATE_90)
     return ImageTk.PhotoImage(image.resize((24,24),Image.Resampling.LANCZOS),master=master)
 
 class Tooltip:
@@ -94,7 +85,10 @@ class Tooltip:
         self.timer=None
         if not self.widget.winfo_exists(): return
         self.window=tk.Toplevel(self.widget); self.window.overrideredirect(True)
-        tk.Label(self.window,text=self.text,bg='#242a33',fg='white',padx=10,pady=7,font=('Segoe UI',10)).pack()
+        owner=self.widget
+        while owner is not None and not hasattr(owner,'palette'):owner=getattr(owner,'master',None)
+        palette=owner.palette() if owner else {'surface':'#f7f7f9','text':'#343840','rail':'#d9dce2'}
+        tk.Label(self.window,text=self.text,bg=palette['surface'],fg=palette['text'],highlightbackground=palette['rail'],highlightthickness=1,padx=8,pady=5,font=('Segoe UI',9)).pack()
         self.window.geometry(f'+{self.widget.winfo_rootx()}+{self.widget.winfo_rooty()+self.widget.winfo_height()+6}')
     def hide(self,event=None):
         if self.timer:

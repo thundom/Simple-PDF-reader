@@ -1,117 +1,83 @@
+<p align="center"><img src="assets/brand.svg" width="112" alt="Simple PDF reader icon"></p>
+
 # Simple PDF reader
 
-A free, local-first Windows PDF reader and basic editor, released under the MIT license. Version 0.5.1. The interface defaults to English and supports Simplified Chinese and Japanese. No subscription, advertisements, or telemetry.
+A free Windows PDF reader and basic editor, released under the MIT license. Version **0.11.4**. English by default, with Simplified Chinese and Japanese interfaces.
 
-## Downloads and installation
+[Homepage](https://thundom.github.io/Simple-PDF-reader/) · [Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
 
-For interactive installation, use **Simple-PDF-reader-Setup.exe** from the latest successful GitHub Actions Windows build. It includes:
+## Appearance
 
-- A welcome page and MIT license notice.
-- A destination folder picker, including a Browse button.
-- Start menu folder selection and an optional desktop shortcut.
-- An installation summary and progress page.
-- A completion page with a **Launch Simple PDF reader** checkbox.
-- English, Simplified Chinese, and Japanese installer languages.
+The Apple-inspired desktop appearance uses rounded surfaces, a compact segmented ribbon, quiet sidebars, soft hover feedback and subtle page shadows. The local Home library has a branded header, a rounded recent-files surface and a clear empty state. Toolbar captions and page controls are centered, with rounded group edges kept clear of rectangular caption backgrounds.
 
-Installation is for the current user. Choose a folder you can write to. The EXE wizard is the recommended interactive installer. The MSI package is a minimal Windows Installer package without this wizard.
+View > Theme offers four curated presets: **Coral Light**, **Cupertino Light**, **Sage Mist** and **Cupertino Dark**, plus **Custom colors**. Coral Light keeps the default orange-red accent on neutral light surfaces. Custom colors cover accent, toolbars and sidebars, collapse rails, the reading canvas, window background and content surfaces. Text and icon contrast adjust to the chosen colors. Existing theme preferences migrate to a light or dark preset; custom colors remain persistent.
 
-If you installed an older MSI, close the reader and uninstall that MSI through Windows Settings before switching to the EXE installer. The MSI and EXE have separate uninstall records. Local reading progress is stored outside the installed program directory and is not deliberately deleted by either uninstaller.
+The compact Home tab is 80 px wide. Every PDF tab uses a consistent 156 px width, with shortened long names and full-path tooltips. Toolbar groups have centered captions, compact controls and saved positions. Drag a group outside the dock to float it; closing its floating window returns it to the dock. Floating groups remain usable when the main ribbon is collapsed. View > Toolbars restores hidden groups, and View > Reset toolbar layout restores the standard arrangement. Collapsing the ribbon removes its whole reserved area.
 
-Portable options are also available: unzip the portable folder or use the single-file portable EXE. Portable builds store progress in a `Data` folder beside the program and therefore need a writable directory.
+## Home library and starred books
 
-The application and its installer are not code-signed.
+Use the star beside a Recent entry to add or remove a favorite. When vertical space allows, Starred books appear in a first-page thumbnail strip; **See all** opens the full Starred collection. The **Starred** tab remains available in smaller windows. Switch between **Recent** and **Starred** to view reading history or favorites. A PDF's fixed-width document tab shows its filename and star control while reading, so favorites can be changed without returning to Home.
 
-## Reading and workspace
+Stars are stored locally, separately from Recent history. Removing a recent-file record does not unstar the book or delete its PDF. Saving edits to a starred file updates its local metadata without losing the star. Opening a favorite resumes its saved reading position.
 
-- Open ordinary and password-protected PDFs using the correct password.
-- Single page, two pages, continuous scrolling, and continuous two-page layouts.
-- Page number entry, first/last page, previous/next page, zoom, fit width, and text search.
-- File, Edit, View, Sign, Tools, Window, and Help menus; an icon context menu.
-- Original flat icons, hover tooltips, a fixed toolbar, and an Edit PDF mode with its own docked toolbar and format panel.
-- Collapsible navigation and tool panels; customizable quick toolbar actions.
-- A home screen listing recent documents with their reading position, last-read time, and location. Double-click a file to resume.
-- Saved preferences for language, new-file layout, panel visibility, and toolbar actions.
-- Document properties: description, source security permissions, fonts and embedding, editable custom metadata, and advanced PDF structure information.
+First-page thumbnails are generated in a background worker and cached on disk. Changed files receive a fresh preview; missing, unreadable or password-protected files keep a document placeholder. The thumbnail queue and disk cache are bounded.
 
-Progress saves every five seconds and when closing a document: page, zoom, layout, and position within a page. Missing recent files remain listed with a helpful message. Older records without timestamps display a dash.
+## Read and resume
 
-## Editing and conversion
+Single-page and two-page layouts are independent of paged or continuous scrolling. Navigate with the page controls, type a page number in the centered bottom control, search, zoom, fit width or fit height. Ctrl+2 fits the width and Ctrl+3 fits the height. Single-page and two-page modes move to the next page or spread at scroll boundaries; continuous modes scroll smoothly. A hand tool pans the page.
 
-**Edit PDF** (Tools panel, Edit menu, or the page context menu) opens an editing mode similar to Acrobat's:
+Home and each open PDF have separate top tabs. Each document keeps independent edits, undo history, zoom, layout and reading position. Reopening the same path focuses its existing tab. Close a tab with its × button or Ctrl+W, and switch with Ctrl+Tab or Ctrl+Shift+Tab. Closing or exiting checks unsaved documents. Preferences separately control reopening the last file at startup and restoring its reading position. Reading progress is stored locally.
 
-- Dotted boxes mark every text block, image, and form object. Click text to edit it in place; the block keeps its position, font size, colour, and alignment, and paragraphs re-wrap to their original width (justified text stays justified).
-- The Format panel changes the font, size, colour, bold, italic, underline, and alignment of the selection, or of the whole block when nothing is selected. Characters a font cannot show (for example Chinese in Helvetica) automatically use an installed CJK font.
-- Drag any object to move it; drag the corners of an image to resize it (Shift for free resizing); arrow keys nudge by 1 pt (Shift: 10 pt). The Object panel deletes, rotates, flips, or replaces the selected object.
-- Add text (click for a line, or drag a box for wrapped text), add images, add links to a web address or page, crop pages, stamp headers and footers with `{page}` / `{pages}`, and add watermarks. More holds rotate, delete, insert blank, extract, and split page tools.
-- Press Esc or click elsewhere to finish a text box. Undo reverts the last committed edit.
+The navigation pane has Pages and Bookmarks tabs. Add, rename, remove and follow PDF bookmarks; saving preserves them. F11 enters toolbar-only fullscreen, hiding the menu, document tabs, sidebars and status bar. Escape or F11 restores the regular workspace. A tab-switch control remains available in fullscreen. The native File, Edit and View menus remain available in the normal workspace.
 
-Other editing tools:
+## Edit and organize
 
-- Add text or images, highlight areas, add sticky comments, and place handwritten or imported image signatures.
-- Fill supported text and checkbox AcroForm fields.
-- Rotate, delete, merge, extract, and split pages; up to ten undo checkpoints.
-- Split into individual pages, groups of N pages, or custom ranges.
-- AES-256 encryption and password-authorized decryption to a new file. Normal Save a copy produces an unencrypted PDF.
-- Export page images or document text.
-- Convert images and UTF-8 text to PDF. Office and other supported document conversions require a separately installed LibreOffice.
-- OCR text extraction requires a separately installed Tesseract engine and language packs.
+Add text, images and comments. Existing notes open on click for reading, editing or deletion. Drag to select text, then copy with Ctrl+C or use the floating Copy control. Text hover uses an I-beam cursor. The marker tool uses a circular cursor and continuous strokes, with a movable color and width palette and visual width samples. Strokes can align with nearby recognized text. Line and Rectangle tools use movable color and width palettes as well.
 
-Edits are kept in memory until saved. Metadata changes are also saved through Save a copy. Keep an original copy, especially for signed documents.
+Click an existing highlighter stroke, line or rectangle while editing to select it, then use Delete or the floating delete button. Dragging still draws new marks. Supported annotations remain selectable after saving and reopening; undo and redo restore or repeat edits in the current session. Draw and save reusable signatures, place them as removable PDF stamp annotations, and select or remove them after reopening a saved document. Older flattened signatures cannot be removed individually.
 
-## Online updates
+Rotate pages clockwise, counterclockwise or 180 degrees; merge, insert, extract, delete and split pages. Fill supported PDF form fields. Document properties include description, fonts, security, custom name/value metadata and advanced details. Security values remain blank for an unencrypted source.
 
-The reader looks for a new version on GitHub Releases a few seconds after starting and every six hours (turn this off in Preferences), and Help → Check for updates… checks on demand. When a newer version is found it offers Upgrade now, Later, or Skip this version. Upgrade now downloads `Simple-PDF-reader-Setup.exe` to `%TEMP%\Simple-PDF-reader-update`, checks its size and the SHA-256 digest GitHub publishes, runs it with `/SILENT /SP- /RELAUNCH=1`, and closes the reader; the installer keeps the previous folder, language, and options and opens the reader again when it finishes. Unsaved edits are offered for saving first.
+Save / Ctrl+S writes the current file atomically. Save As / Ctrl+Shift+S chooses a new destination. Both preserve existing encryption and permissions, including owner-password sessions. Watermark removal supports explicitly tagged watermark blocks or annotations and exact matching standalone text runs, with undo. It does not remove watermarks baked into raster images or guarantee detection of every arbitrary PDF layer.
 
-Only the EXE installation upgrades itself. The portable and MSI editions, and running from source, show the release page instead.
+## Protect and print
 
-To publish a version: set `VERSION` in `version.py`, describe it in `VERSION_NOTES.md`, commit, and push a tag `vX.Y.Z` with the same number. The Windows build workflow then attaches the installer, MSI, and portable builds to a GitHub release.
+Open password-protected PDFs. Create AES-256 output with opening and owner passwords plus printing quality, editing, copying, annotations, form filling, accessibility and page-assembly settings. Operations check source permission flags; permitted edits saved from a user-password session retain encryption. Tools > Remove encryption verifies the owner password and saves a password-free copy. Other PDF software may interpret permission flags differently.
 
-## Printing
+Print preview, page ranges, odd/even selection, sizing, orientation, multiple pages per sheet, booklet, poster tiling and printer-driver properties are available. Duplex, color and device capabilities depend on the selected Windows printer driver.
 
-Preview and driver-aware printing include paper size, orientation, page ranges, copies, odd/even pages, reverse order, grayscale, fit/actual/shrink sizing, duplex when supported, multiple pages per sheet, and 150/300/600 DPI raster output. The preview uses estimated margins; the actual printer's printable area governs output. Physical printing has not been tested.
+## Conversion and OCR
 
-## Google Drive
+Images and text can be converted locally to PDF. Office conversion requires a separately installed LibreOffice. PDF export supports images and extracted text. OCR uses the local Windows recognition engine and installed language packs. With automatic recognition enabled, an image-only page is recognized when visited, and the result is cached for selection, copying and highlighting. Pages with text use their existing text layer. Reading OCR stays in memory without marking the document edited; saving an unrotated, uncropped page includes the invisible OCR text layer. English, Chinese and Japanese depend on the corresponding Windows OCR language packs. Rotated or cropped pages must be normalized first; tilted scans need deskewing.
 
-Configured personal builds use official browser sign-in with OAuth PKCE and a local callback. Users do not enter a client ID into the app. Manually upload the current PDF and reading position, or restore a saved book after reinstalling Windows. Backups use the app's hidden Drive data folder.
+This is a basic editor: existing paragraph reflow, certificate-based signatures, remote signature requests and managed review services are not implemented. Handwritten signatures are visual marks, not cryptographic certificates.
 
-Public builds omit the personal OAuth configuration. In Cloud library, Import Google configuration… adds your registered desktop client from Google's `client_secret_….json`; it is stored in the data folder and survives updates and reinstalls. See `CLOUD_SETUP.md` for developer registration. OneDrive is not included.
+## Install or use portable
 
-No PDFs are uploaded automatically. Uploads are limited to 200 MB; restored PDFs are limited to 512 MB. Different PDF bytes identify different versions. Save edits before uploading. Encrypted source bytes remain encrypted in backup, and PDF passwords are never saved. Drive tokens use the operating system credential store; another computer needs a new sign-in.
+Use the EXE setup wizard to choose a destination and optional desktop shortcut, and select **Launch Simple PDF reader** on completion. The completion page also offers a default PDF application option; Windows default-app settings handle the final user confirmation. A protected Windows default is not silently overridden.
 
-Installer reading data: `%LOCALAPPDATA%\Simple PDF reader`. Portable reading data: `Data` beside the executable. Browser-based reading data uses the browser's local storage facilities.
+The portable EXE needs no installation and writes its `Data` directory beside the executable. Keep that directory to retain preferences, reading progress and saved signatures, and place the program in a writable folder. The first portable launch extracts bundled dependencies and can take a moment. Packages are not code-signed.
 
 ## Offline HTML edition
 
-`Simple-PDF-reader.html` is a self-contained offline reader containing PDF.js and pdf-lib. It has no Google functionality. It supports basic local overlays and page operations, with more limited editing than the desktop version. Password PDFs are readable but not editable in this edition. Printing opens the PDF in the browser's native PDF viewer. Clearing browser data removes its local library; download copies you want to keep. Browser end-to-end validation has not been completed.
+`Simple-PDF-reader.html` is a self-contained offline reader using PDF.js and pdf-lib. It supports basic local overlays and page operations, with fewer features than the desktop edition. Password PDFs are readable but not editable. Printing uses the browser's PDF viewer. Browser storage clearing removes its local library. The desktop appearance and editing additions are not all available in this edition.
 
-## Limits
-
-This is a basic editor, not a complete Acrobat replacement. Edited text is rewritten with the matching installed font; when the original font is not installed (for example a custom corporate font), a similar font is used and the look can change. Text inside form XObjects can be moved or deleted only as a whole object, invisible OCR text layers are not editable, and text that is not upright on screen is edited in a dialog. It does not provide certificate signatures, perform secure redaction, offer remote signing or collaboration servers, or implement professional prepress, ICC color management, booklet printing, or poster printing. Visual signatures are images. OCR does not include scanner acquisition or searchable PDF creation. Some rotated or crop-offset pages do not support click-based annotations. Two-page layouts do not treat the first page as a separate cover.
-
-The security properties page reports permissions declared by the source file; the app does not enforce every declared PDF permission. Changing a signed PDF can invalidate its signature. Office conversion can differ from the original application's layout.
-
-## Development
-
-Use Python 3.12 with Tkinter on Windows:
+## Run and build
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python app.py
-.venv\Scripts\python -m unittest discover -s tests -v
-```
-
-Build the desktop program, collect dependency notices, and compile the wizard using Inno Setup 6.5 or newer:
-
-```powershell
+python -m pip install -r requirements.txt
+python app.py
+python -m unittest discover -s tests -v
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco app.py
-python collect_licenses.py
-& "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" installer.iss
+python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all reportlab app.py
 ```
 
-The public wizard excludes `oauth-clients.json` even if it is present in the build folder. An explicitly configured personal installer can be built with `/DIncludeGoogle`; do not publish that build. `SourceDir`, `OutputFolder`, and `OutputName` compiler defines allow alternate build locations.
+Compile `installer.iss` with Inno Setup 6.5 or newer for the interactive installer. The Windows workflow also creates a portable ZIP and single-file portable executable. Additional compiler defines `SourceDir`, `OutputFolder` and `OutputName` select build locations.
 
 ## License
 
-Project code is MIT, copyright 2026 thundom. Dependencies retain their own licenses; see `THIRD_PARTY_NOTICES.md` and the bundled dependency notices. Original icons and code are used; Adobe trademarks and assets are not included. The installer is built with Inno Setup, retaining its upstream notices.
+Application source: MIT. Bundled dependencies retain their own licenses; see `THIRD_PARTY_NOTICES.md` and the packaged license metadata. The brand icon and interface icons are original project artwork. No Adobe artwork is included.
+
+The top-left Hide toolbar / Show toolbar control remains visible when the dock is collapsed. Preferences > Quick toolbar provides optional automatic hiding after inactivity, with a configurable 1–3600 second delay (default: 3 seconds). Auto-hide is initially off, pauses during dragging, menus and dialogs, and keeps floating toolbars visible.
+
+Startup restoration now reopens the entire saved workspace and its active tab. Recent history deduplicates local paths across saved edits while keeping separate file copies independent.

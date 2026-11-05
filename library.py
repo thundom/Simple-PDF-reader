@@ -1,4 +1,4 @@
-"""Durable local reading state and portable, validated cloud book bundles."""
+"""Durable local reading state and portable, validated backup bundles."""
 import hashlib
 import json
 import os
@@ -23,23 +23,150 @@ class Library:
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.path = self.directory/'library.json'
+        self.starred_path = self.directory/'starred.json'
+        self.books = {}
+        for key,record in self._load(self.path).items():
+            if isinstance(key,str) and isinstance(record,dict) and self._path_key(record.get('path')):
+                self.books[key] = self._record(record['path'],record)
+        latest={}
+        for key,record in self.books.items():
+            identity=self._path_key(record['path']);previous=latest.get(identity)
+            if previous is None or record['updated']>=previous[1]['updated']:latest[identity]=(key,record)
+        self.books={key:record for key,record in latest.values()}
+        self.starred = {}
+        for record in self._load(self.starred_path).values():
+            if isinstance(record,dict) and self._path_key(record.get('path')):
+                value=self._record(record['path'],record)
+                value['starred_at']=self._timestamp(record.get('starred_at'))
+                self.starred[self._path_key(value['path'])]=value
+
+    @staticmethod
+    def _load(path):
         try:
-            self.books = json.loads(self.path.read_text('utf-8'))
-        except (FileNotFoundError, ValueError):
-            self.books = {}
+            value=json.loads(path.read_text('utf-8'))
+            return value if isinstance(value,dict) else {}
+        except (OSError,ValueError):return {}
+
+    @staticmethod
+    def _absolute_path(path):
+        if not isinstance(path,(str,os.PathLike)) or not str(path).strip() or '\x00' in str(path):return None
+        try:return str(Path(path).expanduser().resolve())
+        except (OSError,RuntimeError,ValueError):return None
+
+    @classmethod
+    def _path_key(cls,path):
+        absolute=cls._absolute_path(path)
+        return absolute.casefold() if absolute else None
+
+    @staticmethod
+    def _timestamp(value):
+        import math
+        try:
+            number=float(value)
+            return number if math.isfinite(number) and number>=0 else 0
+        except (TypeError,ValueError,OverflowError):return 0
+
+    @classmethod
+    def _record(cls,path,record=None):
+        import math
+        record=record if isinstance(record,dict) else {}
+        absolute=cls._absolute_path(path)
+        if not absolute:return {}
+        def bounded(name,default,minimum,maximum):
+            try:
+                number=float(record.get(name,default))
+                return number if math.isfinite(number) and minimum<=number<=maximum else default
+            except (TypeError,ValueError,OverflowError):return default
+        try:page=max(0,int(record.get('page',0)))
+        except (TypeError,ValueError,OverflowError):page=0
+        name=record.get('name')
+        view=record.get('view','单页')
+        return {'path':absolute,'name':name if isinstance(name,str) and name.strip() else Path(absolute).name,
+                'page':page,'zoom':bounded('zoom',1,.1,5),'view':view if view in ('单页','双页','连续滚动','双页连续') else '单页',
+                'offset':bounded('offset',0,0,1),'updated':cls._timestamp(record.get('updated'))}
+
+    def _write(self,path,value):
+        fd,temporary=tempfile.mkstemp(dir=self.directory,suffix='.json')
+        try:
+            with os.fdopen(fd,'w',encoding='utf-8') as out:json.dump(value,out,ensure_ascii=False,indent=2)
+            os.replace(temporary,path)
+        finally:
+            if os.path.exists(temporary):os.unlink(temporary)
+
+    def _recent_record(self,path):
+        key=self._path_key(path)
+        records=[self._record(record['path'],record) for record in self.books.values()
+                 if isinstance(record,dict) and key and self._path_key(record.get('path'))==key]
+        return max(enumerate(records),key=lambda item:(item[1]['updated'],item[0]))[1] if records else None
+
+    def is_starred(self,path):
+        return self._path_key(path) in self.starred
+
+    def set_starred(self,path,enabled,record=None):
+        key=self._path_key(path)
+        if not key:return False
+        if not enabled:
+            if key in self.starred:
+                updated={identity:value for identity,value in self.starred.items() if identity!=key}
+                self._write(self.starred_path,updated);self.starred=updated
+            return False
+        previous=self.starred.get(key,{})
+        base=dict(previous)
+        recent=self._recent_record(path)
+        if recent and recent['updated']>=self._timestamp(base.get('updated')):base.update(recent)
+        if isinstance(record,dict):base.update(record)
+        value=self._record(path,base)
+        value['starred_at']=self._timestamp(previous.get('starred_at')) or time.time()
+        updated=dict(self.starred);updated[key]=value
+        self._write(self.starred_path,updated);self.starred=updated
+        return True
+
+    def starred_items(self):
+        items=[]
+        for key,record in self.starred.items():
+            value=dict(record)
+            recent=self._recent_record(record['path'])
+            if recent and recent['updated']>=value['updated']:value.update(recent)
+            value['starred_at']=record['starred_at']
+            items.append(value)
+        return sorted(reversed(items),key=lambda item:item['starred_at'],reverse=True)
+
+    def remove_recent(self,path):
+        key=self._path_key(path)
+        if not key:return
+        recent=self._recent_record(path)
+        if key in self.starred and recent and recent['updated']>=self.starred[key]['updated']:
+            starred_at=self.starred[key]['starred_at']
+            self.starred[key]=dict(recent,starred_at=starred_at)
+            self._write(self.starred_path,self.starred)
+        self.books={identity:record for identity,record in self.books.items()
+                    if not isinstance(record,dict) or self._path_key(record.get('path'))!=key}
+        self._write(self.path,self.books)
 
     def remember(self, path, page, zoom, view='单页', offset=0):
         path = Path(path)
         key = digest(path.read_bytes())
-        self.books[key] = {'name': path.name, 'path': str(path.resolve()), 'page': page, 'zoom': zoom, 'view':view, 'offset':offset, 'updated':time.time()}
-        fd, temporary = tempfile.mkstemp(dir=self.directory, suffix='.json')
-        with os.fdopen(fd, 'w', encoding='utf-8') as out:
-            json.dump(self.books, out, ensure_ascii=False, indent=2)
-        os.replace(temporary, self.path)
+        identity=self._path_key(path)
+        updated={old:record for old,record in self.books.items() if self._path_key(record.get('path'))!=identity}
+        if key in updated:key+=':'+digest(identity.encode('utf-8'))
+        updated[key] = {'name': path.name, 'path': str(path.resolve()), 'page': page, 'zoom': zoom, 'view':view, 'offset':offset, 'updated':time.time()}
+        self._write(self.path,updated);self.books=updated
+        favorite=self._path_key(path)
+        if favorite in self.starred:
+            starred_at=self.starred[favorite]['starred_at']
+            self.starred[favorite]=dict(self._record(path,self.books[key]),starred_at=starred_at)
+            self._write(self.starred_path,self.starred)
         return key
 
     def state(self, path):
-        return self.books.get(digest(Path(path).read_bytes()), {})
+        favorite=self.starred.get(self._path_key(path))
+        try:record=self.books.get(digest(Path(path).read_bytes()))
+        except OSError:record=None
+        if isinstance(record,dict) and self._path_key(record.get('path'))==self._path_key(path):return self._record(path,record)
+        recent=self._recent_record(path)
+        if recent:return recent
+        if favorite:return self._record(path,favorite)
+        return {}
 
 
 def make_bundle(path, page, zoom, view='单页', offset=0):
@@ -75,7 +202,7 @@ def restore_bundle(data, directory):
     if not name.lower().endswith('.pdf'): raise ValueError('无效的 PDF 文件名')
     page = int(manifest['page'])
     zoom = float(manifest['zoom'])
-    if page < 0 or not .3 <= zoom <= 2.5: raise ValueError('进度数据无效')
+    if page < 0 or not .1 <= zoom <= 5: raise ValueError('进度数据无效')
     view = manifest.get('view','单页')
     offset = float(manifest.get('offset',0))
     if view not in {'单页','双页','连续滚动','双页连续'} or not 0<=offset<=1:

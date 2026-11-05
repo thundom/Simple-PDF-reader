@@ -1,9 +1,7 @@
 name: Windows build
-# Every push builds and tests. Pushing a tag vX.Y.Z (matching version.py) also publishes a
-# GitHub release whose Simple-PDF-reader-Setup.exe the in-app updater downloads.
 on: [push, pull_request, workflow_dispatch]
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: windows-latest
@@ -14,24 +12,15 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt pyinstaller
       - run: python -m unittest discover -s tests -v
-      - name: Read version
-        id: version
-        shell: pwsh
-        run: |
-          $version = python -c "from version import VERSION; print(VERSION)"
-          "value=$version" >> $env:GITHUB_OUTPUT
-          if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne "v$version") {
-            throw "Tag ${{ github.ref_name }} does not match version.py ($version)"
-          }
-      - run: python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --icon assets/app.ico --add-data "assets/app.ico;assets" --add-data "assets/app.png;assets" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco app.py
+      - run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --name "Simple PDF reader" --collect-all pypdfium2 --collect-all reportlab app.py
       - name: Include docs and dependency license metadata
         shell: pwsh
         run: |
-          Copy-Item LICENSE, README.md, CLOUD_SETUP.md, THIRD_PARTY_NOTICES.md, VERSION_NOTES.md 'dist/Simple PDF reader/'
+          Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.md, VERSION_NOTES.md 'dist/Simple PDF reader/'
           python collect_licenses.py
       - name: Compile installer
         shell: pwsh
-        run: '& "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=${{ steps.version.outputs.value }}" installer.iss'
+        run: '& "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" installer.iss'
       - name: Build MSI
         run: python build_msi.py
       - name: Create portable ZIP
@@ -41,19 +30,8 @@ jobs:
           Compress-Archive -Path 'dist/Simple PDF reader' -DestinationPath 'dist/Simple-PDF-reader-Portable.zip'
       - name: Build single-file portable EXE
         shell: pwsh
-        run: python -m PyInstaller --noconfirm --windowed --onefile --name "Simple PDF reader Portable" --icon assets/app.ico --add-data "assets/app.ico;assets" --add-data "assets/app.png;assets" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
+        run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --onefile --name "Simple PDF reader Portable" --collect-all pypdfium2 --collect-all reportlab --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
       - uses: actions/upload-artifact@v4
         with:
           name: Simple-PDF-reader-Windows
           path: dist/
-      - name: Publish release
-        if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
-        with:
-          name: Simple PDF reader ${{ steps.version.outputs.value }}
-          body_path: VERSION_NOTES.md
-          files: |
-            dist/Simple-PDF-reader-Setup.exe
-            dist/Simple-PDF-reader-Setup.msi
-            dist/Simple-PDF-reader-Portable.zip
-            dist/Simple PDF reader Portable.exe

@@ -80,19 +80,6 @@ class PDFTests(unittest.TestCase):
         self.assertEqual(state,{'page':1,'zoom':1.4,'view':'单页','offset':0})
         self.assertEqual(len(key),64)
 
-    def test_google_upload_protocol(self):
-        from cloud import Cloud
-        for provider in ['Google Drive']:
-            cloud = Cloud.__new__(Cloud)
-            cloud.provider = provider
-            with patch.object(cloud,'_request') as request, patch.object(cloud,'books',return_value=[]):
-                cloud.upload('a'*64,'book.pdf',b'bundle')
-                args,kwargs = request.call_args
-                self.assertIn(args[0],['POST','PUT'])
-                self.assertIn(b'bundle',kwargs['data'])
-                if provider=='Google Drive':
-                    self.assertIn('multipart/related',kwargs['content_type'])
-                    self.assertIn(b'appDataFolder',kwargs['data'])
 
     def test_bundle_rejects_corruption(self):
         archive = BytesIO()
@@ -101,21 +88,6 @@ class PDFTests(unittest.TestCase):
             z.writestr('progress.json',json.dumps({'version':1,'name':'book.pdf','sha256':'bad','page':0,'zoom':1}))
         with self.assertRaises(ValueError): restore_bundle(archive.getvalue(),self.root/'restore')
 
-    def test_refresh_token_and_authorization_header(self):
-        from cloud import Cloud,PROVIDERS
-        cloud = Cloud.__new__(Cloud)
-        cloud.provider = 'Google Drive'
-        cloud.settings = PROVIDERS['Google Drive']
-        cloud.client = {'client_id':'test-client'}
-        cloud.tokens = {'refresh_token':'test-refresh','expires_at':0}
-        from unittest.mock import Mock
-        response = Mock(ok=True)
-        response.json.return_value = {'access_token':'test-access','expires_in':3600}
-        with patch('cloud.requests.post',return_value=response) as post, patch('cloud.requests.request',return_value=response) as request, patch('cloud.keyring.get_password',return_value=None),patch('cloud.keyring.set_password'):
-            cloud._request('GET','https://www.googleapis.com/drive/v3/files')
-            self.assertEqual(post.call_args.kwargs['data']['grant_type'],'refresh_token')
-            self.assertEqual(request.call_args.kwargs['headers']['Authorization'],'Bearer test-access')
-            self.assertEqual(cloud.tokens['refresh_token'],'test-refresh')
 
     def test_split_preserves_pages_and_source(self):
         document = Document(self.source)
@@ -127,6 +99,9 @@ class PDFTests(unittest.TestCase):
         self.assertEqual(self.source.read_bytes(),original)
         with self.assertRaises(ValueError): document.split(self.root,[[0],[1]])
 
+    def test_fit_height_zoom_roundtrips_cloud_progress(self):
+        for zoom in (.1,5):
+            key,data=make_bundle(self.source,0,zoom);path,state=restore_bundle(data,self.root/str(zoom));self.assertEqual(state['zoom'],zoom)
     def test_continuous_progress_bundle(self):
         key,data = make_bundle(self.source,1,.75,'双页连续',.42)
         path,state = restore_bundle(data,self.root/'restored')

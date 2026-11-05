@@ -1,0 +1,124 @@
+"""Local Windows OCR, selectable text and explicit watermark removal."""
+from pathlib import Path
+from io import BytesIO
+import json, subprocess, tempfile, sys
+from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from pypdf import PdfReader
+from pypdf.generic import ContentStream, NameObject, ArrayObject
+import pypdfium2 as pdfium
+from home_thumbnails import PDFIUM_LOCK
+
+def recognize(image,language='en-US'):
+    script=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'assets/windows_ocr.ps1'
+    with tempfile.TemporaryDirectory() as directory:
+        path=Path(directory)/'scan.png';image.convert('RGB').save(path)
+        result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(script),'-ImagePath',str(path),'-LanguageTag',language],capture_output=True,encoding='utf-8',errors='replace',timeout=120,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    if result.returncode:raise ValueError(result.stderr.strip()[-1500:])
+    return json.loads(result.stdout)
+
+def add_ocr_layer(doc,index,words,image_size,language):
+    doc.ensure_allowed('modify');page=doc.writer.pages[index]
+    if page.rotation or page.cropbox!=page.mediabox:raise ValueError('OCR requires an unrotated, uncropped page.')
+    w,h=float(page.mediabox.width),float(page.mediabox.height);sx,sy=w/image_size[0],h/image_size[1]
+    output=BytesIO();c=canvas.Canvas(output,pagesize=(w,h))
+    font='STSong-Light' if language.startswith('zh') else 'HeiseiMin-W3' if language.startswith('ja') else 'Helvetica'
+    count=0
+    for word in words:
+        text=word['text'];size=max(1,word['height']*sy)
+        if not text:continue
+        obj=c.beginText(word['x']*sx,h-(word['y']+word['height'])*sy+size*.15)
+        obj.setFont(font,size);obj.setTextRenderMode(3)
+        width=pdfmetrics.stringWidth(text,font,size)
+        if width:obj.setHorizScale(word['width']*sx/width*100)
+        obj.textOut(text);c.drawText(obj);count+=1
+    if not count:return 0
+    c.save();doc.checkpoint();page.merge_page(PdfReader(output).pages[0]);getattr(doc,'ocr_cache',{}).pop(index,None);return count
+
+def characters(doc,index):
+    doc.ensure_allowed('copy');values=[]
+    cache=getattr(doc,'_native_text_cache',{})
+    if index in cache:return cache[index]
+    with PDFIUM_LOCK, pdfium.PdfDocument(doc.data()) as pdf:
+        page=pdf[index];text=page.get_textpage()
+        try:
+            for n in range(text.count_chars()):
+                char=text.get_text_range(n,1)
+                if char and char not in ('\r','\n','\x00'):values.append((char,tuple(text.get_charbox(n))))
+        finally:text.close();page.close()
+    cache[index]=values;return values
+
+def pdf_point(page,x,y):
+    box=page.cropbox;w,h=float(box.width),float(box.height);rotation=page.rotation%360
+    a,b={0:(x,h-y),90:(y,x),180:(w-x,y),270:(w-y,h-x)}[rotation]
+    return a+float(box.left),b+float(box.bottom)
+
+def display_point(page,x,y):
+    box=page.cropbox;x-=float(box.left);y-=float(box.bottom);w,h=float(box.width),float(box.height)
+    return {0:(x,h-y),90:(y,x),180:(w-x,y),270:(h-y,w-x)}[page.rotation%360]
+
+def selectable_characters(doc,index):
+    native=characters(doc,index);cached=getattr(doc,'ocr_cache',{}).get(index)
+    if not cached:return native
+    page=doc.writer.pages[index];w,h=doc.page_sizes()[index];iw,ih=cached['image_size'];values=list(native)
+    for word in cached['words']:
+        a,b=word['x']*w/iw,word['y']*h/ih;c,d=(word['x']+word['width'])*w/iw,(word['y']+word['height'])*h/ih
+        corners=[pdf_point(page,x,y) for x,y in ((a,b),(c,b),(a,d),(c,d))];box=(min(p[0] for p in corners),min(p[1] for p in corners),max(p[0] for p in corners),max(p[1] for p in corners))
+        if any(n[0]<=((box[0]+box[2])/2)<=n[2] and n[1]<=((box[1]+box[3])/2)<=n[3] for _,n in native):continue
+        values.append((word['text']+' ',box))
+    return values
+
+def select_characters(values,rect):
+    x0,y0,x1,y1=rect
+    return [(text,box) for text,box in values if x0<=(box[0]+box[2])/2<=x1 and y0<=(box[1]+box[3])/2<=y1]
+
+def remove_watermarks(doc,indices,text='',tagged=True):
+    """Remove exact text runs and /Artifact watermark marked-content blocks."""
+    doc.ensure_allowed('modify');plans=[];count=0
+    for index in indices:
+        page=doc.writer.pages[index];stream=page.get_contents()
+        if stream is None:continue
+        stream=ContentStream(stream,doc.writer);ops=[];skip_depth=0;remove_text=set();text_starts=set();block=[]
+        # Match whole text objects, so unrelated text in the same line is retained.
+        for position,(operands,operator) in enumerate(stream.operations):
+            if operator==b'BT':block=[]
+            elif operator in (b'Tj',b'TJ',b"'",b'"'):
+                value=operands[-1];parts=value if isinstance(value,ArrayObject) else [value]
+                block.append((position,''.join(str(v) for v in parts if isinstance(v,str))))
+            elif operator==b'ET' and text and ''.join(value for _,value in block).strip()==text.strip():
+                remove_text.update(position for position,_ in block)
+                if block:text_starts.add(block[0][0])
+                block=[]
+        for position,(operands,operator) in enumerate(stream.operations):
+            if skip_depth:
+                if operator in (b'BDC',b'BMC'):skip_depth+=1
+                elif operator==b'EMC':skip_depth-=1
+                continue
+            if tagged and operator==b'BDC' and len(operands)>1 and str(operands[0])=='/Artifact':
+                props=operands[1]
+                if isinstance(props,NameObject):
+                    resources=page.get('/Resources',{})
+                    if hasattr(resources,'get_object'):resources=resources.get_object()
+                    properties=resources.get('/Properties',{})
+                    if hasattr(properties,'get_object'):properties=properties.get_object()
+                    props=properties.get(props,{})
+                if hasattr(props,'get_object'):props=props.get_object()
+                if hasattr(props,'get') and str(props.get('/Subtype',''))=='/Watermark':skip_depth=1;count+=1;continue
+            if position in remove_text:
+                # Keep font/position operators for any later text objects.
+                if operator==b'TJ':operands[-1]=ArrayObject()
+                else:
+                    from pypdf.generic import TextStringObject
+                    operands[-1]=TextStringObject('')
+                if position in text_starts:count+=1
+            ops.append((operands,operator))
+        annotations=page.get('/Annots',[])
+        if hasattr(annotations,'get_object'):annotations=annotations.get_object()
+        keep=[ref for ref in annotations if not(tagged and str(ref.get_object().get('/Subtype',''))=='/Watermark')]
+        count+=len(annotations)-len(keep);stream.operations=ops;plans.append((page,stream,keep))
+    if count:
+        doc.checkpoint()
+        for page,stream,keep in plans:
+            page.replace_contents(stream)
+            if '/Annots' in page:page[NameObject('/Annots')]=ArrayObject(keep)
+    return count
