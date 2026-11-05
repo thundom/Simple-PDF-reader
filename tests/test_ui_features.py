@@ -38,7 +38,7 @@ class Features(unittest.TestCase):
         try:
             for code in ['en','zh','ja']:
                 i18n.language=code
-                for label in ['填写和签名','区域高亮','页面显示','打印机','每张纸页数','双面']:
+                for label in ['填写和签名','区域高亮','页面显示','打印机','每张纸页数','双面','云端书库']:
                     self.assertTrue(i18n.tr(label))
                     if code!='zh': self.assertNotEqual(i18n.tr(label),label)
         finally: i18n.language=previous

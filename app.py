@@ -3,21 +3,24 @@ import sys
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
+import threading
+import queue
 from PIL import ImageTk, Image, ImageDraw
 import i18n
 from i18n import tr
 from ui import icon, Tooltip
 from core import Document, PasswordRequired, convert_to_pdf
-from library import Library
+from library import Library, make_bundle, restore_bundle
 
 from desktop_features import DesktopFeatures
 from workspace_ui import WorkspaceFeatures
+from private_sync import PrivateSync
 from advanced_tools import AdvancedTools
 from edit_mode import EditMode
 from update_ui import Updates
 from version import VERSION
 
-class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
+class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
@@ -38,6 +41,9 @@ class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
         self.floating = None
         self.library = Library()
         self.init_workspace()
+        self.events = queue.Queue()
+        self.cloud_busy = False
+        self.after(100, self.poll)
         self.after(5000, self.autosave_progress)
         self.build_ui()
         self.bind('<Control-o>', lambda e: self.guard(self.open))
@@ -123,6 +129,7 @@ class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
         ttk.Button(self.bottom_page_controls,text='›',width=2,style='Toolbar.TButton',command=lambda:self.guard(lambda:self.navigate(1))).pack(side='left',padx=2)
         self.status_bar.pack(fill='x')
         self.apply_theme()
+        self.install_reader_cloud_controls()
         self.refresh_tabs()
         self.restore_fullscreen_chrome()
         self.install_toolbar_idle()
@@ -319,8 +326,41 @@ class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
                 window.destroy()
         ttk.Button(window, text=tr('继续阅读'), command=resume).pack(pady=8)
 
+    def poll(self):
+        if getattr(self,'_destroying',False):return
+        self.poll_transfer_progress()
+        try:
+            while True:
+                callback, value, error = self.events.get_nowait()
+                self.cloud_busy = False
+                if error:
+                    self.finish_transfer(False,error)
+                    messagebox.showerror(tr('云盘操作失败'), tr(error), parent=self)
+                else:
+                    failed=value.get('error','') if isinstance(value,dict) else ''
+                    self.finish_transfer(not bool(failed),failed)
+                    self.guard(lambda: callback(value))
+                if getattr(self,'_destroying',False):return
+        except queue.Empty:
+            pass
+        self.after(100, self.poll)
 
+    def background(self, function, callback):
+        if self.cloud_busy:
+            raise ValueError(tr('云盘操作正在进行，请稍候'))
+        self.cloud_busy = True
+        self.status.set(tr('云盘操作进行中…'))
 
+        def work():
+            try:
+                self.events.put((callback, function(), None))
+            except Exception as error:
+                self.events.put((callback, None, str(error)))
+        threading.Thread(target=work, daemon=True).start()
+
+    def cloud_window(self):
+        from cloud_ui import build_cloud_window
+        return build_cloud_window(self)
 
     def reading_offset(self):
         position = self.positions.get(self.page)
@@ -402,7 +442,7 @@ class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
                 del self.images[i]
         for i in visible:
             if i not in self.images:
-                photo = ImageTk.PhotoImage(self.doc.render(i, self.scale),master=self)
+                photo = ImageTk.PhotoImage(self.doc.render(i, self.scale), master=self)
                 self.images[i] = photo
                 x, y, w, h = self.positions[i]
                 self.canvas.create_image(x, y, image=photo, anchor='nw', tags=f'image-{i}')
@@ -498,6 +538,7 @@ class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
             self.doc.save(path,preserve_original_security=True)
             old_path=self.doc.path
             self.doc.path = Path(path)
+            if hasattr(self,'inherit_sync_marker'):self.inherit_sync_marker(old_path,self.doc.path)
             self.refresh()
             self.status.set(tr('已保存 PDF'))
 
@@ -654,6 +695,7 @@ class App(EditMode, Updates, AdvancedTools, WorkspaceFeatures, tk.Tk):
 
     def close(self):
         self.finish_text_edit(redraw=False)
+        if hasattr(self,'close_with_sync'):return self.close_with_sync()
         if self.confirm_close_workspace():
             self.guard(self.remember)
             self.cancel_render_jobs()

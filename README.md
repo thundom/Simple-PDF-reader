@@ -10,6 +10,8 @@ A free Windows PDF reader and basic editor, released under the MIT license. Vers
 
 The Apple-inspired desktop appearance uses rounded surfaces, a compact segmented ribbon, quiet sidebars, soft hover feedback and subtle page shadows. The local Home library has a branded header, a rounded recent-files surface and a clear empty state. Toolbar captions and page controls are centered, with rounded group edges kept clear of rectangular caption backgrounds.
 
+The redundant colored File button is removed from the ribbon; the native File menu remains available.
+
 View > Theme offers four curated presets: **Coral Light**, **Cupertino Light**, **Sage Mist** and **Cupertino Dark**, plus **Custom colors**. Coral Light keeps the default orange-red accent on neutral light surfaces. Custom colors cover accent, toolbars and sidebars, collapse rails, the reading canvas, window background and content surfaces. Text and icon contrast adjust to the chosen colors. Existing theme preferences migrate to a light or dark preset; custom colors remain persistent.
 
 The compact Home tab is 80 px wide. Every PDF tab uses a consistent 156 px width, with shortened long names and full-path tooltips. Toolbar groups have centered captions, compact controls and saved positions. Drag a group outside the dock to float it; closing its floating window returns it to the dock. Floating groups remain usable when the main ribbon is collapsed. View > Toolbars restores hidden groups, and View > Reset toolbar layout restores the standard arrangement. Collapsing the ribbon removes its whole reserved area.
@@ -69,15 +71,35 @@ python -m pip install -r requirements.txt
 python app.py
 python -m unittest discover -s tests -v
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all reportlab app.py
+python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader Version for Frank with Google" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco app.py
 ```
 
-Compile `installer.iss` with Inno Setup 6.5 or newer for the interactive installer. The Windows workflow also creates a portable ZIP and single-file portable executable. Additional compiler defines `SourceDir`, `OutputFolder` and `OutputName` select build locations.
+Compile `installer.iss` with Inno Setup 6.5 or newer and `/DIncludeGoogle` for the local personal installer. Its `AppExeName` macro selects `Simple PDF reader Version for Frank with Google.exe` for launch, shortcuts, association registration and the uninstall icon. Additional compiler defines `SourceDir`, `OutputFolder` and `OutputName` select build locations; personal output names must retain `Version for Frank with Google`. Configured personal builds stay local.
 
 ## License
 
 Application source: MIT. Bundled dependencies retain their own licenses; see `THIRD_PARTY_NOTICES.md` and the packaged license metadata. The brand icon and interface icons are original project artwork. No Adobe artwork is included.
 
+## Personal edition for Frank
+
+The locally delivered personal edition adds Google Drive browser sign-in and named private app-data folders. The default folder name is `simple PDF library`. Account status and Sign in / Sign out are grouped beside the provider icon. Save a folder name in the compact folder row. These backups use private app storage and remain hidden from the normal Drive file list.
+
+**Smart sync** detects what changed. It uploads the PDF for a first sync or changes to document content, updates reading progress and bookmarks alone when only that information changed, and skips uploading unchanged books. **Sync PDF file** explicitly saves current edits and backs up the PDF, bookmarks and reading progress. **Sync progress & bookmarks** updates the separate reading-state information while leaving the cloud PDF content unchanged; a full PDF must have been synchronized first.
+
+Sync actions target the active PDF in the reader, whose filename and page appear above the buttons. The cloud-book selection controls Continue reading and Delete.
+
+**Auto sync** is optional and remembered. After 30 seconds without reading-state or document changes, it checks open books already linked to the cloud and chooses the needed sync mode. It pauses while signed out and does not automatically upload an unrelated local PDF. The reader's **Smart sync** button starts a check with one click; the adjacent arrow offers both explicit sync modes, Auto sync and the Cloud library. The library window can remain closed.
+
+Sync runs in the background. Return to reading or close the Cloud library window while a transfer is running; the reader and library share its progress and status. Login and refresh show activity, uploads show transferred bytes and percentage, and completion appears after server confirmation. A failed task reports its error instead of showing completion.
+
+The cloud-book table separates filenames, saved pages and updated dates. Older backups without page metadata show **Page —** until synchronized again. Continue reading and Delete operate on the selected backup. Opening a cloud file retains a separate local cached PDF; its document tab has a cloud icon, and Home shows **Google Drive** in Location with a dedicated cloud image before the filename. Deleting a cloud backup requires confirmation and retains local cached copies.
+
+Closing a linked book or exiting can prompt to update its reading information, close without synchronization, or cancel. The Cloud library checkbox controls those prompts. Normal file saves retain existing encryption and permissions; reading-state-only synchronization does not replace the encrypted cloud PDF.
+
+Configured binaries and personal OAuth configuration must not be published. Every locally delivered personal executable filename includes `Version for Frank with Google`.
+
 The top-left Hide toolbar / Show toolbar control remains visible when the dock is collapsed. Preferences > Quick toolbar provides optional automatic hiding after inactivity, with a configurable 1–3600 second delay (default: 3 seconds). Auto-hide is initially off, pauses during dragging, menus and dialogs, and keeps floating toolbars visible.
 
 Startup restoration now reopens the entire saved workspace and its active tab. Recent history deduplicates local paths across saved edits while keeping separate file copies independent.
+
+When Auto sync is enabled, closing linked books or exiting silently waits for smart synchronization. Failed synchronization keeps the reader open; unassociated local PDFs retain their normal unsaved-edit confirmation. Repeated cloud caches are grouped by their stable book identity in Recent files.

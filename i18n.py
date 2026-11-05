@@ -16,6 +16,7 @@ rows(r'''
 保存副本|Save a copy|コピーを保存
 编辑工具|Edit PDF|PDF を編集
 创建 PDF|Create PDF|PDF を作成
+云端书库|Cloud library|クラウドライブラリ
 关联 PDF|Associate PDF|PDF の関連付け
 打印|Print|印刷
 适应宽度|Fit width|幅に合わせる
@@ -23,7 +24,7 @@ rows(r'''
 页面导航|Pages|ページ
 你的私人 PDF 书库  ·  免费 / MIT|Your private PDF library · Free / MIT|プライベート PDF ライブラリ · 無料 / MIT
 打开 PDF 开始阅读\n\n支持密码文件、页面编辑与本地转换|Open a PDF to start reading\n\nPassword PDFs, page tools and local conversion|PDF を開いて読書を開始\n\nパスワード PDF・ページ編集・ローカル変換
-就绪 · 文件不会上传到服务器|Ready · Files stay local|準備完了 · ファイルはローカルで処理
+就绪 · 文件不会上传到服务器|Ready · Files stay local unless you upload to Drive|準備完了 · Drive にアップロードするまでローカルで処理
 操作未完成|Operation failed|操作に失敗しました
 请先打开 PDF|Open a PDF first|先に PDF を開いてください
 单页|Single page|単一ページ
@@ -62,9 +63,19 @@ N 至少为 1|N must be at least 1|N は 1 以上にしてください
 密码文件|Password-protected file|パスワード付きファイル
 输入 PDF 密码：|PDF password:|PDF パスワード：
 继续阅读|Continue reading|読書を続ける
+云盘操作失败|Cloud operation failed|クラウド操作に失敗しました
+云盘操作正在进行，请稍候|Cloud operation in progress. Please wait.|クラウド操作中です。お待ちください。
+云盘操作进行中…|Working with Google Drive…|Google Drive 処理中…
+私人云端书库|Private cloud library|プライベートクラウドライブラリ
+在官方网页安全登录，将 PDF 与阅读位置备份到自己的云盘。|Sign in on Google's website to back up PDFs and reading progress.|Google の公式ページでログインし、PDF と読書位置をバックアップします。
+云盘操作完成|Cloud operation complete|クラウド操作が完了しました
+请先另存当前编辑版本，再同步；云端上传的是磁盘上已保存的 PDF|Save your edits before syncing. Drive receives the saved PDF.|同期する前に編集を保存してください。保存済み PDF がアップロードされます。
+请先选择云端书籍|Select a cloud book first|クラウドの本を選択してください
+网页登录|Sign in with browser|ブラウザーでログイン
 刷新书库|Refresh library|ライブラリを更新
 上传当前书籍与进度|Upload PDF and progress|PDF と読書位置をアップロード
 退出登录|Sign out|ログアウト
+已清除本机云盘令牌；撤销授权可到云盘账户设置完成|Local token removed. Revoke access in your Google account settings.|ローカルトークンを削除しました。アクセス権の取消は Google アカウント設定で行えます。
 同步为手动一键上传；多设备以最后一次上传的进度为准。加密 PDF 保持原文件加密。|Sync manually with one click. Latest upload wins. Encrypted PDFs remain encrypted.|ワンクリックで手動同期。最新アップロードの読書位置が優先され、暗号化 PDF は暗号化のままです。
 有未保存修改|Unsaved changes|未保存の変更あり
 阅读进度自动保存|Reading progress saved automatically|読書位置を自動保存
@@ -180,6 +191,8 @@ Office / HTML 转换需要先安装免费 LibreOffice|Install free LibreOffice f
 PDF 没有页面|PDF has no pages|PDF にページがありません
 PDF 超过 512 MB 限制|PDF exceeds the 512 MB limit|PDF が 512 MB の上限を超えています
 不支持此格式|Unsupported file format|未対応のファイル形式
+云盘登录被取消或拒绝|Cloud sign-in was cancelled or denied|クラウドログインが取り消されたか拒否されました
+云端文件不是有效的阅读备份|Cloud file is not a valid reading backup|クラウドファイルは有効な読書バックアップではありません
 分割页码无效|Invalid split page range|分割ページ範囲が無効です
 加密密码不能为空|Encryption password cannot be empty|暗号化パスワードを空にできません
 单次同步限制 200 MB，请拆分大文件|Sync is limited to 200 MB per file. Split large PDFs.|同期は 1 ファイル 200 MB までです。大きい PDF は分割してください
@@ -194,14 +207,17 @@ PDF 超过 512 MB 限制|PDF exceeds the 512 MB limit|PDF が 512 MB の上限�
 无效的 PDF 文件名|Invalid PDF filename|PDF ファイル名が無効です
 无效的登录回调|Invalid sign-in callback|ログインコールバックが無効です
 无法连接打印机|Cannot connect to printer|プリンターに接続できません
+此版本的开发者尚未完成云盘网页登录注册。完成注册并更新程序后即可点击登录，无需用户输入 ID。|This build has no registered Google OAuth client. Use a configured build; users do not need to enter an ID.|この版には Google OAuth クライアントが登録されていません。設定済み版をご利用ください。利用者の ID 入力は不要です
 登录完成，可以关闭此页面。|Sign-in complete. You can close this page.|ログインが完了しました。このページを閉じてください
 登录超时，请重试|Sign-in timed out. Try again.|ログインがタイムアウトしました。再試行してください
 登录过期，请重新登录|Session expired. Sign in again.|セッションが期限切れです。再度ログインしてください
 目标目录已有同名分割文件，请选择另一个目录|Split files already exist. Choose another folder.|同名の分割ファイルがあります。別のフォルダーを選択してください
 至少保留一页|At least one page must remain|最低 1 ページは残してください
+请先登录云盘|Sign in to Google Drive first|先に Google Drive にログインしてください
 进度信息异常|Invalid progress information|読書位置情報が無効です
 进度数据无效|Invalid progress data|読書位置データが無効です
 阅读布局数据无效|Invalid reading layout data|読書レイアウトデータが無効です
+云盘请求失败（HTTP {0}）；检查应用配置、权限和网络|Cloud request failed (HTTP {0}); check app settings, permissions and network|クラウド要求に失敗（HTTP {0}）。アプリ設定・権限・ネットワークを確認してください
 填写表单|Fill form|フォームに入力
 没有可填写的表单字段。可使用添加文字或签名工具。|No fillable form fields. Use Add text or Fill & sign.|入力可能なフィールドがありません。テキスト追加や署名ツールを使用してください
 关于|About|情報
@@ -261,6 +277,7 @@ rows(r"""
 高级|Advanced|詳細
 阅读进度每 5 秒及关闭文档时保存。|Progress is saved every 5 seconds and when closing a document.|読書位置は 5 秒ごとおよび文書を閉じる際に保存されます。
 数据目录|Data folder|データフォルダー
+本地密码不保存；云盘仅在主动操作时连接。|PDF passwords are not stored. Drive connects only when you request it.|PDF パスワードは保存されません。Drive は操作時のみ接続します。
 保存设置|Save preferences|設定を保存
 描述|Description|概要
 标题|Title|タイトル
@@ -365,6 +382,11 @@ PDF 安全权限不允许此操作；如有权限，请用权限密码重新打�
 此属性请在描述页编辑|Edit this property in the Description tab|このプロパティは概要タブで編集してください
 添加／更新|Add / update|追加／更新
 删除|Delete|削除
+Google Drive API 尚未启用。请在 Google Cloud 项目中启用 Drive API，稍后点击刷新。|Google Drive API is disabled. Enable it in the Google Cloud project, then refresh after propagation.|Google Drive API が無効です。Google Cloud プロジェクトで有効にし、反映後に更新してください。
+Google 授权范围不足。请退出云盘登录，然后重新网页登录并允许应用专用文件夹访问。|Google authorization is missing the required scope. Sign out and sign in again to grant app-data access.|必要な Google 権限がありません。ログアウトして再度ログインし、アプリデータへのアクセスを許可してください。
+Google 桌面应用配置无效，请使用更新后的自用版。|Invalid Google desktop client configuration. Use the updated personal build.|Google デスクトップクライアントの設定が無効です。更新された個人用ビルドを使用してください。
+Google 请求额度受限，请稍后重试。|Google request quota was reached. Try again later.|Google のリクエスト上限に達しました。後で再試行してください。
+Google Drive 存储空间不足。|Google Drive storage is full.|Google Drive の容量が不足しています。
 """)
 
 rows(r'''
@@ -401,6 +423,7 @@ rows(r'''
 同步文件夹名称|Sync folder name|同期フォルダー名
 保存文件夹名称|Save folder name|フォルダー名を保存
 同步文件夹名称需要 1 到 100 个字符|Sync folder name must contain 1 to 100 characters|同期フォルダー名は 1～100 文字で入力してください
+文件夹位于应用专用云盘空间，在 Google Drive 网页中不可见。|The folder is in private app storage and is not visible on the Google Drive website.|フォルダーはアプリ専用領域にあり、Google Drive のウェブ画面には表示されません。
 ''')
 
 rows(r'''
@@ -431,11 +454,13 @@ rows(r'''
 ''')
 
 rows(r'''
+更新云端阅读进度|Update cloud reading progress|クラウドの読書位置を更新
 关闭前上传最新阅读进度吗？|Upload the latest reading progress before closing?|閉じる前に最新の読書位置をアップロードしますか？
 未保存的编辑不会上传；同步的是磁盘上的 PDF 和当前阅读位置。|Unsaved edits are not uploaded. Sync uses the saved PDF and current reading position.|未保存の編集は送信されません。保存済み PDF と現在の読書位置を同期します。
 上传并关闭|Upload and close|アップロードして閉じる
 不同步，直接关闭|Close without syncing|同期せずに閉じる
 取消，保持打开|Cancel, keep open|キャンセルして開いたままにする
+云端阅读进度已更新|Cloud reading progress updated|クラウドの読書位置を更新しました
 关闭前保存 {0} 的编辑吗？|Save edits to {0} before closing?|閉じる前に {0} の編集を保存しますか？
 关闭已同步 PDF 时提示更新阅读进度|Prompt to update progress when closing synced PDFs|同期済み PDF を閉じる際に読書位置の更新を確認
 ''')
@@ -506,11 +531,21 @@ rows(r'''
 ''')
 
 rows(r'''
+云端文件的本地缓存|Local cached copy of a cloud file|クラウドファイルのローカルキャッシュ
+删除云端文件|Delete cloud file|クラウドファイルを削除
+永久删除云端文件 {0}？本地缓存会保留。|Permanently delete cloud file {0}? Local cached copies will remain.|クラウドファイル {0} を完全に削除しますか？ローカルキャッシュは残ります。
+云端文件已删除，本地缓存保留|Cloud file deleted; local cache retained|クラウドファイルを削除しました。ローカルキャッシュは保持されます
 ''')
 
 rows(r'''
 复制|Copy|コピー
+''')
+
+rows(r'''
 删除标记|Delete markup|マークアップを削除
+''')
+
+rows(r'''
 重做|Redo|やり直し
 拖动页面|Hand tool|手のひらツール
 ''')
@@ -548,6 +583,76 @@ rows(r'''
 ''')
 
 rows(r'''
+登录|Sign in|ログイン
+同步|Sync|同期
+同步 PDF 文件|Sync PDF file|PDF ファイルを同期
+仅同步进度和书签|Sync progress & bookmarks|進捗とブックマークのみ同期
+智能同步|Smart sync|スマート同期
+自动同步|Auto sync|自動同期
+自动选择同步方式；没有变化时不上传。|Chooses the sync mode automatically; skips unchanged files.|同期方法を自動選択。変更がない場合はアップロードしません。
+先保存当前编辑，再备份 PDF 内容、书签和阅读进度。|Saves edits, then backs up the PDF, bookmarks and reading progress.|編集を保存してから、PDF・ブックマーク・読書の進捗をバックアップします。
+仅更新阅读位置和书签；云端 PDF 内容保持不变。|Updates reading position and bookmarks; leaves the cloud PDF unchanged.|読書位置とブックマークのみ更新。クラウドの PDF 内容は変更しません。
+文件保存在应用专用空间，普通 Drive 网页文件列表中不可见。|Files use private app storage and do not appear in the normal Drive file list.|アプリ専用領域に保存され、通常の Drive ファイル一覧には表示されません。
+云端书籍|Cloud books|クラウドの書籍
+保存页码|Saved page|保存ページ
+更新时间|Updated|更新日時
+已保存同步文件夹名称|Sync folder name saved|同期フォルダー名を保存しました
+可返回阅读或关闭此窗口；同步将在后台继续。|Return to reading or close this window; syncing continues in the background.|読書に戻るか、このウィンドウを閉じても、同期はバックグラウンドで続きます。
+没有需要同步的变化|No changes to sync|同期する変更はありません
+等待自动同步…|Waiting for auto sync…|自動同期を待機中…
+正在后台同步 PDF 文件…|Syncing the PDF file in the background…|PDF ファイルをバックグラウンドで同期中…
+正在后台同步进度和书签…|Syncing progress and bookmarks in the background…|進捗とブックマークをバックグラウンドで同期中…
+首次同步需要上传 PDF 文件|The first sync needs to upload the PDF file|初回の同期では PDF ファイルのアップロードが必要です
+已同步 PDF 文件|PDF file synced|PDF ファイルを同期しました
+已同步进度和书签，云端 PDF 内容未改变|Progress and bookmarks synced; cloud PDF unchanged|進捗とブックマークを同期しました。クラウドの PDF 内容は変更していません
+自动同步已关闭|Auto sync is off|自動同期はオフです
+自动同步仅适用于已关联云端的文件|Auto sync applies only to linked cloud files|自動同期はクラウドに関連付けられたファイルのみ対象です
+未登录|Signed out|ログアウト中
+已登录|Signed in|ログイン済み
+同步准备就绪|Ready to sync|同期の準備ができました
+同步失败|Sync failed|同期に失敗しました
+请先同步 PDF 文件，再仅同步进度和书签|Sync the PDF file first, then sync progress and bookmarks only|先に PDF ファイルを同期してから、進捗とブックマークのみを同期してください
+''')
+
+rows(r'''
+正在等待 Google 登录…|Waiting for Google sign-in…|Google のログインを待機中…
+已退出 Google Drive|Signed out of Google Drive|Google Drive からログアウトしました
+正在刷新云端书库…|Refreshing cloud library…|クラウドライブラリを更新中…
+没有更改，无需同步|No changes; already synced|変更はありません。同期済みです
+云端同步在后台进行，可继续阅读。|Cloud sync runs in the background. You can keep reading.|同期はバックグラウンドで実行されます。読書を続けられます。
+正在打开云端文件…|Opening cloud file…|クラウドファイルを開いています…
+正在删除云端文件…|Deleting cloud file…|クラウドファイルを削除中…
+云端同步就绪|Cloud sync is ready|クラウド同期の準備ができました
+请先同步 PDF 文件，再同步进度和书签。|Sync the PDF file first, then sync progress and bookmarks.|先に PDF ファイルを同期してから、進捗とブックマークを同期してください。
+页面结构已更改，请先同步 PDF 文件。|The page structure changed. Sync the PDF file first.|ページ構成が変更されました。先に PDF ファイルを同期してください。
+云端文件已打开|Cloud file opened|クラウドファイルを開きました
+同步完成|Sync complete|同期が完了しました
+云端书库已更新|Cloud library refreshed|クラウドライブラリを更新しました
+正在同步 PDF 文件…|Syncing PDF file…|PDF ファイルを同期中…
+正在同步进度和书签…|Syncing progress and bookmarks…|進捗とブックマークを同期中…
+云端同步|Cloud sync|クラウド同期
+PDF 文件同步完成|PDF file sync complete|PDF ファイルの同期が完了しました
+进度和书签同步完成|Progress and bookmarks synced|進捗とブックマークを同期しました
+书签未应用|Bookmarks were not applied|ブックマークは適用されませんでした
+云端书籍会显示在这里|Your cloud books appear here|クラウドの書籍がここに表示されます
+登录后查看云端书籍|Sign in to view your cloud books|ログインしてクラウドの書籍を表示
+云端文件已删除，请刷新书库。|The cloud file was deleted. Refresh the library.|クラウドファイルは削除されました。ライブラリを更新してください。
+云端 PDF 已更新，请重新打开云端文件。|The cloud PDF changed. Reopen the cloud file.|クラウドの PDF が更新されました。ファイルを開き直してください。
+同步并关闭|Sync and close|同期して閉じる
+智能同步会检测更改；没有变化时直接关闭。|Smart sync checks for changes; closes directly if nothing changed.|スマート同期で変更を確認。変更がなければそのまま閉じます。
+''')
+
+rows(r'''
+文件尚未打开，本地缓存已保留。|The file is not open yet; its local cache was retained.|ファイルはまだ開かれていません。ローカルキャッシュは保持されています。
+当前文件：{0} · 第 {1} / {2} 页|Current file: {0} · Page {1} / {2}|現在のファイル：{0} · {1} / {2} ページ
+自动同步已开启|Auto sync is on|自動同期はオンです
+云端进度或书签数据无效|Invalid cloud progress or bookmark data|クラウドの進捗またはブックマークのデータが無効です
+页面数量已改变，请先同步完整 PDF|The page count changed. Sync the full PDF first.|ページ数が変更されました。先に PDF 全体を同期してください
+书签同步超过大小限制|Bookmark sync exceeds the size limit|ブックマーク同期のサイズ制限を超えています
+输入 N 或分段页码，例如 1-3;4-6;7,9\\n每页一个文件时无需填写。|Enter N or page groups, such as 1-3;4-6;7,9.\\nLeave blank for one file per page.|N またはページ区切りを入力（例：1-3;4-6;7,9）。\\n1 ページずつの場合は空欄にしてください。
+''')
+
+rows(r'''
 收起工具栏|Hide toolbar|ツールバーを隠す
 展开工具栏|Show toolbar|ツールバーを表示
 自动隐藏顶部工具栏|Auto-hide top toolbar|上部ツールバーを自動で隠す
@@ -563,6 +668,10 @@ rows(r'''
 已跳过 {0} 个无法恢复的文件|Skipped {0} files that could not be restored|復元できない {0} 件のファイルをスキップしました
 未登录，文件保持打开；登录后可重试关闭。|Not signed in; files remain open. Sign in and try closing again.|未ログインのため、ファイルを開いたままにします。ログイン後にもう一度閉じてください。
 另存为|Save as|名前を付けて保存
+''')
+
+rows(r'''
+已开启自动同步，关闭时不再询问|Auto sync is on; close without asking|自動同期がオンのため、閉じる際に確認しません
 ''')
 
 rows(r"""

@@ -1,4 +1,4 @@
-"""Durable local reading state and portable, validated backup bundles."""
+"""Durable local reading state and portable, validated cloud book bundles."""
 import hashlib
 import json
 import os
@@ -169,12 +169,13 @@ class Library:
         return {}
 
 
-def make_bundle(path, page, zoom, view='单页', offset=0):
+def make_bundle(path, page, zoom, view='单页', offset=0, page_count=None):
     from io import BytesIO
     path = Path(path)
     data = path.read_bytes()
     key = digest(data)
     manifest = {'version':1, 'name':path.name, 'sha256':key, 'page':page, 'zoom':zoom, 'view':view, 'offset':offset}
+    if page_count is not None:manifest['page_count']=int(page_count)
     output = BytesIO()
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('book.pdf', data)

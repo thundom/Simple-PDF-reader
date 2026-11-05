@@ -6,6 +6,8 @@ from core import Document
 from signatures import SignatureStore
 from PIL import Image,ImageDraw
 from pypdf import PdfWriter,PdfReader
+import requests
+from cloud import Cloud
 
 class NewFeatures(unittest.TestCase):
  def setUp(self):
@@ -37,5 +39,10 @@ class NewFeatures(unittest.TestCase):
  def test_rotation_and_highlight_color(self):
   doc=Document(self.source);doc.rotate(0,-90);self.assertEqual(doc.writer.pages[0].rotation % 360,270);doc.rotate(0,180);self.assertEqual(doc.writer.pages[0].rotation % 360,90)
   doc.highlight(0,(20,20,80,40),'#74baff');color=doc.writer.pages[0]['/Annots'][0].get_object()['/C'];self.assertAlmostEqual(float(color[0]),0x74/255)
+ def test_cloud_error_has_action_without_secrets(self):
+  response=requests.Response();response.status_code=403;response._content=b'{"error":{"errors":[{"reason":"accessNotConfigured"}],"message":"secret access token must not be echoed"}}'
+  cloud=Cloud.__new__(Cloud)
+  with self.assertRaises(ValueError) as result:cloud._check(response)
+  self.assertIn('Drive API',str(result.exception));self.assertNotIn('secret',str(result.exception))
 if __name__=='__main__':unittest.main()
 
