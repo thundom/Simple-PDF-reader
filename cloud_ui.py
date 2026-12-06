@@ -6,7 +6,7 @@ from PIL import Image,ImageDraw,ImageTk
 
 from i18n import tr
 from themes import readable
-from ui import Tooltip
+from ui import Tooltip,icon
 
 
 def drive_icon(master):
@@ -36,21 +36,26 @@ class CloudLibraryView:
         style.map('Cloud.Treeview.Heading',background=[('active',p['bg'])],foreground=[('active',p['text'])])
 
         body=ttk.Frame(window,padding=(20,17,20,14));body.pack(fill='both',expand=True)
-        account=ttk.Frame(body);account.pack(fill='x',pady=(0,13))
-        self.icon=drive_icon(app);ttk.Label(account,image=self.icon).pack(side='left',padx=(0,9))
-        ttk.Label(account,text='Google Drive',font=('Segoe UI',15,'bold')).pack(side='left')
-        self.account_label=ttk.Label(account,textvariable=app.cloud_account_var,style='Cloud.Muted.TLabel',wraplength=260)
-        self.account_label.pack(side='left',padx=(12,10))
-        self.sign_in=ttk.Button(account,text=tr('登录'),command=lambda:self.invoke('cloud_login'));self.sign_in.pack(side='left')
-        self.sign_out=ttk.Button(account,text=tr('退出登录'),command=lambda:self.invoke('cloud_logout'));self.sign_out.pack(side='left')
+        # Account and destination share one card, so "where does it go" reads at a glance.
+        card=ttk.Frame(body,style='Cloud.Surface.TFrame',padding=(14,12));card.pack(fill='x',pady=(0,12))
+        account=ttk.Frame(card,style='Cloud.Surface.TFrame');account.pack(fill='x',pady=(0,10))
+        self.icon=drive_icon(app);ttk.Label(account,image=self.icon,style='Cloud.Surface.TLabel').pack(side='left',padx=(0,9))
+        ttk.Label(account,text='Google Drive',style='Cloud.Surface.TLabel',font=('Segoe UI',15,'bold')).pack(side='left')
+        self.status_dot=tk.Canvas(account,width=10,height=10,bg=p['surface'],highlightthickness=0,borderwidth=0);self.status_dot.pack(side='left',padx=(14,5))
+        self.account_label=ttk.Label(account,textvariable=app.cloud_account_var,style='Cloud.SurfaceMuted.TLabel',wraplength=260)
+        self.account_label.pack(side='left')
+        self.sign_in=ttk.Button(account,text=tr('登录'),style='Accent.TButton',command=lambda:self.invoke('cloud_login'));self.sign_in.pack(side='right')
+        self.sign_out=ttk.Button(account,text=tr('退出登录'),command=lambda:self.invoke('cloud_logout'));self.sign_out.pack(side='right')
+        body_parent=body;body=card
 
-        folder_row=ttk.Frame(body);folder_row.pack(fill='x')
-        ttk.Label(folder_row,text=tr('同步文件夹名称'),style='Cloud.Muted.TLabel').pack(side='left',padx=(0,10))
+        folder_row=ttk.Frame(body,style='Cloud.Surface.TFrame');folder_row.pack(fill='x')
+        ttk.Label(folder_row,text=tr('同步文件夹名称'),style='Cloud.SurfaceMuted.TLabel').pack(side='left',padx=(0,10))
         self.folder=tk.StringVar(master=app,value=app.preferences.get('cloud_folder','simple PDF library'))
         self.folder_entry=ttk.Entry(folder_row,textvariable=self.folder);self.folder_entry.pack(side='left',fill='x',expand=True)
         self.folder_entry.bind('<Return>',lambda event:self.app.guard(self.save_folder))
         self.folder_save=ttk.Button(folder_row,text=tr('保存'),command=lambda:app.guard(self.save_folder));self.folder_save.pack(side='left',padx=(8,0))
-        ttk.Label(body,text=tr('文件保存在应用专用空间，普通 Drive 网页文件列表中不可见。'),style='Cloud.Muted.TLabel').pack(anchor='w',pady=(5,12))
+        ttk.Label(body,text=tr('文件保存在应用专用空间，普通 Drive 网页文件列表中不可见。'),style='Cloud.SurfaceMuted.TLabel').pack(anchor='w',pady=(6,0))
+        body=body_parent
 
         sync=ttk.Frame(body,style='Cloud.Surface.TFrame',padding=(12,11));sync.pack(fill='x',pady=(0,14))
         for column in range(3):sync.columnconfigure(column,weight=1,uniform='sync')
@@ -63,11 +68,12 @@ class CloudLibraryView:
         self.target_label.pack(side='left',fill='x',expand=True,padx=(10,8))
         self.target_tooltip=Tooltip(self.target_label,'')
         self.target_label.bind('<Configure>',lambda event:self.refresh_target())
+        self.button_icons=[icon(app,'upload',p['accent_text'],20),icon(app,'default',p['text'],20),icon(app,'recent',p['text'],20),icon(app,'cloud',p['muted'],48)]
         self.sync_smart=ttk.Button(sync,text=tr('智能同步'),style='Accent.TButton',command=lambda:self.invoke('sync_now'))
         self.sync_smart.grid(row=1,column=0,sticky='ew',padx=(0,5))
-        self.sync_file=ttk.Button(sync,text=tr('同步 PDF 文件'),command=lambda:self.invoke('sync_pdf_file'))
+        self.sync_file=ttk.Button(sync,text=' '+tr('同步 PDF 文件'),image=self.button_icons[1],compound='left',command=lambda:self.invoke('sync_pdf_file'))
         self.sync_file.grid(row=1,column=1,sticky='ew',padx=5)
-        self.sync_state=ttk.Button(sync,text=tr('仅同步进度和书签'),command=lambda:self.invoke('sync_reading_state'))
+        self.sync_state=ttk.Button(sync,text=' '+tr('仅同步进度和书签'),image=self.button_icons[2],compound='left',command=lambda:self.invoke('sync_reading_state'))
         self.sync_state.grid(row=1,column=2,sticky='ew',padx=(5,0))
         self.smart_help=ttk.Label(sync,text=tr('自动选择同步方式；没有变化时不上传。'),style='Cloud.SurfaceMuted.TLabel',wraplength=240,justify='left')
         self.smart_help.grid(row=2,column=0,sticky='nw',padx=(2,7),pady=(6,0))
@@ -91,7 +97,7 @@ class CloudLibraryView:
             self.table.column(key,width=width,minwidth=minimum,stretch=key=='name',anchor='w' if key=='name' else 'center')
         scrollbar=ttk.Scrollbar(table_frame,command=self.table.yview);scrollbar.pack(side='right',fill='y')
         self.table.configure(yscrollcommand=scrollbar.set);self.table.pack(side='left',fill='both',expand=True)
-        self.empty=ttk.Label(table_frame,text=tr('云端书籍会显示在这里'),style='Cloud.SurfaceMuted.TLabel',font=('Segoe UI',11))
+        self.empty=ttk.Label(table_frame,text=tr('云端书籍会显示在这里'),image=self.button_icons[3],compound='top',style='Cloud.SurfaceMuted.TLabel',font=('Segoe UI',11),justify='center')
         self.table.bind('<<TreeviewSelect>>',lambda event:self.refresh_controls())
         self.table.bind('<Double-1>',lambda event:self.open_selected())
         self.table.bind('<Return>',lambda event:self.open_selected())
@@ -193,10 +199,15 @@ class CloudLibraryView:
         status=self.app.cloud_account_status();signed=bool(status.get('signed_in'));busy=self.app.cloud_busy_var.get()
         if signed:
             self.sign_in.pack_forget()
-            if not self.sign_out.winfo_manager():self.sign_out.pack(side='left')
+            if not self.sign_out.winfo_manager():self.sign_out.pack(side='right')
         else:
             self.sign_out.pack_forget()
-            if not self.sign_in.winfo_manager():self.sign_in.pack(side='left')
+            if not self.sign_in.winfo_manager():self.sign_in.pack(side='right')
+        self.status_dot.delete('all');self.status_dot.create_oval(1,1,9,9,fill='#2e9e5b' if signed else self.p['muted'],outline='')
+        # An idle, empty bar reads as "stuck"; show it only while something is moving.
+        if busy:
+            if not self.progress.winfo_manager():self.progress.pack(fill='x',pady=(2,5),before=self.status_label)
+        else:self.progress.pack_forget()
         if not self.app.cloud_account_var.get():self.app.cloud_account_var.set(status.get('label',''))
         for button in (self.sign_in,self.sign_out,self.folder_save):button.configure(state='disabled' if busy else 'normal')
         self.folder_entry.configure(state='disabled' if busy else 'normal')
@@ -233,6 +244,10 @@ class CloudLibraryView:
             try:variable.trace_remove('write',identity)
             except tk.TclError:pass
         self._traces.clear()
+        # Tk images must be released here, on the Tk thread. Left to the garbage
+        # collector they can be freed from a transfer thread, which stalls it.
+        for name in ('button_icons','logo','logo_image'):
+            if hasattr(self,name):setattr(self,name,None)
         if getattr(self.app,'cloud_library_window',None) is self.window:self.app.cloud_library_window=None
 
 

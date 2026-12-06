@@ -46,6 +46,26 @@ def rounded_styles(owner,palette):
         # foreground can otherwise hide Office Colorful's toolbar icons/labels.
         from themes import readable
         style.map(name,foreground=[('disabled',palette['muted']),('pressed',readable(pressed_fill)),('selected',readable(palette['selection'])),('active',readable(hover))])
+    def indicator(kind,state):
+        scale=4;size=18;image=Image.new('RGBA',(size*scale,size*scale));draw=ImageDraw.Draw(image)
+        on=state in ('on','on-disabled');muted=state.endswith('disabled')
+        edge=blend(palette['surface'],palette['text'],.2 if muted else .42)
+        fill=(blend(palette['accent'],palette['bg'],.55) if muted else palette['accent']) if on else (palette['bg'] if muted else palette['surface'])
+        if state=='hover':edge=palette['accent']
+        box=(2*scale,2*scale,(size-2)*scale-1,(size-2)*scale-1)
+        if kind=='check':draw.rounded_rectangle(box,radius=4*scale,fill=fill,outline=fill if on else edge,width=round(1.4*scale))
+        else:draw.ellipse(box,fill=fill,outline=fill if on else edge,width=round(1.4*scale))
+        if on:
+            mark=palette['accent_text']
+            if kind=='check':
+                points=[(5.2*scale,9.3*scale),(8*scale,12*scale),(12.9*scale,6.4*scale)];draw.line(points,fill=mark,width=round(1.9*scale),joint='curve')
+                for x,y in points:draw.ellipse((x-.95*scale,y-.95*scale,x+.95*scale,y+.95*scale),fill=mark)
+            else:draw.ellipse((6.2*scale,6.2*scale,11.8*scale-1,11.8*scale-1),fill=mark)
+        photo=ImageTk.PhotoImage(image.resize((size,size),Image.Resampling.LANCZOS),master=owner);images.append(photo);return photo
+    for kind,name,prefix in (('check','TCheckbutton','Checkbutton'),('radio','TRadiobutton','Radiobutton')):
+        element=f'Rounded{serial}{name}.indicator'
+        style.element_create(element,'image',indicator(kind,'off'),('disabled','selected',indicator(kind,'on-disabled')),('disabled',indicator(kind,'off-disabled')),('selected',indicator(kind,'on')),('active',indicator(kind,'hover')),sticky='',padding=0)
+        style.layout(name,[(prefix+'.padding',{'sticky':'nsew','children':[(element,{'side':'left','sticky':''}),(prefix+'.focus',{'side':'left','sticky':'w','children':[(prefix+'.label',{'sticky':'nsew'})]})]})])
     style.configure('Toolbar.TButton',width=0,padding=(4,4));style.configure('ToolText.TButton',width=0,padding=(10,4),anchor='w',background=palette['bg'])
     style.configure('Toolbar.TMenubutton',width=0,padding=(8,4))
     style.configure('Tab.TButton',width=0,padding=(10,3),anchor='w',background=palette['bg'])

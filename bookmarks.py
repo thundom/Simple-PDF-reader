@@ -7,7 +7,9 @@ from pypdf.generic import NameObject,TextStringObject
 from i18n import tr
 
 def outline_entries(document):
-    reader=PdfReader(BytesIO(document.data()));pages={}
+    data=document.data();cached=getattr(document,'_outline_cache',None)
+    if cached and cached[0] is data and cached[1] is document.writer:return cached[2]
+    reader=PdfReader(BytesIO(data));pages={}
     def index(items):
         for item in items:
             if isinstance(item,list):index(item)
@@ -26,6 +28,8 @@ def outline_entries(document):
             reference=node.raw_get('/Next') if node.get('/Next') else None
     root=document.writer.get_outline_root()
     if root.get('/First'):walk(root.raw_get('/First'))
+    try:document._outline_cache=(data,document.writer,result)
+    except AttributeError:pass
     return result
 
 class BookmarkFeatures:

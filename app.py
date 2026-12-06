@@ -1,11 +1,12 @@
 """Simple PDF reader — Tk desktop shell."""
+import os
 import sys
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 import threading
 import queue
-from PIL import ImageTk, Image, ImageDraw
+from PIL import ImageTk, Image, ImageDraw, ImageOps
 import i18n
 from i18n import tr
 from ui import icon, Tooltip
@@ -18,9 +19,15 @@ from private_sync import PrivateSync
 from advanced_tools import AdvancedTools
 from edit_mode import EditMode
 from update_ui import Updates
+from find_ui import FindFeatures
+from links import LinkFeatures
+from progress_sync import ProgressSyncFeatures
 from version import VERSION
 
-class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
+MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
+
+
+class App(ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
@@ -53,6 +60,14 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
         self.bind('<Control-Shift-Z>',lambda e:self.guard(self.redo))
         self.bind('<Control-p>', lambda e: self.guard(self.print_pdf))
         self.bind('<Control-f>', lambda e: self.guard(self.search))
+        self.bind('<F3>', lambda e: self.guard(lambda: self.find_step(1) if getattr(self, 'find_state', None) else self.search()))
+        self.bind('<Shift-F3>', lambda e: self.guard(lambda: self.find_step(-1) if getattr(self, 'find_state', None) else self.search()))
+        self.bind('<Control-Key-0>', lambda e: self.guard(self.actual_size))
+        self.bind('<Control-Key-1>', lambda e: self.guard(self.actual_size))
+        self.bind('<Control-plus>', lambda e: self.zoom(0.15))
+        self.bind('<Control-KP_Add>', lambda e: self.zoom(0.15))
+        self.bind('<Control-KP_Subtract>', lambda e: self.zoom(-0.15))
+        self.bind('<Alt-BackSpace>', lambda e: self.guard(self.go_back))
         for key, dx, dy in [('<Right>', 1, 0), ('<Left>', -1, 0), ('<Up>', 0, 1), ('<Down>', 0, -1)]:
             self.bind(key, lambda e, dx=dx, dy=dy: self.guard(lambda: self.arrow(e, dx, dy)))
         self.install_shortcuts()
@@ -86,8 +101,11 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
         tools = tk.Frame(body, bg='#f4f5f7', width=190)
         tools.pack(side='right', fill='y')
         tk.Label(tools, text=tr('工具'), bg='#f4f5f7', fg='#677589', font=('Segoe UI',10,'bold')).pack(anchor='w', padx=16, pady=(14,8))
+        self.tool_buttons = {}
         for label, key, action in [('创建 PDF', 'create', self.convert), ('合并文件', 'merge', self.merge), ('编辑工具', 'edit', self.edit_toolbar), ('填写和签名', 'signature', self.signature), ('导出 PDF', 'export', self.export_menu), ('组织页面', 'organize', self.page_tools_menu), ('注释', 'comment', lambda: self.set_mode('comment')), ('区域高亮', 'highlight', self.highlight_options), ('直线', 'line', lambda:self.shape_tool('line')), ('方框', 'rectangle', lambda:self.shape_tool('rectangle')), ('扫描和 OCR', 'ocr', self.ocr), ('保护', 'lock', self.encrypt)]:
-            self.tool_button(tools, label, key, action, show_text=True).pack(fill='x', padx=10, pady=1)
+            button = self.tool_button(tools, label, key, action, show_text=True)
+            button.pack(fill='x', padx=10, pady=1)
+            self.tool_buttons[key] = button
         self.right_panel = tools
         self.right_rail = self.panel_rail(body,'right')
         center = ttk.Frame(body)
@@ -134,6 +152,39 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
         self.restore_fullscreen_chrome()
         self.install_toolbar_idle()
         self.arrange_groups()
+        self.bind('<Escape>', lambda e: self.cancel_tool(), add='+')
+        self._tool_state = None
+        if not getattr(self, '_tool_watch', None):
+            self._tool_watch = self.after(200, self.watch_tools)
+
+    def active_tool(self):
+        if getattr(self, 'editing', False):
+            return 'edit'
+        return {'comment': 'comment', 'marker': 'highlight', 'line': 'line', 'rectangle': 'rectangle', 'signature': 'signature'}.get(self.mode)
+
+    def watch_tools(self):
+        """Keep the Tools panel showing which tool the next click will use."""
+        try:
+            self.update_tool_state()
+        finally:
+            self._tool_watch = self.after(200, self.watch_tools)
+
+    def update_tool_state(self):
+        active = self.active_tool() if self.doc else None
+        if active == self._tool_state:
+            return
+        self._tool_state = active
+        for key, button in self.tool_buttons.items():
+            if button.winfo_exists():
+                button.state(['selected' if key == active else '!selected'])
+
+    def cancel_tool(self):
+        """Esc puts a one-shot tool away; Edit PDF mode handles Esc itself."""
+        if not self.doc or getattr(self, 'editing', False) or self.mode not in ('comment', 'marker', 'line', 'rectangle', 'signature', 'image', 'text', 'text_highlight', 'delete_signature', 'hand'):
+            return
+        self.mode = None;self.corner = None
+        self.hide_markup_palette();self.canvas.delete('marker_cursor');self.canvas.delete('markup_preview');self.canvas.configure(cursor='arrow')
+        self.status.set(tr('已退出当前工具'));self.update_tool_state()
 
     def get_icon(self, key):
         if key not in self.icon_cache:
@@ -174,17 +225,50 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
         box.configure(state='disabled')
 
     def export_menu(self):
+        """Export the page, every page or the text, with a choice of image sharpness."""
         self.require();self.doc.ensure_allowed('copy')
-        window = tk.Toplevel(self)
-        window.title(tr('导出 PDF'))
-        ttk.Button(window, text=tr('导出 PNG'), command=lambda: self.guard(self.export)).pack(padx=25, pady=15)
+        window = tk.Toplevel(self);window.title(tr('导出 PDF'));window.transient(self);window.resizable(False, False)
+        body = ttk.Frame(window, padding=22);body.pack(fill='both', expand=True)
+        ttk.Label(body, text=tr('导出内容'), font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        kind = tk.StringVar(master=self, value='page')
+        for value, label in [('page', tr('当前页为 PNG 图片（第 {0} 页）').format(self.page + 1)), ('pages', tr('所有页面为 PNG 图片（每页一个文件）')), ('text', tr('全部文字为 TXT 文本'))]:
+            ttk.Radiobutton(body, text=label, variable=kind, value=value).pack(anchor='w', pady=(6, 0))
+        ttk.Label(body, text=tr('图片清晰度'), font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(16, 4))
+        choices = {tr('标准（96 DPI）'): 96 / 72, tr('清晰（144 DPI）'): 2, tr('打印（300 DPI）'): 300 / 72}
+        quality = tk.StringVar(master=self, value=tr('清晰（144 DPI）'))
+        box = ttk.Combobox(body, textvariable=quality, values=list(choices), state='readonly', width=30);box.pack(anchor='w')
+        kind.trace_add('write', lambda *args: box.configure(state='disabled' if kind.get() == 'text' else 'readonly'))
+        note = tk.StringVar(master=self);ttk.Label(body, textvariable=note, wraplength=380).pack(anchor='w', pady=(12, 0))
+        doc = self.doc
 
-        def text():
-            target = filedialog.asksaveasfilename(defaultextension='.txt', filetypes=[('UTF-8 text', '*.txt')])
-            if target:
-                Path(target).write_text('\n\n'.join((p.extract_text() or '' for p in self.doc.writer.pages)), encoding='utf-8')
-        ttk.Button(window, text=tr('导出文本'), command=lambda: self.guard(text)).pack(padx=25, pady=15)
-
+        def run():
+            scale = choices[quality.get()]
+            if kind.get() == 'page':
+                target = filedialog.asksaveasfilename(parent=window, defaultextension='.png', initialfile=f'{doc.path.stem}-{self.page + 1}.png', filetypes=[('PNG', '*.png')])
+                if not target:
+                    return
+                doc.render(self.page, scale).save(target);done = tr('已导出：{0}').format(Path(target).name)
+            elif kind.get() == 'pages':
+                folder = filedialog.askdirectory(parent=window, title=tr('选择图片保存目录'))
+                if not folder:
+                    return
+                digits = max(3, len(str(len(doc))))
+                for index in range(len(doc)):
+                    note.set(tr('正在导出第 {0} / {1} 页').format(index + 1, len(doc)));window.update_idletasks()
+                    doc.render(index, scale).save(Path(folder)/f'{doc.path.stem}-{index + 1:0{digits}}.png')
+                done = tr('已导出 {0} 张图片').format(len(doc))
+            else:
+                target = filedialog.asksaveasfilename(parent=window, defaultextension='.txt', initialfile=doc.path.stem + '.txt', filetypes=[('UTF-8 text', '*.txt')])
+                if not target:
+                    return
+                text = '\n\n'.join((p.extract_text() or '' for p in doc.writer.pages))
+                Path(target).write_text(text, encoding='utf-8')
+                done = tr('已导出：{0}').format(Path(target).name) if text.strip() else tr('已导出，但此 PDF 没有可提取的文字；扫描件请先运行 OCR。')
+            self.status.set(done);window.destroy()
+        actions = ttk.Frame(body);actions.pack(fill='x', pady=(18, 0))
+        ttk.Button(actions, text=tr('导出…'), style='Accent.TButton', command=lambda: self.guard(run)).pack(side='right')
+        ttk.Button(actions, text=tr('取消'), command=window.destroy).pack(side='right', padx=8)
+        self.theme_dialog(window);return window
 
     def fill_form(self):
         self.require()
@@ -243,7 +327,8 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
         self.require()
         window = tk.Toplevel(self)
         window.title(tr('分割 PDF'))
-        window.geometry('440x290')
+        window.geometry('460x300')
+        window.transient(self)
         kind = tk.StringVar(value=tr('每页一个文件'))
         ttk.Combobox(window, textvariable=kind, values=[tr(v) for v in ['每页一个文件', '每 N 页一个文件', '自定义分段']], state='readonly').pack(fill='x', padx=20, pady=18)
         tk.Label(window, text=tr('输入 N 或分段页码，例如 1-3;4-6;7,9\n每页一个文件时无需填写。'), justify='left').pack(anchor='w', padx=20)
@@ -267,6 +352,7 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
                 self.status.set(tr('已保存 {0} 个分割文件').format(len(files)))
                 window.destroy()
         ttk.Button(window, text=tr('选择目录并分割'), style='Accent.TButton', command=lambda: self.guard(split)).pack(pady=15)
+        self.theme_dialog(window)
 
     def print_pdf(self):
         self.require();self.doc.ensure_allowed('print')
@@ -296,18 +382,23 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
                     return
         state = getattr(self,'_restore_file_state',None)
         if state is None:state = self.library.state(path) if self.preferences.get('restore_position',True) else {}
+        local_updated = self.library.state(path).get('updated', 0)
         self.register_document(document,state)
+        self.pull_progress(local_updated)
         self.remember()
 
     def remember(self):
         if self.doc and self.doc.path.exists():
             offset = self.reading_offset()
             self.library.remember(self.doc.path, self.page, self.scale, self.view.get(), offset)
+            if not getattr(self, 'home_frame', None):
+                self.push_progress()
 
     def autosave_progress(self):
         try:
             self.remember()
-        except OSError:
+            self.progress_tick()
+        except (OSError, tk.TclError):
             pass
         self.after(5000, self.autosave_progress)
 
@@ -389,7 +480,7 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
         continuous = self.view.get() in {'连续滚动', '双页连续'}
         if self.fit_width:
             max_width = max((w for w, h in self.sizes))
-            self.scale = max(0.3, min(2.5, (self.canvas.winfo_width() - 80) / (max_width * (2 if double else 1))))
+            self.scale = max(MIN_ZOOM, min(MAX_ZOOM, (self.canvas.winfo_width() - 80) / (max_width * (2 if double else 1))))
         if getattr(self,'fit_mode',None)=='height':self.scale=max(.1,min(5,(self.canvas.winfo_height()-56)/self.sizes[self.page][1]))
         indices = list(range(len(self.doc))) if continuous else [self.page // 2 * 2, min(self.page // 2 * 2 + 1, len(self.doc) - 1)] if double else [self.page]
         indices = list(dict.fromkeys(indices))
@@ -413,7 +504,7 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
                 soft='#'+''.join(f'{round(v*.92):02x}' for v in backdrop);edge='#'+''.join(f'{round(v*.83):02x}' for v in backdrop)
                 self.canvas.create_rectangle(x+3,y+4,x+w+3,y+h+4,fill=soft,outline='',tags=f'page-{i}')
                 self.canvas.create_rectangle(x+1,y+2,x+w+1,y+h+2,fill=edge,outline='',tags=f'page-{i}')
-                self.canvas.create_rectangle(x, y, x + w, y + h, fill='white', outline='#d8dce2', tags=f'page-{i}')
+                self.canvas.create_rectangle(x, y, x + w, y + h, fill='#1b1d21' if self.preferences.get('night_pages') else 'white', outline='#d8dce2', tags=f'page-{i}')
                 self.canvas.create_text(x + w / 2, y + h / 2, text=tr('第 {0} 页').format(i + 1), fill='#8692a3', tags=f'placeholder-{i}')
                 x += w + gap
                 row_height = max(row_height, h)
@@ -436,13 +527,17 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
         top = self.canvas.canvasy(0)
         bottom = top + self.canvas.winfo_height()
         visible = [i for i, (x, y, w, h) in self.positions.items() if y + h >= top - 100 and y <= bottom + 100]
+        night = self.preferences.get('night_pages', False)
         for i in list(self.images):
             if i not in visible:
                 self.canvas.delete(f'image-{i}')
                 del self.images[i]
         for i in visible:
             if i not in self.images:
-                photo = ImageTk.PhotoImage(self.doc.render(i, self.scale), master=self)
+                picture = self.doc.render(i, self.scale)
+                if night:
+                    picture = ImageOps.invert(picture.convert('RGB'))
+                photo = ImageTk.PhotoImage(picture, master=self)
                 self.images[i] = photo
                 x, y, w, h = self.positions[i]
                 self.canvas.create_image(x, y, image=photo, anchor='nw', tags=f'image-{i}')
@@ -459,7 +554,7 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
             self.page_label.set(tr('{0} / {1} 页  ·  {2:.0%}').format(self.page + 1, len(self.doc), self.scale))
         if self.editing:
             self.draw_edit_overlay()
-
+        self.draw_find_marks()
         self.schedule_auto_ocr()
 
     def scroll(self, *args):
@@ -521,7 +616,7 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
 
     def zoom(self, delta):
         self.fit_width = False;self.fit_mode=None
-        self.scale = max(0.3, min(2.5, self.scale + delta))
+        self.scale = max(MIN_ZOOM, min(MAX_ZOOM, round(self.scale + delta, 3)))
         if self.doc:
             self.guard(self.refresh)
 
@@ -662,14 +757,27 @@ class App(EditMode, Updates, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.T
 
     def search(self):
         self.require()
-        text = simpledialog.askstring(tr('查找文字'), tr('查找：'))
-        if not text:
-            return
-        hits = [str(i + 1) for i, p in enumerate(self.doc.writer.pages) if text.casefold() in (p.extract_text() or '').casefold()]
-        messagebox.showinfo(tr('查找结果'), tr('匹配页：' + ', '.join(hits) if hits else '未找到文字；扫描 PDF 请先运行 OCR。'))
+        self.show_find_bar()
+
+    def actual_size(self):
+        self.require()
+        self.fit_width = False;self.fit_mode=None
+        self.scale = 1.0
+        self.refresh()
+
+    def toggle_night(self):
+        self.set_night(not self.preferences.get('night_pages', False))
+
+    def set_night(self, enabled):
+        self.preferences['night_pages'] = bool(enabled)
+        self.save_preferences()
+        if hasattr(self, 'night_var'):
+            self.night_var.set(self.preferences['night_pages'])
+        if self.doc and not getattr(self, 'home_frame', None):
+            self.refresh()
 
     def convert(self):
-        source = filedialog.askopenfilename(title=tr('选择图片、文本或 Office 文件'))
+        source = filedialog.askopenfilename(title=tr('选择图片、文本或 Office 文件'), filetypes=[(tr('可转换的文件'), '*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.txt *.md *.doc *.docx *.xls *.xlsx *.ppt *.pptx *.odt *.ods *.odp *.rtf *.html *.htm'), (tr('图片'), '*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp'), (tr('文本'), '*.txt *.md'), ('Office / HTML', '*.doc *.docx *.xls *.xlsx *.ppt *.pptx *.odt *.ods *.odp *.rtf *.html *.htm'), (tr('所有文件'), '*.*')])
         if not source:
             return
         target = filedialog.asksaveasfilename(defaultextension='.pdf', initialfile=Path(source).stem + '.pdf', filetypes=[('PDF', '*.pdf')])

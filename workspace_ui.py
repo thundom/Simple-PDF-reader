@@ -21,6 +21,9 @@ class WorkspaceFeatures(BookmarkFeatures,DockToolbars,DesktopFeatures):
             self.update_idletasks()
             for job in self.tk.splitlist(self.tk.call('after','info')):self.after_cancel(job)
         except tk.TclError:pass
+        # Closed tabs and dialogs leave Tk images in reference cycles. Free them
+        # now, on the Tk thread, so a transfer thread never has to.
+        import gc;gc.collect()
         tk.Tk.destroy(self)
     def init_workspace(self):
         self.sessions={};self.active_tab='home';self.fullscreen_active=False;self.drag_group=None
@@ -251,8 +254,8 @@ class WorkspaceFeatures(BookmarkFeatures,DockToolbars,DesktopFeatures):
         self.toolbar_dock.grid_rowconfigure(0,minsize=0);self.toolbar_dock.grid_rowconfigure(1,minsize=0)
         self.toolbar_dock.bind('<Configure>',self.toolbar_resized)
         file=self.toolbar_group('file','文件')
-        actions=[('打开 PDF','open',self.open),('保存','save',self.save),('另存为','save',self.save_as),('最近阅读','recent',self.show_home),('打印','print',self.print_pdf),('查找文字','search',self.search)]
-        if hasattr(self,'cloud_window'):actions.insert(3,('云端书库','cloud',self.cloud_window))
+        actions=[('打开 PDF','open',self.open),('保存','save',self.save),('另存为','saveas',self.save_as),('最近阅读','recent',self.show_home),('打印','print',self.print_pdf),('查找文字','search',self.search)]
+        if hasattr(self,'cloud_window'):actions.insert(3,('云端书库','upload',self.cloud_window))
         for label,key,action in actions:
             button=self.tool_button(file,label,key,action);self.toolbar_items.append((label,button))
             if label not in self.preferences.get('hidden_tools',[]):button.pack(side='left',padx=1)
@@ -261,8 +264,8 @@ class WorkspaceFeatures(BookmarkFeatures,DockToolbars,DesktopFeatures):
         for group_key,group_label,tools in [
             ('insert','插入',[('添加文字','text',lambda:self.set_mode('text')),('添加图片','image',self.insert_image),('填写和签名','signature',self.signature),('注释','comment',lambda:self.set_mode('comment'))]),
             ('organize','组织页面',[('旋转页面','rotate',self.rotate_options),('删除页面','delete',self.delete),('分割 PDF','split',self.split_pdf),('提取页面','extract',self.extract),('合并文件','merge',self.merge)]),
-            ('review','审阅',[('扫描和 OCR','ocr',self.ocr),('保护','lock',self.encrypt),('去掉加密','unlock',self.decrypt),('去掉水印','edit',self.remove_watermark),('文档属性','properties',self.properties)]),
-            ('help','帮助',[('首选项','settings',self.settings),('关于','home',self.about)])]:
+            ('review','审阅',[('扫描和 OCR','ocr',self.ocr),('保护','lock',self.encrypt),('去掉加密','unlock',self.decrypt),('去掉水印','watermark',self.remove_watermark),('文档属性','properties',self.properties)]),
+            ('help','帮助',[('首选项','settings',self.settings),('关于','info',self.about)])]:
             group=self.toolbar_group(group_key,group_label)
             for label,key,action in tools:
                 button=self.tool_button(group,label,key,action,show_text=True);button.configure(style='Toolbar.TButton');button.pack(side='left',padx=2)

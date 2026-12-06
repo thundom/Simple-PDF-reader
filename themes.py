@@ -91,6 +91,27 @@ class ThemeFeatures:
         walk(window)
         from interaction import install_feedback
         install_feedback(self,window)
+        if isinstance(window,tk.Toplevel) and window is not self:self.polish_dialog(window)
+    def polish_dialog(self,window):
+        """Open dialogs over the reader instead of wherever Windows cascades them."""
+        if getattr(window,'_polished',False):return
+        window._polished=True
+        try:
+            if window.overrideredirect():return
+            window.configure(bg=self.palette()['bg'])
+            def close(event=None):
+                if event is not None and event.widget.winfo_toplevel() is not window:return
+                handler=window.protocol('WM_DELETE_WINDOW')
+                if handler:window.tk.call(handler)
+                else:window.destroy()
+            window.bind('<Escape>',close,add='+')
+            window.update_idletasks()
+            requested=window.geometry().split('+')[0].split('x');width=max(window.winfo_reqwidth(),int(requested[0]));height=max(window.winfo_reqheight(),int(requested[1]))
+            if width<=1 or height<=1:width,height=window.winfo_reqwidth(),window.winfo_reqheight()
+            x=self.winfo_rootx()+(self.winfo_width()-width)//2;y=self.winfo_rooty()+max(24,(self.winfo_height()-height)//3)
+            x=max(8,min(x,self.winfo_screenwidth()-width-8));y=max(8,min(y,self.winfo_screenheight()-height-48))
+            window.geometry(f'+{x}+{y}')
+        except (tk.TclError,ValueError):pass
     def apply_theme(self):
         p=self.palette();self.configure(bg=p['bg']);style=ttk.Style(self)
         if style.theme_use()!='clam':style.theme_use('clam')
@@ -98,7 +119,7 @@ class ThemeFeatures:
         rounded_styles(self,p)
         style.configure('TFrame',background=p['bg']);style.configure('TLabel',background=p['bg'],foreground=p['text'],font=('Segoe UI',10))
         style.configure('TButton',padding=(12,7),background=p['surface'],foreground=p['text'],font=('Segoe UI',10),borderwidth=0)
-        style.configure('Accent.TButton',background=p['accent'],foreground=p['accent_text'],borderwidth=0)
+        style.configure('Accent.TButton',background=p['bg'],foreground=p['accent_text'],borderwidth=0)
         outline=blend(p['surface'],p['text'],.16);quiet=blend(p['surface'],p['text'],.07)
         style.configure('TNotebook',background=p['bg'],borderwidth=0,tabmargins=(0,0,0,0))
         style.configure('TNotebook.Tab',padding=(12,6),background=p['bg'],foreground=p['muted'],borderwidth=1,relief='flat',lightcolor=p['surface'],darkcolor=outline)
@@ -126,5 +147,8 @@ class ThemeFeatures:
     def set_brand_icon(self):
         directory=Path(getattr(sys,'_MEIPASS',Path(__file__).parent));path=directory/'assets'/'brand.ico'
         if path.exists():
-            try:self.iconbitmap(str(path))
-            except tk.TclError:pass
+            # default= also replaces the Tk feather on every dialog.
+            try:self.iconbitmap(default=str(path))
+            except tk.TclError:
+                try:self.iconbitmap(str(path))
+                except tk.TclError:pass

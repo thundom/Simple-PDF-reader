@@ -1,7 +1,7 @@
 """Local Windows OCR, selectable text and explicit watermark removal."""
 from pathlib import Path
 from io import BytesIO
-import json, subprocess, tempfile, sys
+import json, re, subprocess, tempfile, sys
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from pypdf import PdfReader
@@ -9,12 +9,39 @@ from pypdf.generic import ContentStream, NameObject, ArrayObject
 import pypdfium2 as pdfium
 from home_thumbnails import PDFIUM_LOCK
 
+_OCR_LANGUAGES=None
+
+def ocr_languages(refresh=False):
+    """Language tags Windows can recognize on this PC, such as ['zh-Hans-CN']."""
+    global _OCR_LANGUAGES
+    if _OCR_LANGUAGES is not None and not refresh:return list(_OCR_LANGUAGES)
+    command="Add-Type -AssemblyName System.Runtime.WindowsRuntime;$null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime];[Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages|ForEach-Object{$_.LanguageTag}"
+    try:
+        result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',command],capture_output=True,encoding='utf-8',errors='replace',timeout=30,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        tags=[line.strip() for line in result.stdout.splitlines() if re.fullmatch(r'[A-Za-z]{2,3}(-[A-Za-z0-9]+)*',line.strip())]
+    except Exception:tags=[]
+    if tags:_OCR_LANGUAGES=tags
+    return tags
+
+def best_ocr_language(preferred,installed=None):
+    """The requested language when installed, else the closest installed one."""
+    installed=ocr_languages() if installed is None else installed
+    if not installed or preferred in installed:return preferred
+    base=preferred.split('-')[0].lower()
+    return next((tag for tag in installed if tag.split('-')[0].lower()==base),installed[0])
+
 def recognize(image,language='en-US'):
+    language=best_ocr_language(language)
     script=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'assets/windows_ocr.ps1'
     with tempfile.TemporaryDirectory() as directory:
         path=Path(directory)/'scan.png';image.convert('RGB').save(path)
         result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(script),'-ImagePath',str(path),'-LanguageTag',language],capture_output=True,encoding='utf-8',errors='replace',timeout=120,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-    if result.returncode:raise ValueError(result.stderr.strip()[-1500:])
+    if result.returncode:
+        # PowerShell appends a console-encoded stack trace; keep only its message.
+        from i18n import tr
+        message=next((line.strip() for line in result.stderr.splitlines() if line.strip()),'')
+        if 'OCR language not installed' in result.stderr:raise ValueError(tr('Windows 未安装 {0} 的文字识别语言包。请在“设置 > 时间和语言 > 语言和区域”中添加该语言并勾选“光学字符识别”。').format(language))
+        raise ValueError(tr('文字识别失败：')+message[:300])
     return json.loads(result.stdout)
 
 def add_ocr_layer(doc,index,words,image_size,language):

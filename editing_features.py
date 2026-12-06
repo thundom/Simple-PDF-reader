@@ -38,17 +38,21 @@ class EditingFeatures:
             image=ImageTk.PhotoImage(swatch,master=window);button=ttk.Button(window,text=tr(label),image=image,compound='left',command=lambda f=select:self.guard(f));button.swatch=image;button.pack(fill='x',padx=20,pady=4)
         ttk.Label(window,text=tr('选择颜色后，点击区域的两个角')).pack(padx=20,pady=12)
     def signature(self):
-        self.require();window=tk.Toplevel(self);window.title(tr('填写和签名'));window.transient(self)
+        self.require();window=tk.Toplevel(self);window.title(tr('填写和签名'));window.transient(self);window.resizable(False,False)
         store=SignatureStore();drawing=Image.new('RGBA',(1120,360));pen=ImageDraw.Draw(drawing);last=[None]
-        ttk.Button(window,text=tr('填写表单'),command=lambda:self.guard(self.fill_form)).pack(pady=5)
-        pad=tk.Canvas(window,width=560,height=180,bg='white',cursor='pencil');pad.pack(padx=15,pady=12)
+        body=ttk.Frame(window,padding=20);body.pack(fill='both',expand=True)
+        ttk.Label(body,text=tr('手写签名'),font=('Segoe UI',10,'bold')).pack(anchor='w')
+        ttk.Label(body,text=tr('在下方用鼠标或触控笔签名，然后点击“使用签名”并在页面上点击放置。'),wraplength=560).pack(anchor='w',pady=(2,8))
+        pad=tk.Canvas(body,width=560,height=180,bg='white',cursor='pencil',highlightthickness=1,highlightbackground='#c9ced6');pad.pack()
+        def guide():pad.create_line(30,140,530,140,fill='#d5d9e0',dash=(4,4),tags='guide');pad.create_text(34,128,text='✕',fill='#b3b9c3',anchor='w',tags='guide')
+        guide()
         def start(e):last[0]=(e.x,e.y)
         def draw(e):
             if last[0]:
                 x,y=last[0];pad.create_line(x,y,e.x,e.y,fill='#172844',width=3,capstyle='round',smooth=True);pen.line((x*2,y*2,e.x*2,e.y*2),fill='#172844',width=6)
             last[0]=(e.x,e.y)
         pad.bind('<Button-1>',start);pad.bind('<B1-Motion>',draw);pad.bind('<ButtonRelease-1>',lambda e:last.__setitem__(0,None))
-        def clear():pad.delete('all');drawing.paste((0,0,0,0),(0,0,1120,360));last[0]=None
+        def clear():pad.delete('all');guide();drawing.paste((0,0,0,0),(0,0,1120,360));last[0]=None
         def use(image):
             box=image.getbbox()
             if not box:raise ValueError(tr('请先绘制签名'))
@@ -57,8 +61,6 @@ class EditingFeatures:
             path=filedialog.askopenfilename(filetypes=[('Signature image','*.png *.jpg *.jpeg')],parent=window)
             if path:
                 with Image.open(path) as image:use(image.convert('RGBA'))
-        ttk.Label(window,text=tr('已保存的签名')).pack(anchor='w',padx=15)
-        box=tk.Listbox(window,height=4,width=60,exportselection=False);box.pack(fill='x',padx=15,pady=7)
         def refresh():
             box.delete(0,'end')
             for item in store.items:box.insert('end',item['name'])
@@ -71,12 +73,21 @@ class EditingFeatures:
             if not choice:raise ValueError(tr('请先选择签名'))
             return store.items[choice[0]]['id']
         def remove():store.remove(selected());refresh()
+        def row(parent,entries):
+            for label,action,accent,side in entries:ttk.Button(parent,text=tr(label),style='Accent.TButton' if accent else 'TButton',command=lambda f=action:self.guard(f)).pack(side=side,padx=(0,8) if side=='left' else (8,0))
+        drawn=ttk.Frame(body);drawn.pack(fill='x',pady=(10,0))
+        row(drawn,[('清除',clear,False,'left'),('保存签名',save,False,'left'),('图片签名',imported,False,'left'),('使用签名',lambda:use(drawing),True,'right')])
+        ttk.Separator(body).pack(fill='x',pady=16)
+        ttk.Label(body,text=tr('已保存的签名'),font=('Segoe UI',10,'bold')).pack(anchor='w')
+        box=tk.Listbox(body,height=4,exportselection=False,borderwidth=0,highlightthickness=1,highlightbackground='#c9ced6',font=('Segoe UI',10),activestyle='none');box.pack(fill='x',pady=(6,0))
         refresh();box.bind('<Double-1>',lambda e:self.guard(lambda:use(store.load(selected()))))
-        bar=ttk.Frame(window);bar.pack(pady=8)
-        for column in range(3):bar.columnconfigure(column,weight=1,uniform='signature')
-        for i,(label,action) in enumerate([('清除',clear),('保存签名',save),('图片签名',imported),('使用签名',lambda:use(drawing)),('使用已保存签名',lambda:use(store.load(selected()))),('删除已保存签名',remove),('删除页面签名',lambda:self.placed_signatures(window))]):ttk.Button(bar,text=tr(label),width=22,command=lambda f=action:self.guard(f)).grid(row=i//3,column=i%3,padx=6,pady=6,sticky='ew')
-        ttk.Label(window,text=tr('签名保存在本机；页面签名可单独删除。')).pack(padx=15,pady=10)
-        self.theme_dialog(window)
+        saved=ttk.Frame(body);saved.pack(fill='x',pady=(10,0))
+        row(saved,[('删除已保存签名',remove,False,'left'),('使用已保存签名',lambda:use(store.load(selected())),False,'right')])
+        ttk.Separator(body).pack(fill='x',pady=16)
+        other=ttk.Frame(body);other.pack(fill='x')
+        row(other,[('填写表单',self.fill_form,False,'left'),('删除页面签名',lambda:self.placed_signatures(window),False,'left')])
+        ttk.Label(body,text=tr('签名保存在本机；页面签名可单独删除。'),foreground=self.palette()['muted']).pack(anchor='w',pady=(12,0))
+        self.theme_dialog(window);return window
     def placed_signatures(self,parent=None):
         self.require();window=tk.Toplevel(parent or self);window.title(tr('删除页面签名'));window.transient(self)
         items=self.doc.signatures(self.page);box=tk.Listbox(window,width=65,height=8);box.pack(padx=15,pady=15,fill='both',expand=True)

@@ -1,92 +1,188 @@
-"""Original line icons and accessible, delayed tooltips."""
+"""Original line icons and accessible, delayed tooltips.
+
+Every icon is drawn on one 24-unit grid with the same stroke weight, round
+caps and round joins, then supersampled, so the whole set reads as one family.
+"""
+import math
 import tkinter as tk
 from PIL import Image, ImageDraw, ImageTk
 
-def icon(master, name, color='#dbe0e7'):
-    image=Image.new('RGBA',(72,72))
-    d=ImageDraw.Draw(image)
-    def line(points): d.line(points,fill=color,width=5,joint='curve')
-    def rect(box): d.rectangle(box,outline=color,width=4)
+GRID=24
+SCALE=8
+STROKE=1.7
+_CACHE={}
+
+
+class Pen:
+    """Round-capped strokes on the icon grid."""
+    def __init__(self,color,stroke=STROKE):
+        self.image=Image.new('RGBA',(GRID*SCALE,GRID*SCALE));self.draw=ImageDraw.Draw(self.image);self.color=color;self.stroke=stroke
+
+    def _dot(self,x,y,radius,fill):
+        self.draw.ellipse(((x-radius)*SCALE,(y-radius)*SCALE,(x+radius)*SCALE,(y+radius)*SCALE),fill=fill)
+
+    def line(self,*points,width=None):
+        width=width or self.stroke
+        self.draw.line([(x*SCALE,y*SCALE) for x,y in points],fill=self.color,width=round(width*SCALE))
+        for x,y in points:self._dot(x,y,width/2,self.color)
+
+    def arc_points(self,cx,cy,radius,start,end):
+        """Degrees run clockwise on screen from east, like Pillow's arcs."""
+        steps=max(4,int(abs(end-start)/6))
+        return [(cx+radius*math.cos(math.radians(start+(end-start)*n/steps)),cy+radius*math.sin(math.radians(start+(end-start)*n/steps))) for n in range(steps+1)]
+
+    def arc(self,cx,cy,radius,start,end,width=None):
+        self.line(*self.arc_points(cx,cy,radius,start,end),width=width)
+
+    def circle(self,cx,cy,radius):self.arc(cx,cy,radius,0,360)
+
+    def dot(self,cx,cy,radius):self._dot(cx,cy,radius,self.color)
+
+    def rect(self,x0,y0,x1,y1,radius=1.6):
+        r=min(radius,(x1-x0)/2,(y1-y0)/2);points=[]
+        for cx,cy,start in ((x1-r,y0+r,270),(x1-r,y1-r,0),(x0+r,y1-r,90),(x0+r,y0+r,180)):points+=self.arc_points(cx,cy,r,start,start+90)
+        self.line(*points,points[0])
+
+    def erase(self,cx,cy,radius):self._dot(cx,cy,radius,(0,0,0,0))
+
+    def erase_box(self,x0,y0,x1,y1):self.draw.rectangle((x0*SCALE,y0*SCALE,x1*SCALE,y1*SCALE),fill=(0,0,0,0))
+
+    def fill(self,*points):self.draw.polygon([(x*SCALE,y*SCALE) for x,y in points],fill=self.color)
+
+    def arrow_head(self,tip,angle,size=3.2):
+        """A chevron whose point sits on tip and opens away from the travel direction."""
+        x,y=tip
+        a,b=(math.radians(angle+180-40),math.radians(angle+180+40))
+        self.line((x+size*math.cos(a),y+size*math.sin(a)),tip,(x+size*math.cos(b),y+size*math.sin(b)))
+
+    def document(self,lines=0):
+        self.line((6,3.5),(13.5,3.5),(18.5,8.5),(18.5,20.5),(6,20.5),(6,3.5));self.line((13.5,3.5),(13.5,8.5),(18.5,8.5))
+        for n in range(lines):self.line((9,12+3*n),(15.5 if n<lines-1 or lines==1 else 13,12+3*n))
+
+
+def _draw(name,color):
+    p=Pen(color);line,arc,rect,circle,dot=p.line,p.arc,p.rect,p.circle,p.dot
     if name in ('single','continuous','double','doublecontinuous'):
-        double=name.startswith('double'); scroll=name.endswith('continuous')
-        if double:
-            rect((7,10,31,49)); rect((40,10,64,49))
-            if scroll: rect((7,57,31,70)); rect((40,57,64,70))
-        else:
-            rect((19,7,53,49))
-            if scroll: rect((19,57,53,70))
-    elif name=='line':line([(12,59),(60,13)])
-    elif name=='rectangle':rect((10,16,62,57))
-    elif name=='open': line([(8,54),(8,20),(29,20),(35,28),(64,28),(56,56),(8,56)] )
-    elif name=='save': rect((13,10,59,62)); rect((25,10,48,28)); rect((24,40,49,62))
-    elif name=='print': rect((12,26,60,51)); rect((23,8,49,26)); rect((23,43,49,64)); d.ellipse((51,32,55,36),fill=color)
-    elif name=='search': d.ellipse((10,9,48,47),outline=color,width=5); line([(45,44),(63,62)])
-    elif name=='cloud': d.arc((6,24,38,56),90,270,fill=color,width=5); d.arc((23,10,56,45),180,360,fill=color,width=5); d.arc((45,27,67,56),270,90,fill=color,width=5); line([(20,56),(57,56)]); line([(36,47),(36,26),(26,36)]); line([(36,26),(46,36)])
-    elif name=='edit': line([(16,56),(20,40),(49,11),(61,23),(32,52),(16,56)]); line([(43,17),(55,29)]); line([(12,64),(61,64)])
-    elif name=='highlight':line([(12,45),(42,12),(60,30),(30,62),(12,45)]);line([(17,54),(12,63),(30,63)]);line([(33,22),(50,39)])
-    elif name in ('rotate','undo','rotate-left','rotate-right'): d.arc((13,13,59,59),25,300,fill=color,width=5); line([(15,9),(15,28),(32,27)])
-    elif name=='redo': d.arc((13,13,59,59),240,515,fill=color,width=5);line([(57,9),(57,28),(40,27)])
+        double=name.startswith('double');scroll=name.endswith('continuous');bottom=11.5 if scroll else 20.5;top=2.5 if scroll else 3.5
+        for x0,x1 in (((3,10.8),(13.2,21)) if double else ((6.5,17.5),)):
+            rect(x0,top,x1,bottom)
+            if scroll:line((x0,22),(x0,16.5),(x1,16.5),(x1,22))
+    elif name=='line':line((5,19),(19,5))
+    elif name=='rectangle':rect(4,6,20,18)
+    elif name=='open':line((3.5,18.5),(3.5,6),(9,6),(11.2,8.8),(20.5,8.8),(20.5,18.5),(3.5,18.5))
+    elif name in ('save','saveas'):
+        line((4,4),(16,4),(20,8),(20,20),(4,20),(4,4));line((8,4),(8,8.5),(14.5,8.5),(14.5,4));line((7.5,20),(7.5,13.5),(16.5,13.5),(16.5,20))
+        if name=='saveas':
+            p.erase(18,18,5.6);line((12.5,21),(13.3,17.8),(19.3,11.8),(21.7,14.2),(15.7,20.2),(12.5,21))
+    elif name=='print':
+        line((7,8),(7,3.5),(17,3.5),(17,8));line((7,16.5),(3.5,16.5),(3.5,8),(20.5,8),(20.5,16.5),(17,16.5));rect(7,13.5,17,20.5,.6);dot(17.2,10.8,.95)
+    elif name=='search':circle(10.5,10.5,6.2);line((15.2,15.2),(20.5,20.5))
+    elif name in ('cloud','upload'):
+        points=p.arc_points(7.6,14.2,4.1,90,238)+p.arc_points(12.2,10.3,5.3,196,332)+p.arc_points(16.9,14.3,4,292,450)
+        line(*points,points[0])
+        if name=='upload':
+            p.erase_box(9,11,15,23);line((12,21.5),(12,13));p.arrow_head((12,12.6),270,3.4)
+    elif name=='edit':line((4.5,19.5),(5.4,15.6),(15.9,5.1),(18.9,8.1),(8.4,18.6),(4.5,19.5));line((13.6,7.4),(16.6,10.4))
+    elif name=='highlight':
+        line((8.2,13.6),(15.2,4.4),(19.4,7.6),(12.4,16.8),(8.2,13.6));line((8.2,13.6),(6.6,17.6),(9.8,18.2),(12.4,16.8));line((4,21),(20,21))
+    elif name=='undo':line((5,9),(14.5,9));arc(14.5,13.5,4.5,270,450);line((14.5,18),(8.5,18));p.arrow_head((4.6,9),180,3.4)
+    elif name=='redo':line((19,9),(9.5,9));arc(9.5,13.5,4.5,270,90);line((9.5,18),(15.5,18));p.arrow_head((19.4,9),0,3.4)
+    elif name in ('rotate','rotate-left','rotate-right'):
+        arc(12,12.4,7.4,205,500);p.arrow_head((5.3,9.3),248,3.6)
     elif name=='hand':
-        line([(19,37),(19,24),(25,24),(25,12),(31,12),(31,8),(37,8),(37,13),(43,13),(43,20),(49,20),(49,44),(43,60),(27,60),(13,42),(14,35),(19,37)])
-    elif name=='delete': line([(15,18),(57,18)]); rect((23,18,49,62)); line([(29,9),(43,9)]); line([(31,28),(31,52)]); line([(41,28),(41,52)])
-    elif name=='lock': d.arc((23,7,49,39),180,360,fill=color,width=5); rect((15,29,57,62)); line([(36,41),(36,52)])
-    elif name=='split': rect((11,9,61,63)); line([(3,36),(25,36)]); line([(33,36),(45,36)]); line([(53,36),(69,36)])
-    elif name=='text': line([(12,14),(60,14)]); line([(36,14),(36,60)]); line([(24,60),(48,60)])
-    elif name=='previous': line([(46,13),(24,36),(46,59)])
-    elif name=='next': line([(25,13),(47,36),(25,59)])
-    elif name=='plus': line([(14,36),(58,36)]); line([(36,14),(36,58)])
-    elif name=='minus': line([(14,36),(58,36)])
-    elif name=='fit': rect((9,16,63,56)); line([(16,36),(56,36)]); line([(24,28),(16,36),(24,44)]); line([(48,28),(56,36),(48,44)])
-    elif name=='fit_height': rect((16,9,56,63));line([(36,16),(36,56)]);line([(28,24),(36,16),(44,24)]);line([(28,48),(36,56),(44,48)])
-    elif name=='recent': d.ellipse((10,10,62,62),outline=color,width=5); line([(36,19),(36,37),(48,44)])
-    elif name=='home': line([(8,33),(36,9),(64,33)]); line([(17,29),(17,63),(55,63),(55,29)]); rect((29,43,43,63))
+        for x,top,base in ((8,6,13.5),(11,4,11.5),(14,4.8,11.5),(17,7.2,12)):line((x,base),(x,top))
+        line((17,12),(17,15),(15.6,18.8),(13,20.5),(10.2,20.5),(8,18.6),(4.4,13.6),(5.7,12.2),(8,14.2))
+    elif name=='delete':
+        line((4.5,7),(19.5,7));line((9.3,7),(9.3,4.3),(14.7,4.3),(14.7,7));line((6.4,7),(7.3,20),(16.7,20),(17.6,7));line((10.2,10.8),(10.2,16.4));line((13.8,10.8),(13.8,16.4))
+    elif name in ('lock','unlock'):
+        rect(5,10.5,19,20.5,2);dot(12,15.5,1.25)
+        if name=='lock':line((8,10.5),(8,8));arc(12,8,4,180,360);line((16,8),(16,10.5))
+        else:line((8,10.5),(8,7.4));arc(12,7.4,4,180,345)
+    elif name=='split':
+        rect(5,3,19,9.5);rect(5,14.5,19,21)
+        for x0,x1 in ((2.8,5.6),(9.2,11.6),(14.6,17),(20.4,21.2)):line((x0,12),(x1,12))
+    elif name=='text':line((5,7.5),(5,5.5),(19,5.5),(19,7.5));line((12,5.5),(12,19));line((9,19),(15,19))
+    elif name=='previous':line((14.6,5.5),(8.1,12),(14.6,18.5))
+    elif name=='next':line((9.4,5.5),(15.9,12),(9.4,18.5))
+    elif name=='plus':line((5,12),(19,12));line((12,5),(12,19))
+    elif name=='minus':line((5,12),(19,12))
+    elif name=='fit':rect(3.5,5.5,20.5,18.5);line((7.4,12),(16.6,12));p.arrow_head((7,12),180,2.6);p.arrow_head((17,12),0,2.6)
+    elif name=='fit_height':rect(5.5,3.5,18.5,20.5);line((12,7.4),(12,16.6));p.arrow_head((12,7),270,2.6);p.arrow_head((12,17),90,2.6)
+    elif name=='recent':circle(12,12,8.4);line((12,7.2),(12,12),(15.4,14))
+    elif name=='home':line((3.5,11),(12,3.6),(20.5,11));line((5.6,9.4),(5.6,20),(18.4,20),(18.4,9.4));line((10,20),(10,14.4),(14,14.4),(14,20))
     elif name=='settings':
-        d.ellipse((17,17,55,55),outline=color,width=5);d.ellipse((28,28,44,44),outline=color,width=5)
-        for a,b in [((36,7),(36,17)),((36,55),(36,65)),((7,36),(17,36)),((55,36),(65,36)),((15,15),(22,22)),((50,50),(57,57)),((15,57),(22,50)),((50,22),(57,15))]:line([a,b])
-    elif name=='signature': line([(9,50),(18,33),(22,49),(32,23),(31,48),(45,37),(41,50),(61,42)]);line([(10,62),(63,62)])
-    elif name=='comment': line([(9,13),(63,13),(63,48),(31,48),(17,62),(17,48),(9,48),(9,13)]);line([(19,25),(52,25)]);line([(19,36),(43,36)])
-    elif name=='image': rect((9,11,63,61));d.ellipse((19,20,29,30),outline=color,width=4);line([(12,55),(30,36),(41,48),(52,32),(61,44)])
-    elif name=='form': rect((12,8,60,64));rect((21,20,29,28));line([(36,24),(51,24)]);rect((21,38,29,46));line([(36,42),(51,42)])
-    elif name in ('create','export','extract','merge','organize'):
-        rect((17,8,55,61));line([(25,22),(47,22)]);line([(25,33),(44,33)])
-        if name=='create':line([(43,52),(67,52)]);line([(55,40),(55,64)])
-        elif name=='export':line([(33,51),(67,51),(57,41)]);line([(67,51),(57,61)])
-        elif name=='extract':line([(5,52),(39,52),(29,42)]);line([(39,52),(29,62)])
-        elif name=='merge':line([(7,48),(25,48),(36,57),(48,48),(65,48)])
-        else:rect((23,43,31,53));rect((39,43,47,53))
-    elif name=='unlock':d.arc((26,6,56,37),180,345,fill=color,width=5);rect((13,29,53,63));line([(33,42),(33,52)])
-    elif name=='link':d.ellipse((8,20,39,51),outline=color,width=5);d.ellipse((33,20,64,51),outline=color,width=5);line([(25,36),(47,36)])
-    elif name=='ocr':rect((12,10,60,62));line([(23,42),(31,24),(39,42)]);line([(27,35),(35,35)]);line([(45,24),(45,42)]);line([(21,53),(51,53)])
-    elif name in ('sidebar','tools'):rect((8,12,64,60));line([(25 if name=='sidebar' else 47,12),(25 if name=='sidebar' else 47,60)]);line([(32,30),(42,36),(32,42)])
-    elif name=='goto':rect((17,8,56,63));line([(5,36),(41,36),(31,26)]);line([(41,36),(31,46)])
-    elif name in ('first','last'):line([(49,14),(27,36),(49,58)] if name=='first' else [(23,14),(45,36),(23,58)]);line([(17,14),(17,58)] if name=='first' else [(55,14),(55,58)])
+        for y,x in ((6.5,15),(12,8.5),(17.5,13.5)):
+            line((4,y),(20,y));p.erase(x,y,3.1);circle(x,y,2.2)
+    elif name=='signature':
+        line((3.5,15),(5.6,9.6),(7.4,7.4),(8.9,8.6),(8.3,12.4),(7.6,15.4),(8.9,16.4),(11.3,12),(12.9,11),(13.6,12.4),(13.4,15),(15,15.6),(17.4,13.2),(20.5,13.6));line((3.5,20),(20.5,20))
+    elif name=='comment':line((4,5),(20,5),(20,16),(11.2,16),(7.2,20),(7.2,16),(4,16),(4,5));line((7.6,9),(16.4,9));line((7.6,12.4),(13.4,12.4))
+    elif name=='image':rect(3.5,4.5,20.5,19.5);circle(8.6,9.6,1.6);line((4.6,17.4),(9.6,12.4),(13,15.8),(15.8,13),(19.6,16.8))
+    elif name=='form':
+        rect(4.5,3.5,19.5,20.5)
+        for y in (8.4,15.2):rect(7.6,y-1.6,10.8,y+1.6,.5);line((13.4,y),(16.6,y))
+    elif name=='create':p.document();p.erase(17.5,17.5,5.4);line((17.5,14.3),(17.5,20.7));line((14.3,17.5),(20.7,17.5))
+    elif name=='export':p.document();p.erase_box(10,11.5,23,19.5);line((11,15.5),(21,15.5));p.arrow_head((21.4,15.5),0,3.2)
+    elif name=='extract':p.document();p.erase_box(1,11.5,14,19.5);line((13,15.5),(3,15.5));p.arrow_head((2.6,15.5),180,3.2)
+    elif name=='goto':p.document();p.erase_box(1,10,14,17);line((2.6,13.5),(12,13.5));p.arrow_head((12.4,13.5),0,3.2)
+    elif name=='merge':
+        line((9.5,6.5),(9.5,3.5),(19.5,3.5),(19.5,16.5),(16.5,16.5));rect(4.5,7.5,15.5,20.5);line((10,11.4),(10,16.6));line((7.4,14),(12.6,14))
+    elif name=='organize':
+        for x in (4,13.4):
+            for y in (3.5,13.4):rect(x,y,x+6.6,y+7.1,1.2)
+    elif name=='properties':p.document();dot(12.2,12,1.05);line((12.2,14.8),(12.2,18))
+    elif name=='ocr':
+        for a,b,c in (((3.5,8),(3.5,3.5),(8,3.5)),((16,3.5),(20.5,3.5),(20.5,8)),((20.5,16),(20.5,20.5),(16,20.5)),((8,20.5),(3.5,20.5),(3.5,16))):line(a,b,c)
+        line((8.4,16.6),(12,7.4),(15.6,16.6));line((9.8,13.4),(14.2,13.4))
+    elif name=='link':rect(3.5,8.4,13.2,15.6,3.6);rect(10.8,8.4,20.5,15.6,3.6)
+    elif name in ('sidebar','tools'):
+        rect(3.5,4.5,20.5,19.5,2);x=9 if name=='sidebar' else 15;line((x,4.5),(x,19.5))
+        for y in (8.4,11.6):line((5.9,y),(6.6,y)) if name=='sidebar' else line((17.4,y),(18.1,y))
+    elif name in ('first','last'):
+        if name=='first':line((17,5.5),(10.5,12),(17,18.5));line((6.5,5.5),(6.5,18.5))
+        else:line((7,5.5),(13.5,12),(7,18.5));line((17.5,5.5),(17.5,18.5))
     elif name=='fullscreen':
-        for points in [[(10,27),(10,10),(27,10)],[(45,10),(62,10),(62,27)],[(62,45),(62,62),(45,62)],[(27,62),(10,62),(10,45)]]:line(points)
-    elif name=='close':line([(17,17),(55,55)]);line([(55,17),(17,55)])
-    elif name=='info':d.ellipse((9,9,63,63),outline=color,width=5);line([(36,31),(36,53)]);d.ellipse((33,19,39,25),fill=color)
+        for a,b,c in (((4,9),(4,4),(9,4)),((15,4),(20,4),(20,9)),((20,15),(20,20),(15,20)),((9,20),(4,20),(4,15))):line(a,b,c)
+    elif name=='close':line((6,6),(18,18));line((18,6),(6,18))
+    elif name=='info':circle(12,12,8.4);dot(12,8,1.1);line((12,11.4),(12,16.4))
     elif name=='keyboard':
-        rect((6,17,66,55))
-        for y in (27,37):
-            for x in range(15,60,11):line([(x,y),(x+3,y)])
-        line([(22,47),(50,47)])
-    elif name=='properties':rect((15,8,57,64));line([(24,21),(46,21)]);line([(24,32),(46,32)]);line([(24,43),(46,43)]);line([(24,54),(39,54)])
-    elif name=='crop':line([(20,6),(20,52),(66,52)]);line([(6,20),(52,20),(52,66)])
-    elif name=='header':rect((13,7,59,65));d.rectangle((21,14,51,21),fill=color);d.rectangle((21,51,51,58),fill=color);line([(21,33),(45,33)])
-    elif name=='watermark':rect((13,7,59,65));line([(22,54),(50,18)]);d.ellipse((30,30,42,42),outline=color,width=4)
+        rect(2.5,6,21.5,18,2)
+        for y,shift in ((9.8,0),(12.7,0)):
+            for x in (6.4,10.1,13.9,17.6):dot(x,y,.85)
+        line((8.4,15.5),(15.6,15.5),width=1.4)
+    elif name=='crop':line((7,2.5),(7,17),(21.5,17));line((2.5,7),(17,7),(17,21.5))
+    elif name=='header':rect(5,3.5,19,20.5);line((8.2,7.2),(15.8,7.2),width=2.4);line((8.2,16.8),(15.8,16.8),width=2.4);line((8.2,12),(13.5,12),width=1.2)
+    elif name=='watermark':
+        rect(5,3.5,19,20.5);points=p.arc_points(12,14.4,3.5,-30,210);line((12,7.6),*points,(12,7.6))
     elif name=='more':
-        for x in (16,36,56):d.ellipse((x-5,31,x+5,41),fill=color)
+        for x in (5.5,12,18.5):dot(x,12,1.6)
     elif name.startswith('align-'):
         kind=name[6:]
-        for y,length in ((14,44),(28,30),(42,44),(56,30)):
-            length=44 if kind=='justify' else length
-            x=14 if kind in ('left','justify') else 58-length if kind=='right' else 36-length//2
-            line([(x,y),(x+length,y)])
-    elif name in ('flip-h','flip-v'):line([(36,6),(36,66)]);line([(28,18),(28,54),(6,54),(28,18)]);d.polygon([(44,18),(44,54),(66,54)],fill=color)
-    elif name=='replace':rect((8,8,40,40));d.arc((26,26,64,64),180,90,fill=color,width=5);line([(56,22),(64,30),(70,22)])
-    else: rect((17,9,55,63)); line([(25,25),(47,25)]); line([(25,36),(47,36)]); line([(25,47),(42,47)])
-    if name=='rotate-right': image=image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    elif name=='flip-v': image=image.transpose(Image.Transpose.ROTATE_90)
-    return ImageTk.PhotoImage(image.resize((24,24),Image.Resampling.LANCZOS),master=master)
+        for y,length in ((5.5,16),(10,10),(14.5,16),(19,10)):
+            length=16 if kind=='justify' else length
+            x=4 if kind in ('left','justify') else 20-length if kind=='right' else 12-length/2
+            line((x,y),(x+length,y))
+    elif name in ('flip-h','flip-v'):
+        for y in (3.5,8.5,13.5,18.5):line((12,y),(12,y+2))
+        line((9,7),(9,17),(3.5,17),(9,7));p.fill((15,7),(15,17),(20.5,17));line((15,7),(15,17),(20.5,17),(15,7))
+    elif name=='replace':
+        rect(3.5,3.5,12.5,12.5,1.4);p.erase_box(10.2,10.2,22,22);rect(11.5,11.5,20.5,20.5,1.4)
+    else:p.document(3)
+    image=p.image
+    if name=='rotate-right':image=image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    elif name=='flip-v':image=image.transpose(Image.Transpose.ROTATE_90)
+    return image
+
+
+def icon_image(name,color='#dbe0e7',size=24):
+    """The icon as a Pillow image; cached because menus and toolbars rebuild often."""
+    key=(name,color,size)
+    if key not in _CACHE:_CACHE[key]=_draw(name,color).resize((size,size),Image.Resampling.LANCZOS)
+    return _CACHE[key]
+
+
+def icon(master, name, color='#dbe0e7', size=24):
+    return ImageTk.PhotoImage(icon_image(name,color,size),master=master)
+
 
 class Tooltip:
     def __init__(self,widget,text):
@@ -104,7 +200,12 @@ class Tooltip:
         while owner is not None and not hasattr(owner,'palette'):owner=getattr(owner,'master',None)
         palette=owner.palette() if owner else {'surface':'#f7f7f9','text':'#343840','rail':'#d9dce2'}
         tk.Label(self.window,text=self.text,bg=palette['surface'],fg=palette['text'],highlightbackground=palette['rail'],highlightthickness=1,padx=8,pady=5,font=('Segoe UI',9)).pack()
-        self.window.geometry(f'+{self.widget.winfo_rootx()}+{self.widget.winfo_rooty()+self.widget.winfo_height()+6}')
+        # Keep the tip on screen near the right and bottom edges.
+        self.window.update_idletasks()
+        x=min(self.widget.winfo_rootx(),self.widget.winfo_screenwidth()-self.window.winfo_reqwidth()-8)
+        y=self.widget.winfo_rooty()+self.widget.winfo_height()+6
+        if y+self.window.winfo_reqheight()>self.widget.winfo_screenheight()-8:y=self.widget.winfo_rooty()-self.window.winfo_reqheight()-6
+        self.window.geometry(f'+{max(0,x)}+{max(0,y)}')
     def hide(self,event=None):
         if self.timer:
             self.widget.after_cancel(self.timer); self.timer=None

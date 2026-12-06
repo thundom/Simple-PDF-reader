@@ -751,3 +751,78 @@ GitHub 发布页|GitHub releases|GitHub リリース
 下载不完整，请重试|Download incomplete; try again|ダウンロードが不完全です。再試行してください
 安装包校验失败（SHA-256 不一致），已删除|Installer check failed (SHA-256 mismatch); the download was deleted|インストーラーの検証に失敗しました（SHA-256 不一致）。削除しました
 """)
+
+rows(r'''
+查找|Find|検索
+上一个匹配 (Shift+Enter)|Previous match (Shift+Enter)|前の一致 (Shift+Enter)
+下一个匹配 (Enter)|Next match (Enter)|次の一致 (Enter)
+区分大小写|Match case|大文字と小文字を区別
+关闭查找 (Esc)|Close find (Esc)|検索を閉じる (Esc)
+正在查找…|Searching…|検索中…
+已找到 {0} 处 · 正在查找 {1}/{2} 页|{0} found · searching page {1}/{2}|{0} 件 · {1}/{2} ページを検索中
+未找到。扫描 PDF 请先运行 OCR。|No matches. Run OCR first for scanned PDFs.|見つかりません。スキャン PDF は先に OCR を実行してください。
+共 {0} 处|{0} matches|{0} 件
+第 {0} / {1} 处|{0} of {1}|{0} / {1} 件
+转到第 {0} 页|Go to page {0}|{0} ページへ移動
+链接目标无效|This link has no valid target|リンク先が無効です
+为安全起见，不打开此类链接：|For safety, this kind of link is not opened:|安全のため、この種類のリンクは開きません：
+打开链接|Open link|リンクを開く
+在浏览器中打开此链接？|Open this link in your browser?|このリンクをブラウザーで開きますか？
+（找不到目标页）|(target page not found)|（リンク先のページがありません）
+不支持的链接动作|Unsupported link action|未対応のリンク動作
+检查文档链接|Check document links|文書内リンクを確認
+链接目标|Link target|リンク先
+正常|OK|正常
+失效|Broken|リンク切れ
+未检查（网页）|Not checked (web)|未確認（Web）
+已拦截（不安全或不支持）|Blocked (unsafe or unsupported)|ブロック（安全でない／未対応）
+检查中…|Checking…|確認中…
+共 {0} 个链接 · 失效 {1} · 未检查 {2}|{0} links · {1} broken · {2} not checked|リンク {0} 件 · リンク切れ {1} · 未確認 {2}
+将连接 {0} 个网址以确认是否可访问。这些网站会看到你的 IP 地址。继续吗？|This connects to {0} web addresses to see whether they respond. Those sites will see your IP address. Continue?|{0} 件の Web アドレスに接続して応答を確認します。接続先には IP アドレスが伝わります。続行しますか？
+联网检查网页链接|Check web links online|Web リンクをオンラインで確認
+双击一行可跳到链接所在页。|Double-click a row to go to the page with that link.|行をダブルクリックするとリンクのあるページへ移動します。
+此文档没有链接。|This document has no links.|この文書にリンクはありません。
+返回上一位置|Back to previous position|前の位置に戻る
+夜间阅读（页面反色）|Night reading (invert pages)|夜間モード（ページを反転）
+“{0}”上读到第 {1} 页（{2}）|"{0}" reached page {1} ({2})|「{0}」で {1} ページまで読みました（{2}）
+另一台设备|Another device|別のデバイス
+忽略|Dismiss|無視
+跳转到该位置|Go to that position|その位置へ移動
+已跳转到第 {0} 页|Moved to page {0}|{0} ページへ移動しました
+选择阅读进度同步文件夹|Choose the reading-progress sync folder|読書位置の同期フォルダーを選択
+同步文件夹不存在或无法访问|The sync folder does not exist or cannot be accessed|同期フォルダーが存在しないか、アクセスできません
+阅读进度将同步到：{0}|Reading progress will sync to: {0}|読書位置の同期先：{0}
+已停用进度同步文件夹|Progress folder sync is off|同期フォルダーを無効にしました
+阅读进度同步文件夹|Reading-progress sync folder|読書位置の同期フォルダー
+阅读进度同步文件夹…|Reading-progress sync folder…|読書位置の同期フォルダー…
+在每台设备上选择同一个 OneDrive／Dropbox／iCloud 等同步文件夹，即可免登录同步阅读页码。只写入很小的进度文件，不上传 PDF。|Choose the same OneDrive, Dropbox, iCloud or other synced folder on every device to share your reading position without signing in. Only a tiny progress file is written; PDFs are not uploaded.|すべてのデバイスで同じ OneDrive／Dropbox／iCloud などの同期フォルダーを選ぶと、サインインなしで読書位置を共有できます。小さな進捗ファイルだけを書き込み、PDF はアップロードしません。
+选择…|Choose…|選択…
+停用|Turn off|無効にする
+''')
+
+rows(r'''
+导出内容|What to export|書き出す内容
+当前页为 PNG 图片（第 {0} 页）|Current page as a PNG image (page {0})|現在のページを PNG 画像に（{0} ページ）
+所有页面为 PNG 图片（每页一个文件）|Every page as PNG images (one file per page)|全ページを PNG 画像に（1 ページ 1 ファイル）
+全部文字为 TXT 文本|All text as a TXT file|すべての文字を TXT ファイルに
+图片清晰度|Image sharpness|画像の精細さ
+标准（96 DPI）|Standard (96 DPI)|標準（96 DPI）
+清晰（144 DPI）|Sharp (144 DPI)|高精細（144 DPI）
+打印（300 DPI）|Print (300 DPI)|印刷用（300 DPI）
+已导出：{0}|Exported: {0}|書き出しました：{0}
+选择图片保存目录|Choose a folder for the images|画像の保存先フォルダーを選択
+正在导出第 {0} / {1} 页|Exporting page {0} of {1}|{0} / {1} ページを書き出し中
+已导出 {0} 张图片|Exported {0} images|{0} 枚の画像を書き出しました
+已导出，但此 PDF 没有可提取的文字；扫描件请先运行 OCR。|Exported, but this PDF has no extractable text. Run OCR first for scans.|書き出しましたが、この PDF に抽出できる文字はありません。スキャンは先に OCR を実行してください。
+导出…|Export…|書き出し…
+可转换的文件|Convertible files|変換できるファイル
+文本|Text|テキスト
+所有文件|All files|すべてのファイル
+已退出当前工具|Tool put away|ツールを終了しました
+Windows 未安装 {0} 的文字识别语言包。请在“设置 > 时间和语言 > 语言和区域”中添加该语言并勾选“光学字符识别”。|Windows has no text-recognition pack for {0}. Add that language under Settings > Time & language > Language & region and tick Optical character recognition.|Windows に {0} の文字認識言語パックがありません。「設定 > 時刻と言語 > 言語と地域」でその言語を追加し、「光学式文字認識」を選択してください。
+文字识别失败：|Text recognition failed: |文字認識に失敗しました：
+识别语言（仅列出本机已安装的语言包）|Recognition language (installed packs only)|認識言語（インストール済みのパックのみ）
+识别语言|Recognition language|認識言語
+手写签名|Draw a signature|手書き署名
+在下方用鼠标或触控笔签名，然后点击“使用签名”并在页面上点击放置。|Sign below with the mouse or a pen, choose Use signature, then click the page to place it.|下にマウスかペンで署名し、「署名を使用」を選んでからページをクリックして配置します。
+''')

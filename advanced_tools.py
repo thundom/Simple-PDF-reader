@@ -3,18 +3,20 @@ import tkinter as tk
 import threading,queue
 from tkinter import ttk,messagebox,filedialog,simpledialog
 from i18n import tr
-from document_tools import recognize,add_ocr_layer,characters,select_characters,remove_watermarks,selectable_characters,pdf_point
+from document_tools import recognize,add_ocr_layer,characters,select_characters,remove_watermarks,selectable_characters,pdf_point,ocr_languages,best_ocr_language
 from comment_ui import CommentFeatures
 from markup import MarkupFeatures
 from reading import ReadingFeatures
 
 class AdvancedTools(CommentFeatures,MarkupFeatures,ReadingFeatures):
     def ocr(self):
-        self.require();self.doc.ensure_allowed('modify');window=tk.Toplevel(self);window.title(tr('扫描和 OCR'));window.geometry('500x280');window.transient(self)
+        self.require();self.doc.ensure_allowed('modify');window=tk.Toplevel(self);window.title(tr('扫描和 OCR'));window.geometry('520x330');window.transient(self)
         body=ttk.Frame(window,padding=20);body.pack(fill='both',expand=True)
         ttk.Label(body,text=tr('识别后文字可以选择、复制和高亮。'),wraplength=450).pack(anchor='w',pady=8)
-        lang=tk.StringVar(value={'en':'en-US','zh':'zh-Hans-CN','ja':'ja-JP'}.get(__import__('i18n').language,'en-US'))
-        ttk.Combobox(body,textvariable=lang,values=('en-US','zh-Hans-CN','ja-JP'),state='readonly').pack(fill='x',pady=8)
+        installed=ocr_languages();wanted=self.preferences.get('ocr_language') or {'en':'en-US','zh':'zh-Hans-CN','ja':'ja-JP'}.get(__import__('i18n').language,'en-US')
+        lang=tk.StringVar(value=best_ocr_language(wanted,installed))
+        ttk.Label(body,text=tr('识别语言（仅列出本机已安装的语言包）') if installed else tr('识别语言')).pack(anchor='w')
+        ttk.Combobox(body,textvariable=lang,values=installed or ('en-US','zh-Hans-CN','ja-JP'),state='readonly').pack(fill='x',pady=8)
         all_pages=tk.BooleanVar();ttk.Checkbutton(body,text=tr('所有页面'),variable=all_pages).pack(anchor='w',pady=8)
         status=tk.StringVar();ttk.Label(body,textvariable=status,wraplength=450).pack(anchor='w')
         def run():
@@ -42,7 +44,7 @@ class AdvancedTools(CommentFeatures,MarkupFeatures,ReadingFeatures):
                         button.configure(state='normal');window.grab_release();messagebox.showerror(tr('扫描和 OCR'),str(error),parent=window)
                 window.after(100,poll)
             next_page()
-        button=ttk.Button(body,text=tr('识别文字'),command=lambda:self.guard(run));button.pack(pady=12);self.theme_dialog(window)
+        button=ttk.Button(body,text=tr('识别文字'),style='Accent.TButton',command=lambda:self.guard(run));button.pack(pady=12);self.theme_dialog(window)
 
     def select_text(self):self.require();self.mode='select';self.canvas.configure(cursor='xterm');self.status.set(tr('拖动选择文字；Ctrl+C 复制'))
     def text_point(self,event):

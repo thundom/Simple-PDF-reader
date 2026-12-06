@@ -25,6 +25,7 @@ class Library:
         self.path = self.directory/'library.json'
         self.starred_path = self.directory/'starred.json'
         self.books = {}
+        self._digests = {}
         for key,record in self._load(self.path).items():
             if isinstance(key,str) and isinstance(record,dict) and self._path_key(record.get('path')):
                 self.books[key] = self._record(record['path'],record)
@@ -93,6 +94,15 @@ class Library:
         finally:
             if os.path.exists(temporary):os.unlink(temporary)
 
+    def file_digest(self,path):
+        """SHA-256 of a file, re-read only when its size or modification time changes."""
+        path=Path(path);stat=path.stat();identity=self._path_key(path);stamp=(stat.st_mtime_ns,stat.st_size)
+        cached=self._digests.get(identity)
+        if cached and cached[0]==stamp:return cached[1]
+        value=digest(path.read_bytes());self._digests[identity]=(stamp,value)
+        if len(self._digests)>256:self._digests.pop(next(iter(self._digests)))
+        return value
+
     def _recent_record(self,path):
         key=self._path_key(path)
         records=[self._record(record['path'],record) for record in self.books.values()
@@ -145,8 +155,11 @@ class Library:
 
     def remember(self, path, page, zoom, view='单页', offset=0):
         path = Path(path)
-        key = digest(path.read_bytes())
+        key = self.file_digest(path)
         identity=self._path_key(path)
+        # The 5-second autosave usually has nothing new to write.
+        for old,record in self.books.items():
+            if old.split(':',1)[0]==key and self._path_key(record.get('path'))==identity and time.time()-record.get('updated',0)<20 and (record.get('page'),record.get('zoom'),record.get('view'),record.get('offset'))==(page,zoom,view,offset):return old
         updated={old:record for old,record in self.books.items() if self._path_key(record.get('path'))!=identity}
         if key in updated:key+=':'+digest(identity.encode('utf-8'))
         updated[key] = {'name': path.name, 'path': str(path.resolve()), 'page': page, 'zoom': zoom, 'view':view, 'offset':offset, 'updated':time.time()}
@@ -160,7 +173,7 @@ class Library:
 
     def state(self, path):
         favorite=self.starred.get(self._path_key(path))
-        try:record=self.books.get(digest(Path(path).read_bytes()))
+        try:record=self.books.get(self.file_digest(path))
         except OSError:record=None
         if isinstance(record,dict) and self._path_key(record.get('path'))==self._path_key(path):return self._record(path,record)
         recent=self._recent_record(path)
