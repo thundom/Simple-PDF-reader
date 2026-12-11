@@ -85,7 +85,9 @@ class SessionRestoreTests(unittest.TestCase):
         (self.data/'library.json').write_text(json.dumps(records),'utf-8');library=Library(self.data)
         self.assertEqual(len(library.books),1);self.assertEqual(library.state(path)['page'],4)
     def test_old_profile_seeds_restoration_from_available_recent_files(self):
-        for index,path in enumerate(self.paths):self.w.library.remember(path,index+1,1)
+        # Separate timestamps: a coarse system clock would otherwise leave the order to chance.
+        for index,path in enumerate(self.paths):
+            with patch('library.time.time',return_value=1_700_000_000+index):self.w.library.remember(path,index+1,1)
         prefs=json.loads((self.data/'preferences.json').read_text('utf-8')) if (self.data/'preferences.json').exists() else {}
         prefs.update(reopen_last=True,auto_ocr=False);prefs.pop('last_workspace',None)
         (self.data/'preferences.json').write_text(json.dumps(prefs),'utf-8')
