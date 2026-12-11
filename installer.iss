@@ -24,7 +24,7 @@
 #endif
 ; The build passes /DAppVersion from version.py.
 #ifndef AppVersion
-  #define AppVersion "0.13.0"
+  #define AppVersion "0.13.1"
 #endif
 
 [Setup]
@@ -87,7 +87,7 @@ Source: "CLOUD_SETUP.md"; DestDir: "{app}"
 Source: "LICENSE"; DestDir: "{app}"
 Source: "THIRD_PARTY_NOTICES.md"; DestDir: "{app}"
 
-#ifdef IncludeGoogle
+#if Defined(IncludeGoogle) || Defined(BundledOAuth)
 Source: "oauth-clients.json"; DestDir: "{app}"; Flags: ignoreversion
 #endif
 

@@ -1,3 +1,7 @@
+# Version 0.13.1
+
+**Google Drive library for everyone.** Release downloads now include Google sign-in, so the optional Cloud library works without any setup: choose Cloud library, sign in, and sync books and reading positions to a private app folder in your own Google Drive. The app can only see that folder, nothing else in your Drive. See the [privacy policy](https://thundom.github.io/Simple-PDF-reader/privacy.html).
+
 # Version 0.13.0
 
 **Reading.** A find bar (Ctrl+F) highlights every match as you type and steps through them with Enter and Shift+Enter. Links inside PDFs are clickable: page links jump (Alt+Backspace goes back) and web links open after showing the full address. Tools → Check document links lists every link and tests web addresses on request. Night reading inverts pages, and Ctrl+1 shows the page at actual size.

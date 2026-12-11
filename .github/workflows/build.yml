@@ -26,6 +26,21 @@ jobs:
           if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne "v$version") {
             throw "Tag ${{ github.ref_name }} does not match version.py ($version)"
           }
+      - name: Google sign-in configuration
+        # Release builds carry the project's Google desktop client so Cloud library sign-in works
+        # out of the box. It lives in repository secrets, never in the source. Forks and pull
+        # requests build without it; see CLOUD_SETUP.md to supply your own.
+        id: oauth
+        shell: pwsh
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if ($env:GOOGLE_CLIENT_ID -and $env:GOOGLE_CLIENT_SECRET) {
+            $json = @{ 'Google Drive' = @{ client_id = $env:GOOGLE_CLIENT_ID; client_secret = $env:GOOGLE_CLIENT_SECRET } } | ConvertTo-Json
+            [IO.File]::WriteAllText("$PWD/oauth-clients.json", $json, (New-Object Text.UTF8Encoding $false))
+            "bundled=true" >> $env:GITHUB_OUTPUT
+          } else { "bundled=false" >> $env:GITHUB_OUTPUT }
       - run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --name "Simple PDF reader" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin app.py
       - name: Drop the unused Tcl time-zone database
         shell: pwsh
@@ -33,11 +48,16 @@ jobs:
       - name: Include docs and dependency license metadata
         shell: pwsh
         run: |
+          if ('${{ steps.oauth.outputs.bundled }}' -eq 'true') { Copy-Item oauth-clients.json 'dist/Simple PDF reader/' }
           Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.md, VERSION_NOTES.md 'dist/Simple PDF reader/'
           python collect_licenses.py
       - name: Compile installer
         shell: pwsh
-        run: '& "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=${{ steps.version.outputs.value }}" installer.iss'
+        run: |
+          $defines = @("/DAppVersion=${{ steps.version.outputs.value }}")
+          if ('${{ steps.oauth.outputs.bundled }}' -eq 'true') { $defines += '/DBundledOAuth' }
+          & "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" @defines installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Build MSI
         run: python build_msi.py
       - name: Create portable ZIP
@@ -47,7 +67,9 @@ jobs:
           Compress-Archive -Path 'dist/Simple PDF reader' -DestinationPath 'dist/Simple-PDF-reader-Portable.zip'
       - name: Build single-file portable EXE
         shell: pwsh
-        run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --onefile --name "Simple PDF reader Portable" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
+        run: |
+          $oauth = @(); if ('${{ steps.oauth.outputs.bundled }}' -eq 'true') { $oauth = @('--add-data', 'oauth-clients.json;.') }
+          python -m PyInstaller @oauth --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --onefile --name "Simple PDF reader Portable" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
       - uses: actions/upload-artifact@v4
         with:
           name: Simple-PDF-reader-Windows
