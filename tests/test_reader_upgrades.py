@@ -623,6 +623,20 @@ class ReaderUpgradeTests(unittest.TestCase):
             c.save();paths.append(path)
         return paths
 
+    def test_welcome_shows_once_for_installed_copies_and_reopens_from_help(self):
+        self.assertFalse(self.w.should_welcome())
+        self.assertTrue(self.w.should_welcome(frozen=True))
+        self.w.first_welcome();self.pump()
+        window=self.w.welcome_window
+        self.assertEqual(len(window.welcome_cards),5)
+        self.assertFalse(self.w.should_welcome(frozen=True))
+        self.assertTrue(json.loads((self.data/'preferences.json').read_text('utf-8'))['welcome_seen'])
+        self.assertIs(self.w.show_welcome(),window)
+        helpmenu=self.w.nametowidget(self.w.main_menu.entrycget(self.w.main_menu.index('end'),'menu'))
+        self.assertEqual(helpmenu.entrycget(0,'label'),i18n.tr('功能介绍'))
+        window.destroy();self.pump()
+        self.assertIsNot(self.w.show_welcome(),window);self.w.welcome_window.destroy()
+
     def test_merge_window_joins_files_in_the_arranged_order_into_a_new_file(self):
         from pypdf import PdfReader
         window=self.w.merge();self.pump()

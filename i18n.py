@@ -880,3 +880,29 @@ rows(r'''
 工具栏|Toolbars|ツールバー
 请先同步完整 PDF，再同步进度和书签|Sync the full PDF first, then sync progress and bookmarks|先に PDF 全体を同期してから、進捗としおりを同期してください
 ''')
+
+rows(r'''
+这是 Microsoft Store 版本，由商店自动更新。|This is the Microsoft Store version; the Store keeps it up to date.|Microsoft Store 版です。更新はストアが行います。
+''')
+
+rows(r'''
+功能介绍|Welcome tour|機能紹介
+欢迎使用 Simple PDF reader|Welcome to Simple PDF reader|Simple PDF reader へようこそ
+免费、轻量、开源；文档只在本机处理。|Free, lightweight and open source. Your documents stay on this computer.|無料・軽量・オープンソース。文書はこのパソコンの中だけで処理されます。
+阅读与查找|Read and find|読む・探す
+连续滚动、书签、全文查找，自动记住每本书读到哪一页。|Continuous scrolling, bookmarks and full-text search. Every book reopens on the page you left.|連続スクロール、しおり、全文検索。本ごとに読んだページを覚えます。
+编辑与签名|Edit and sign|編集と署名
+修改文字、添加批注和高亮、填写表单、手写签名。|Change text, add comments and highlights, fill in forms and sign by hand.|文字の修正、注釈とハイライト、フォーム入力、手書き署名。
+合并与整理|Merge and organize|結合と整理
+合并多个 PDF，拆分、提取、旋转、重排页面，转换与 OCR。|Merge PDFs; split, extract, rotate and reorder pages; convert files and run OCR.|PDF の結合、分割、抽出、回転、並べ替え、変換と OCR。
+主题换肤|Themes|テーマ
+九种主题，也可以自定义颜色，在视图菜单的主题中切换。|Nine themes, or your own colors. Switch under View > Theme.|9 種類のテーマと自分の配色。表示メニューのテーマで切り替えます。
+Google Drive 云书库|Google Drive cloud library|Google ドライブ クラウド書庫
+可选。登录后在多台电脑间同步书籍和阅读进度；只能访问它自己的专用文件夹。|Optional. Sign in to sync books and reading progress between computers. The app can reach only its own private folder.|任意です。ログインすると本と読書の進み具合を複数のパソコンで同期します。アプリ専用フォルダーにしかアクセスしません。
+以后可以在帮助菜单中再次打开。|Open this again any time from the Help menu.|ヘルプメニューからいつでも開けます。
+开始使用|Get started|はじめる
+''')
+
+rows(r'''
+在线帮助|Online help|オンラインヘルプ
+''')

@@ -90,8 +90,21 @@ def is_newer(release):
     return bool(release) and release.version > CURRENT
 
 
-def install_kind(frozen=None, executable=None):
-    """'installer' (EXE setup, upgradable in place), 'msi', 'portable' or 'source'."""
+def packaged():
+    """True inside a Microsoft Store (MSIX) package, which Windows itself keeps up to date."""
+    try:
+        import ctypes
+        length = ctypes.c_uint32(0)
+        # 15700 = APPMODEL_ERROR_NO_PACKAGE; a packaged process gets ERROR_INSUFFICIENT_BUFFER instead.
+        return ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(length), None) != 15700
+    except (AttributeError, OSError):
+        return False
+
+
+def install_kind(frozen=None, executable=None, store=None):
+    """'installer' (EXE setup, upgradable in place), 'store', 'msi', 'portable' or 'source'."""
+    if packaged() if store is None else store:
+        return 'store'
     if not (getattr(sys, 'frozen', False) if frozen is None else frozen):
         return 'source'
     if PORTABLE:

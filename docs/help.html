@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help — Simple PDF reader</title>
+<meta name="description" content="How to use Simple PDF reader: where each tool is and how to read, annotate, edit, merge, sign, convert, protect, print and sync PDFs.">
+<link rel="icon" href="brand.svg"><link rel="stylesheet" href="site.css"></head><body>
+<nav><div class="wrap"><a class="brand" href="./"><img src="brand.svg" alt="">Simple PDF reader</a>
+<a class="link" href="./#features">Features</a><a class="link" href="help.html" aria-current="page">Help</a><a class="link" href="privacy.html">Privacy</a><a class="link" href="https://github.com/thundom/Simple-PDF-reader">GitHub</a>
+<a class="button small" href="./#download">Download</a></div></nav>
+
+<div class="wrap help">
+<aside class="toc"><b>On this page</b>
+<a href="#start">Getting started</a><a href="#reading">Reading</a><a href="#markup">Highlight and comment</a><a href="#editing">Editing a PDF</a><a href="#pages">Pages and merging</a><a href="#sign">Forms and signatures</a><a href="#convert">Convert and OCR</a><a href="#protect">Protect and print</a><a href="#cloud">Cloud library and sync</a><a href="#appearance">Themes and layout</a><a href="#trouble">Updates and problems</a></aside>
+
+<main>
+<h1 style="font-size:36px">Help</h1>
+<p class="lead" style="margin-bottom:20px">Find a tool and how to use it. Menu names are shown as <span class="path">Menu › Item</span>. Most tools are also in the <b>Tools</b> panel on the right of the window.</p>
+<input class="search" id="search" type="search" placeholder="Search help, for example: merge, password, signature, dark" aria-label="Search help" autocomplete="off">
+<p class="count" id="count" aria-live="polite"></p>
+
+<section class="group" id="start"><h2>Getting started</h2>
+
+<article class="topic" id="window"><h3>Find your way around the window</h3>
+<ul><li><b>Menu bar</b> at the top: File, Edit, View, Sign, Tools, Window, Help. Every tool is in a menu.</li>
+<li><b>Tabs</b>: a Home tab, then one tab for each open PDF.</li>
+<li><b>Toolbar</b>: buttons in groups such as File, Pages, Zoom and Edit PDF. <b>Hide toolbar</b> at its left collapses it.</li>
+<li><b>Navigation pane</b> on the left: Pages and Bookmarks.</li>
+<li><b>Tools panel</b> on the right: Create PDF, Merge PDFs, Edit PDF, Fill &amp; sign, Export PDF, Organize pages, Comment, Highlight, Line, Rectangle, Scan &amp; OCR, Protect.</li></ul>
+<p class="tip">Side panel missing? Click the small arrow on the thin strip at that edge of the window, or press <kbd>F6</kbd> for navigation and <kbd>Shift+F6</kbd> for tools. The two side panels are not shown on the Home tab.</p></article>
+
+<article class="topic" id="open"><h3>Open a PDF</h3>
+<div class="where">Where: <span class="tag">File › Open PDF</span><kbd>Ctrl+O</kbd><span class="tag">Home › Open PDF</span></div>
+<p>Books you opened before are listed under <b>Recent files</b> on the Home tab; double-click one to open it again. If the PDF has a password, the app asks for it. Passwords are never stored.</p></article>
+
+<article class="topic" id="home"><h3>Home library, recent files and stars</h3>
+<div class="where">Where: <span class="tag">Home tab</span><span class="tag">View › Home</span><kbd>Ctrl+Alt+Home</kbd></div>
+<p>Home lists every book you have opened with the page you reached. Double-click one to continue reading. Click the star beside a book, or the star on its tab while reading, to keep it under <b>Starred</b>. <b>Remove from recent files</b> only removes the entry; the PDF itself is not deleted.</p></article>
+
+<article class="topic" id="language"><h3>Change the interface language</h3>
+<div class="where">Where: <span class="tag">Edit › Preferences › Interface language</span><kbd>Ctrl+K</kbd></div>
+<p>Choose English, 简体中文 or 日本語. There is also a language button in the toolbar.</p></article>
+
+<article class="topic" id="tour"><h3>See the welcome tour again</h3>
+<div class="where">Where: <span class="tag">Help › Welcome tour</span></div>
+<p>The tour appears once after installation. <span class="path">Help › Keyboard shortcuts</span> (<kbd>F1</kbd>) lists every shortcut.</p></article>
+</section>
+
+<section class="group" id="reading"><h2>Reading</h2>
+
+<article class="topic" id="navigate"><h3>Move between pages</h3>
+<div class="where">Where: <span class="tag">View › Pages</span><span class="tag">Pages group in the toolbar</span></div>
+<ul><li>Next and previous page: <kbd>Alt+Right</kbd>, <kbd>Alt+Left</kbd>, or Page Down and Page Up.</li>
+<li>First and last page: <kbd>Ctrl+Home</kbd>, <kbd>Ctrl+End</kbd>.</li>
+<li>Go to a page number: <kbd>Ctrl+G</kbd>, or type the number in the box at the bottom of the window.</li>
+<li>After following a link or jumping, <kbd>Alt+Backspace</kbd> returns to where you were.</li></ul></article>
+
+<article class="topic" id="layout"><h3>Page layout and zoom</h3>
+<div class="where">Where: <span class="tag">View › Page display</span><span class="tag">Zoom group in the toolbar</span></div>
+<ul><li>Single page <kbd>Ctrl+Alt+1</kbd>, two pages <kbd>Ctrl+Alt+2</kbd>, paged scrolling <kbd>Ctrl+Alt+3</kbd>, continuous scrolling <kbd>Ctrl+Alt+4</kbd>.</li>
+<li>Fit width <kbd>Ctrl+2</kbd>, fit page height <kbd>Ctrl+3</kbd>, actual size <kbd>Ctrl+0</kbd>.</li>
+<li>Zoom in and out: <kbd>Ctrl+=</kbd> and <kbd>Ctrl+-</kbd>.</li></ul>
+<p class="tip">Set the layout used for newly opened files in <span class="path">Edit › Preferences › Default layout for new files</span>.</p></article>
+
+<article class="topic" id="resume"><h3>Continue where you stopped</h3>
+<div class="where">Where: <span class="tag">Edit › Preferences › General</span></div>
+<p>The page you are on is saved every few seconds and when you close the book. Opening the book again returns to it. Two options control startup: <b>Reopen all previous files on startup</b> and <b>Restore the last reading position</b>.</p></article>
+
+<article class="topic" id="bookmarks"><h3>Bookmarks</h3>
+<div class="where">Where: <span class="tag">Navigation pane › Bookmarks</span></div>
+<ol><li>Go to the page you want to mark.</li><li>Open the <b>Bookmarks</b> tab in the left pane and choose <b>Add bookmark</b>.</li><li>Give it a name. Click a bookmark later to jump to its page.</li></ol>
+<p>Bookmarks can be renamed and removed, and are saved inside the PDF when you save, so other PDF readers show them as well.</p></article>
+
+<article class="topic" id="find"><h3>Find text</h3>
+<div class="where">Where: <span class="tag">Edit › Find text</span><kbd>Ctrl+F</kbd></div>
+<p>Type a word and step through the matches. <b>Match case</b> narrows the search. <kbd>Esc</kbd> closes the find bar. A scanned PDF has no text to search until you <a href="#ocr">run OCR</a>.</p></article>
+
+<article class="topic" id="copy"><h3>Select and copy text</h3>
+<div class="where">Where: <span class="tag">Tools › Select text</span></div>
+<p>Drag across the text, then press <kbd>Ctrl+C</kbd> or click the floating <b>Copy</b> button. To drag the page around instead, use <span class="path">Edit › Hand tool</span>.</p></article>
+
+<article class="topic" id="night"><h3>Night reading and full screen</h3>
+<div class="where">Where: <span class="tag">View › Night reading (invert pages)</span><kbd>Ctrl+Shift+N</kbd><span class="tag">View › Full screen</span><kbd>F11</kbd></div>
+<p>Night reading inverts the page colors for dark rooms without changing the file. Full screen hides menus, tabs and side panels; press <kbd>F11</kbd> or <kbd>Esc</kbd> to leave it.</p></article>
+
+<article class="topic" id="tabs"><h3>Work with several PDFs</h3>
+<div class="where">Where: <span class="tag">Window menu</span></div>
+<p>Each PDF opens in its own tab with its own zoom, position and undo history. Switch with <kbd>Ctrl+Tab</kbd> and <kbd>Ctrl+Shift+Tab</kbd>; close a tab with its × or <kbd>Ctrl+W</kbd>.</p></article>
+</section>
+
+<section class="group" id="markup"><h2>Highlight and comment</h2>
+
+<article class="topic" id="highlight"><h3>Highlight text</h3>
+<div class="where">Where: <span class="tag">Tools panel › Highlight</span><span class="tag">Edit › Highlight</span><kbd>Ctrl+Alt+H</kbd></div>
+<ol><li>Choose <b>Highlight</b>. A small palette appears; pick a color and width.</li><li>Drag over the text. Strokes line up with the text they cover.</li><li>Save with <kbd>Ctrl+S</kbd> to keep the marks in the PDF.</li></ol></article>
+
+<article class="topic" id="shapes"><h3>Draw lines and rectangles</h3>
+<div class="where">Where: <span class="tag">Tools panel › Line / Rectangle</span><span class="tag">Edit › Line / Rectangle</span></div>
+<p>Choose the tool, set color and width in the palette, then drag on the page.</p></article>
+
+<article class="topic" id="comment"><h3>Add a comment</h3>
+<div class="where">Where: <span class="tag">Tools panel › Comment</span><span class="tag">Edit › Comment</span><kbd>Ctrl+Alt+C</kbd></div>
+<p>Choose <b>Comment</b>, click the place on the page and type your note. Click an existing note to read, change or delete it.</p></article>
+
+<article class="topic" id="delete-mark"><h3>Remove a highlight, line or box</h3>
+<p>With a markup or edit tool active, click the mark to select it, then press <kbd>Delete</kbd> or use the floating delete button. This also works after the file has been saved and reopened. <kbd>Ctrl+Z</kbd> undoes the last change and <kbd>Ctrl+Y</kbd> redoes it.</p></article>
+</section>
+
+<section class="group" id="editing"><h2>Editing a PDF</h2>
+
+<article class="topic" id="edit-text"><h3>Change existing text</h3>
+<div class="where">Where: <span class="tag">Tools panel › Edit PDF</span><span class="tag">Edit › Edit PDF</span><kbd>Ctrl+Alt+E</kbd></div>
+<ol><li>Choose <b>Edit PDF</b>. Dotted boxes appear around text blocks and images.</li><li>Click a text block and type. Position, size, color and alignment are kept.</li><li>Use the Format panel for font, size, color, bold and italic.</li><li>Leave edit mode and save.</li></ol>
+<p class="tip">This is a basic editor. Scanned pages are pictures, so their text cannot be edited this way.</p></article>
+
+<article class="topic" id="add-text"><h3>Add text or an image</h3>
+<div class="where">Where: <span class="tag">Edit › Add text</span><kbd>Ctrl+Alt+T</kbd><span class="tag">Edit › Add image</span><kbd>Ctrl+Alt+I</kbd></div>
+<p>Choose the tool and click where the text or picture should go.</p></article>
+
+<article class="topic" id="watermark"><h3>Remove a watermark</h3>
+<div class="where">Where: <span class="tag">Tools › Remove watermark</span><kbd>Ctrl+Alt+Shift+W</kbd></div>
+<p>Removes objects the PDF tags as watermarks, and text that exactly matches what you type. A watermark that is part of a scanned image cannot be removed. The change can be undone.</p></article>
+
+<article class="topic" id="properties"><h3>Document properties</h3>
+<div class="where">Where: <span class="tag">File › Document properties</span><kbd>Ctrl+D</kbd></div>
+<p>Shows and edits the title, author and other description fields, and lists fonts and security settings.</p></article>
+
+<article class="topic" id="save"><h3>Save your changes</h3>
+<div class="where">Where: <span class="tag">File › Save</span><kbd>Ctrl+S</kbd><span class="tag">File › Save as</span><kbd>Ctrl+Shift+S</kbd></div>
+<p><b>Save</b> writes to the same file; <b>Save as</b> makes a new one. An existing password and its permissions are kept. A document with unsaved changes shows <b>*</b> after its name, and the app asks before closing it.</p></article>
+</section>
+
+<section class="group" id="pages"><h2>Pages and merging</h2>
+
+<article class="topic" id="merge"><h3>Merge several PDFs into one</h3>
+<div class="where">Where: <span class="tag">Tools › Merge PDFs…</span><span class="tag">Tools panel › Merge PDFs…</span><kbd>Ctrl+Alt+M</kbd></div>
+<ol><li>Choose <b>Merge PDFs…</b>. The PDF you have open is already in the list.</li><li><b>Add files…</b> to add more.</li><li>Put them in order: drag a row, or use <b>Move up</b> and <b>Move down</b>. <b>Sort by name</b> orders them for you and reads numbers as numbers, so file 2 comes before file 10.</li><li><b>Merge and save…</b>, then pick a name for the new file.</li></ol>
+<p>The originals are not changed, and the merged file opens in a new tab. Password-protected files ask for their password.</p></article>
+
+<article class="topic" id="organize"><h3>Rotate, delete or insert pages</h3>
+<div class="where">Where: <span class="tag">Tools › Organize pages</span><span class="tag">Tools panel › Organize pages</span><kbd>Ctrl+Alt+P</kbd></div>
+<p>Organize pages offers Rotate page, Delete page and Insert blank page for the page you are on. Rotation is also under <span class="path">Edit › Rotate page</span>: clockwise <kbd>Ctrl+Alt+R</kbd>, counterclockwise <kbd>Ctrl+Alt+Shift+R</kbd>. Delete page is <kbd>Ctrl+Alt+D</kbd>.</p></article>
+
+<article class="topic" id="extract"><h3>Extract pages or split a PDF</h3>
+<div class="where">Where: <span class="tag">Tools › Extract pages</span><kbd>Ctrl+Shift+X</kbd><span class="tag">Tools › Split PDF</span><kbd>Ctrl+Alt+X</kbd></div>
+<p><b>Extract pages</b> saves the pages you choose as a new PDF. <b>Split PDF</b> cuts the document into separate files. The original stays as it was.</p></article>
+</section>
+
+<section class="group" id="sign"><h2>Forms and signatures</h2>
+
+<article class="topic" id="form"><h3>Fill in a form</h3>
+<div class="where">Where: <span class="tag">Sign › Fill form</span><kbd>Ctrl+Alt+F</kbd></div>
+<p>Works with PDFs that contain real form fields. Fill the fields, then save. For a form that is only a picture of a form, use <a href="#add-text">Add text</a> and type on top of it.</p></article>
+
+<article class="topic" id="signature"><h3>Sign a document</h3>
+<div class="where">Where: <span class="tag">Sign › Fill &amp; sign</span><span class="tag">Tools panel › Fill &amp; sign</span></div>
+<ol><li>Choose <b>Fill &amp; sign</b> and draw your signature with the mouse or a pen.</li><li>Save it so you can reuse it next time.</li><li>Place it on the page and save the PDF.</li></ol>
+<p>To take a signature off a page: <span class="path">Sign › Remove page signature</span>. Saved signatures are stored only on your computer.</p>
+<p class="tip">This is a drawn signature, a visual mark. It is not a certificate-based digital signature.</p></article>
+</section>
+
+<section class="group" id="convert"><h2>Convert and OCR</h2>
+
+<article class="topic" id="create"><h3>Create a PDF from images or other files</h3>
+<div class="where">Where: <span class="tag">File › Create PDF</span><span class="tag">Tools panel › Create PDF</span><kbd>Ctrl+Alt+N</kbd></div>
+<p>Pick images or text files and they become a PDF. Word, Excel and PowerPoint files can be converted too if LibreOffice is installed on the computer.</p></article>
+
+<article class="topic" id="export"><h3>Export pages as images or text</h3>
+<div class="where">Where: <span class="tag">File › Export PDF</span><span class="tag">Tools panel › Export PDF</span><kbd>Ctrl+Shift+E</kbd></div>
+<p>Saves pages as PNG pictures, or the document's text as a text file.</p></article>
+
+<article class="topic" id="ocr"><h3>Recognize text in a scan (OCR)</h3>
+<div class="where">Where: <span class="tag">Tools › Scan &amp; OCR</span><span class="tag">Tools panel › Scan &amp; OCR</span><kbd>Ctrl+Alt+J</kbd></div>
+<ol><li>Open the scanned PDF and choose <b>Scan &amp; OCR</b>.</li><li>Pick the recognition language and whether to do all pages.</li><li><b>Recognize text</b>. Afterwards the text can be selected, copied, searched and highlighted.</li><li>Save the PDF to keep the text layer.</li></ol>
+<p>OCR uses the recognizer built into Windows, so nothing is uploaded. If a language is missing, add it in Windows under <span class="path">Settings › Time &amp; language › Language &amp; region</span> and tick Optical character recognition. <b>Automatically recognize scanned pages</b> in Preferences does this as you read.</p></article>
+</section>
+
+<section class="group" id="protect"><h2>Protect and print</h2>
+
+<article class="topic" id="password"><h3>Add a password or restrict editing</h3>
+<div class="where">Where: <span class="tag">Tools › Protect PDF</span><span class="tag">Tools panel › Protect</span><kbd>Ctrl+Alt+L</kbd></div>
+<p>Set a password needed to open the file, an owner password, and what is allowed: printing, editing, copying, comments and form filling. The result is AES-256 encrypted. Keep the passwords somewhere safe; they cannot be recovered.</p></article>
+
+<article class="topic" id="decrypt"><h3>Remove a password</h3>
+<div class="where">Where: <span class="tag">Tools › Remove encryption</span><kbd>Ctrl+Alt+U</kbd></div>
+<p>Asks for the owner (permissions) password, then saves a copy without protection. You need to know the password; the app does not break passwords.</p></article>
+
+<article class="topic" id="print"><h3>Print</h3>
+<div class="where">Where: <span class="tag">File › Print</span><kbd>Ctrl+P</kbd></div>
+<p>The print window has a preview and options for all, current or custom pages, odd or even pages, reverse order, portrait or landscape, fit or actual size, one or two-sided, grayscale and number of copies. <b>Printer properties</b> opens your printer's own settings.</p></article>
+</section>
+
+<section class="group" id="cloud"><h2>Cloud library and sync</h2>
+
+<article class="topic" id="drive"><h3>Sync books with Google Drive</h3>
+<div class="where">Where: <span class="tag">Tools › Cloud library</span><kbd>Ctrl+Alt+G</kbd><span class="tag">Smart sync button, top right</span></div>
+<ol><li>Open <b>Cloud library</b> and choose <b>Sign in</b>. Your browser opens Google's sign-in page.</li><li>Allow the one permission requested: the app's own data folder.</li><li>Open a PDF and click <b>Smart sync</b>. It uploads the book the first time and afterwards only what changed.</li><li>On another computer, sign in with the same Google account, open Cloud library, select the book and choose <b>Continue reading</b>.</li></ol>
+<p><b>Auto sync</b> keeps linked books up to date while you read. <b>Sign out</b> disconnects the app. Synced files live in a hidden app folder, so they do not appear in your normal Drive file list, and the app cannot see any of your other Drive files. See the <a href="privacy.html">privacy policy</a>.</p></article>
+
+<article class="topic" id="sync-modes"><h3>The three sync buttons</h3>
+<ul><li><b>Smart sync</b>: works out what changed and skips unchanged books. Use this one.</li><li><b>Sync PDF file</b>: saves your edits and uploads the whole PDF with bookmarks and position.</li><li><b>Sync progress &amp; bookmarks</b>: updates only your position and bookmarks; the PDF in the cloud is left alone.</li></ul></article>
+
+<article class="topic" id="progress-folder"><h3>Sync only your reading position, without signing in</h3>
+<div class="where">Where: <span class="tag">Tools › Reading-progress sync folder…</span><span class="tag">Edit › Preferences › Advanced</span></div>
+<p>Choose a folder that OneDrive, Dropbox, iCloud or similar already keeps in sync, and pick the same folder on each computer. Only a tiny progress file is written there. Your PDFs are not uploaded.</p></article>
+</section>
+
+<section class="group" id="appearance"><h2>Themes and layout</h2>
+
+<article class="topic" id="theme"><h3>Change the theme or use dark mode</h3>
+<div class="where">Where: <span class="tag">View › Theme</span><kbd>Ctrl+Shift+F1</kbd> to <kbd>Ctrl+Shift+F10</kbd></div>
+<p>Nine themes: Coral Light, Cupertino Light, Sage Mist, Ocean Blue, Ivory Paper, Lavender Mist, Cupertino Dark, Midnight Blue and Graphite Dark. <b>Custom colors</b> lets you set the accent, toolbars, sidebars, reading background and surfaces yourself.</p></article>
+
+<article class="topic" id="panels"><h3>Show or hide the side panels</h3>
+<div class="where">Where: <span class="tag">View › Show / hide navigation</span><kbd>F6</kbd><span class="tag">View › Show / hide tools</span><kbd>Shift+F6</kbd></div>
+<p>Or click the small arrow on the thin strip at the left or right edge of the window. The app remembers your choice. To start with them closed every time, use <b>Collapse navigation by default</b> and <b>Collapse tools by default</b> in Preferences.</p></article>
+
+<article class="topic" id="toolbars"><h3>Arrange, hide or restore toolbar groups</h3>
+<div class="where">Where: <span class="tag">View › Toolbars</span><span class="tag">View › Reset toolbar layout</span><span class="tag">View › Customize quick tools</span></div>
+<p>Drag a toolbar group by its grip to move it, or out of the toolbar to float it. Tick or untick groups under <span class="path">View › Toolbars</span>. <b>Auto-hide top toolbar</b> tucks the toolbar away after a few seconds without use. If things get muddled, <b>Reset toolbar layout</b> puts everything back.</p></article>
+</section>
+
+<section class="group" id="trouble"><h2>Updates and problems</h2>
+
+<article class="topic" id="update"><h3>Update the app</h3>
+<div class="where">Where: <span class="tag">Help › Check for updates…</span></div>
+<p>The installer version checks for a new version shortly after it starts, shows what changed and upgrades in place when you choose <b>Upgrade now</b>. Turn the automatic check off with <b>Check for updates automatically</b> in Preferences. Portable and MSI versions are updated by downloading the new one.</p>
+<p class="tip">Versions 0.13.0 and 0.13.1 cannot update themselves. Install the current version once from the <a href="./#download">download section</a>.</p></article>
+
+<article class="topic" id="smartscreen"><h3>Windows says the publisher is unknown</h3>
+<p>The installer is not code-signed yet, so SmartScreen shows a warning the first time. Choose <b>More info</b>, then <b>Run anyway</b>. You can compare the file with the published source and build logs on GitHub.</p></article>
+
+<article class="topic" id="default-app"><h3>Make it the default PDF app</h3>
+<p>In Windows, open <span class="path">Settings › Apps › Default apps</span>, search for <b>.pdf</b> and choose Simple PDF reader. The installer's last page has a shortcut to this setting.</p></article>
+
+<article class="topic" id="data"><h3>Where settings and reading progress are kept</h3>
+<div class="where">Where: <span class="tag">Edit › Preferences › Advanced › Data folder</span></div>
+<p>Preferences, reading positions, stars and saved signatures are in a folder on your computer. The portable version keeps them in a <b>Data</b> folder beside the program, so they travel with it.</p></article>
+
+<article class="topic" id="feedback"><h3>Report a problem or ask for a feature</h3>
+<p>Open an issue at <a href="https://github.com/thundom/Simple-PDF-reader/issues">github.com/thundom/Simple-PDF-reader/issues</a>. Say which version you have (<span class="path">Help › About</span>) and what you did before the problem appeared.</p></article>
+</section>
+
+<p id="none" hidden>Nothing matches. Try a shorter word, or <a href="https://github.com/thundom/Simple-PDF-reader/issues">ask a question on GitHub</a>.</p>
+</main></div>
+
+<footer><div class="wrap"><span>© 2026 thundom · MIT license</span><span><a href="./">Home</a> · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/thundom/Simple-PDF-reader/issues">Report a problem</a> · <a href="https://github.com/thundom/Simple-PDF-reader">Source code</a></span></div></footer>
+<script>
+const box=document.getElementById('search'),count=document.getElementById('count'),none=document.getElementById('none');
+const topics=[...document.querySelectorAll('.topic')],groups=[...document.querySelectorAll('.group')];
+function filter(){
+  const words=box.value.toLowerCase().split(/\s+/).filter(Boolean);let shown=0;
+  for(const topic of topics){const text=topic.textContent.toLowerCase();const hit=words.every(word=>text.includes(word));topic.hidden=!hit;if(hit)shown++}
+  for(const group of groups)group.hidden=!group.querySelector('.topic:not([hidden])');
+  none.hidden=shown>0;count.textContent=words.length?shown+(shown===1?' topic':' topics')+' found':'';
+}
+box.addEventListener('input',filter);
+</script>
+</body></html>

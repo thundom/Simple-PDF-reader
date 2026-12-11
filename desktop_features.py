@@ -45,6 +45,7 @@ def font_details(writer):
 
 from editing_features import EditingFeatures, SHORTCUTS
 from themes import ThemeFeatures, THEMES, THEME_CHOICES, readable
+HELP_URL='https://thundom.github.io/Simple-PDF-reader/help.html'
 
 class DesktopFeatures(EditingFeatures,ThemeFeatures):
     def update_title(self):
@@ -115,7 +116,7 @@ class DesktopFeatures(EditingFeatures,ThemeFeatures):
         tools=menu('工具')
         for label,action,key in [('组织页面',self.page_tools_menu,'organize'),('合并文件',self.merge,'merge'),('提取页面',self.extract,'extract'),('分割 PDF',self.split_pdf,'split'),('加密 PDF',self.encrypt,'lock'),('去掉加密',self.decrypt,'unlock'),('去掉水印',self.remove_watermark,'watermark'),('选择文字',self.select_text,'text'),('扫描和 OCR',self.ocr,'ocr'),('检查文档链接',self.check_links,'link'),('云端书库',self.cloud_window,'cloud'),('阅读进度同步文件夹…',self.choose_progress_folder,'cloud')]: command(tools,label,action,key)
         window=menu('窗口');command(window,'下一个标签页',lambda:self.cycle_tabs(1),'next','Ctrl+Tab');command(window,'上一个标签页',lambda:self.cycle_tabs(-1),'previous','Ctrl+Shift+Tab'); command(window,'最小化',self.iconify,'minus'); command(window,'全屏',self.fullscreen,'fullscreen','F11')
-        helpmenu=menu('帮助'); command(helpmenu,'快捷键',self.shortcut_help,'keyboard'); command(helpmenu,'检查更新…',self.check_updates,'upload'); command(helpmenu,'关于',self.about,'info')
+        helpmenu=menu('帮助'); command(helpmenu,'功能介绍',self.show_welcome,'home'); command(helpmenu,'在线帮助',lambda:__import__('webbrowser').open(HELP_URL),'link'); command(helpmenu,'快捷键',self.shortcut_help,'keyboard'); command(helpmenu,'检查更新…',self.check_updates,'upload'); command(helpmenu,'关于',self.about,'info')
 
     def goto_index(self,index):
         self.require(); self.hide_home(); self.jump_to(max(0,min(len(self.doc)-1,index)))

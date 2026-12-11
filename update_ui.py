@@ -13,7 +13,8 @@ CHECK_DELAY = 8000
 CHECK_EVERY = 6 * 3600 * 1000
 KIND_HINTS = {'portable': '便携版不能自动升级，请从发布页下载新的便携版。',
               'msi': 'MSI 安装版不能自动升级。请在 Windows 设置中卸载 MSI 版，再从发布页下载 EXE 安装程序。',
-              'source': '当前从源码运行，请用 git pull 更新。'}
+              'source': '当前从源码运行，请用 git pull 更新。',
+              'store': '这是 Microsoft Store 版本，由商店自动更新。'}
 
 
 class Updates:
@@ -23,7 +24,9 @@ class Updates:
 
     def start_update_checks(self):
         # A little after start, so opening a file comes first, then every 6 hours.
-        self.after(CHECK_DELAY, self.scheduled_update_check)
+        # The Store keeps its own package current, and must be the only thing that replaces it.
+        if updater.install_kind() != 'store':
+            self.after(CHECK_DELAY, self.scheduled_update_check)
 
     def scheduled_update_check(self):
         self.after(CHECK_EVERY, self.scheduled_update_check)

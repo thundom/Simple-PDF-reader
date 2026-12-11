@@ -1,3 +1,9 @@
+# Version 0.13.3
+
+**Welcome tour and online help.** The first start after installing shows a short tour of what the app does; Help > Welcome tour opens it again. Help > Online help opens a searchable guide that says where each tool is and how to use it: https://thundom.github.io/Simple-PDF-reader/help.html
+
+**Microsoft Store edition.** The app can now be packaged for the Microsoft Store. The Store version leaves updating to the Store and does not download installers itself; everything else is identical.
+
 # Version 0.13.2
 
 **Updates work again.** Since the Cloud library became part of every build, the app mistook itself for a separately delivered edition and stopped checking for new versions. It now checks GitHub a few seconds after start and every six hours, shows what is new, and upgrades in place with one click after verifying the download. Turn the check off in Preferences if you prefer. Versions 0.13.0 and 0.13.1 cannot update themselves: install this one by hand once.

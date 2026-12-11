@@ -2,9 +2,9 @@
 
 # Simple PDF reader
 
-A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.2**. English by default, with Simplified Chinese and Japanese interfaces.
+A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.3**. English by default, with Simplified Chinese and Japanese interfaces.
 
-[Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
+[Homepage](https://thundom.github.io/Simple-PDF-reader/) · [Help](https://thundom.github.io/Simple-PDF-reader/help.html) · [Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
 
 ## Appearance
 
@@ -12,7 +12,7 @@ The Apple-inspired desktop appearance uses rounded surfaces, a compact segmented
 
 The redundant colored File button is removed from the ribbon; the native File menu remains available.
 
-View > Theme offers four curated presets: **Coral Light**, **Cupertino Light**, **Sage Mist** and **Cupertino Dark**, plus **Custom colors**. Coral Light keeps the default orange-red accent on neutral light surfaces. Custom colors cover accent, toolbars and sidebars, collapse rails, the reading canvas, window background and content surfaces. Text and icon contrast adjust to the chosen colors. Existing theme preferences migrate to a light or dark preset; custom colors remain persistent.
+View > Theme offers nine presets: **Coral Light**, **Cupertino Light**, **Sage Mist**, **Ocean Blue**, **Ivory Paper**, **Lavender Mist**, **Cupertino Dark**, **Midnight Blue** and **Graphite Dark**, plus **Custom colors**. Coral Light keeps the default orange-red accent on neutral light surfaces. Custom colors cover accent, toolbars and sidebars, collapse rails, the reading canvas, window background and content surfaces. Text and icon contrast adjust to the chosen colors. Existing theme preferences migrate to a light or dark preset; custom colors remain persistent.
 
 The compact Home tab is 80 px wide. Every PDF tab uses a consistent 156 px width, with shortened long names and full-path tooltips. Toolbar groups have centered captions, compact controls and saved positions. Drag a group outside the dock to float it; closing its floating window returns it to the dock. Floating groups remain usable when the main ribbon is collapsed. View > Toolbars restores hidden groups, and View > Reset toolbar layout restores the standard arrangement. Collapsing the ribbon removes its whole reserved area.
 
@@ -77,6 +77,8 @@ python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --icon a
 After the build, delete `_internal/_tcl_data/tzdata` from the output folder: the interface never uses Tcl's time-zone database. Keep `_tcl_data/encoding`. The exclusions leave out AVIF decoding and standard-library tools the app never imports, which takes about 15 MB off the installed size.
 
 Compile `installer.iss` with Inno Setup 6.5 or newer. The compiler defines `SourceDir`, `OutputFolder` and `OutputName` select build locations. Release builds pass `/DBundledOAuth` to include `oauth-clients.json`, which the release workflow writes from repository secrets; it is never committed.
+
+`python build_msix.py --name <identity name> --publisher "CN=..." --publisher-display "..."` packs the same folder as an MSIX for the Microsoft Store, using the Windows SDK's `makeappx`. The identity values come from Partner Center. The package is unsigned because the Store signs it on submission.
 
 ## License
 

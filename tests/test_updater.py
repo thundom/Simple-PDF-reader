@@ -2,6 +2,7 @@ import hashlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import updater
@@ -74,6 +75,8 @@ class UpdaterTests(unittest.TestCase):
 
     def test_install_kind(self):
         self.assertEqual(updater.install_kind(frozen=False), 'source')
+        self.assertFalse(updater.packaged())
+        self.assertEqual(updater.install_kind(frozen=True, store=True), 'store')
         # Carrying the cloud modules does not make a build a separate edition: it still updates.
         self.assertTrue(__import__('importlib').util.find_spec('private_sync'))
         with tempfile.TemporaryDirectory() as folder:
@@ -91,6 +94,9 @@ class UpdaterTests(unittest.TestCase):
             def after(self, delay, action): calls.append((delay, action.__name__))
             def check_updates(self, manual=True): calls.append(('check', manual))
         window = Window()
+        with patch.object(updater, 'packaged', return_value=True):
+            window.start_update_checks()
+        self.assertEqual(calls, [])  # the Store updates its own package
         window.start_update_checks()
         self.assertEqual(calls, [(update_ui.CHECK_DELAY, 'scheduled_update_check')])
         window.scheduled_update_check()

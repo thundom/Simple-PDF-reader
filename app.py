@@ -21,6 +21,7 @@ from edit_mode import EditMode
 from update_ui import Updates
 from find_ui import FindFeatures
 from merge_ui import MergeFeatures
+from welcome_ui import WelcomeFeatures
 from links import LinkFeatures
 from progress_sync import ProgressSyncFeatures
 from version import VERSION
@@ -28,7 +29,7 @@ from version import VERSION
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
 
 
-class App(MergeFeatures, ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
+class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
@@ -73,6 +74,7 @@ class App(MergeFeatures, ProgressSyncFeatures, FindFeatures, EditMode, Updates, 
             self.bind(key, lambda e, dx=dx, dy=dy: self.guard(lambda: self.arrow(e, dx, dy)))
         self.install_shortcuts()
         self.start_update_checks()
+        self.start_welcome()
         self.protocol('WM_DELETE_WINDOW', self.close)
         if self.preferences.get('reopen_last',False):
             self.after(150,lambda:self.restore_last_document(sys.argv[1] if len(sys.argv)>1 else None))
