@@ -634,6 +634,7 @@ class ReaderUpgradeTests(unittest.TestCase):
         # Every step has its screenshot in all three interface languages.
         for name,_,_ in welcome_ui.STEPS:
             for language in ('en','zh','ja'):self.assertIn(language,welcome_ui.tour_image(name,language).parts)
+        self.assertEqual([name for name,_,_ in welcome_ui.STEPS],['read','tools','edit','highlight','sign','merge','split','theme','cloud'])
         self.assertEqual(window.tour_step,0);self.assertTrue(window.tour_picture.cget('image'))
         window.tour_show(-1);self.assertEqual(window.tour_step,0)
         seen=[window.tour_heading.cget('text')]

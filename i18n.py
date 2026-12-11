@@ -892,7 +892,6 @@ rows(r'''
 下一步|Next|次へ
 跳过|Skip|スキップ
 在线帮助：每个功能在哪里、怎么用|Online help: where each tool is and how to use it|オンラインヘルプ：各機能の場所と使い方
-点击“打开 PDF”或按 Ctrl+O。读过的书会列在主页上，双击就从上次的页码继续。|Click Open PDF or press Ctrl+O. Books you have opened are listed on Home; double-click one to continue from the page you left.|「PDF を開く」をクリックするか Ctrl+O を押します。開いた本はホームに並び、ダブルクリックで前回のページから続きを読めます。
 翻页与导航|Turn pages and find your place|ページ移動
 左侧是页面和书签列表，上方的按钮用来翻页和缩放。Ctrl+F 查找文字，Ctrl+G 跳到指定页。|Pages and bookmarks are listed on the left; the buttons above turn pages and zoom. Ctrl+F finds text and Ctrl+G goes to a page number.|左にページとしおりの一覧、上のボタンでページ移動と拡大縮小。Ctrl+F で検索、Ctrl+G で指定ページへ移動します。
 右侧工具栏|The tools panel on the right|右側のツールパネル
@@ -904,9 +903,18 @@ rows(r'''
 更换主题|Change the theme|テーマを変える
 “视图”菜单的“主题”里有九种主题和自定义颜色。Ctrl+Shift+N 切换夜间阅读。|View > Theme has nine themes and custom colors. Ctrl+Shift+N switches night reading on and off.|表示 メニューの「テーマ」に 9 種類のテーマと自分の配色があります。Ctrl+Shift+N で夜間モードを切り替えます。
 云端书库（可选）|Cloud library (optional)|クラウドライブラリ（任意）
-打开“工具”菜单里的“云端书库”，点“登录”连接 Google Drive，之后用右上角的“智能同步”，就能在另一台电脑上接着读。不登录也能使用全部本地功能。|Open Tools > Cloud library and choose Sign in to connect Google Drive. After that, Smart sync at the top right lets you continue on another computer. Everything else works without signing in.|ツール メニューの「クラウドライブラリ」で「ログイン」を押して Google ドライブに接続します。その後は右上の「スマート同期」で別のパソコンでも続きを読めます。ログインしなくても他の機能はすべて使えます。
 ''')
 
 rows(r'''
 在线帮助|Online help|オンラインヘルプ
+''')
+
+rows(r'''
+编辑文字和图片|Edit text and images|文字と画像を編集
+点右侧的“编辑工具”，文字和图片会出现虚线框。点文字直接修改，右边的格式面板可以改字体、字号和颜色。改完退出编辑并按 Ctrl+S 保存。|Choose Edit PDF on the right; dotted boxes appear around text and images. Click text to change it, and use the Format panel on the right for font, size and color. Leave edit mode and press Ctrl+S to save.|右の「PDF を編集」を選ぶと、文字と画像が点線で囲まれます。文字をクリックして直接修正し、右の書式パネルでフォント、サイズ、色を変えます。編集を終えたら Ctrl+S で保存します。
+手写签名|Sign by hand|手書きで署名
+点右侧的“填写和签名”，用鼠标或触控笔写下签名，点“使用签名”，再到页面上点一下放置。“保存签名”可以留着下次直接用。|Choose Fill & sign on the right, draw your signature with the mouse or a pen, choose Use signature, then click the page to place it. Save signature keeps it for next time.|右の「入力と署名」を選び、マウスかペンで署名を書いて「署名を使用」を押し、ページをクリックして配置します。「署名を保存」で次回も使えます。
+拆分 PDF|Split a PDF|PDF を分割する
+打开“工具”菜单里的“分割 PDF”，选择每页一个文件、每 N 页一个文件或自定义分段，再点“选择目录并分割”。原文件会保留。|Open Tools > Split PDF, choose one file per page, every N pages or your own page groups, then Choose folder and split. The original file is kept.|ツール メニューの「PDF を分割」を開き、1 ページごと、N ページごと、または任意の範囲を選んで、保存先を選んで分割します。元のファイルは残ります。
+点右上角“智能同步”旁的小箭头，选“云端书库”（“工具”菜单里也有），再点“登录”，浏览器会打开 Google 的登录页。之后点“智能同步”，同步过的书就能在另一台电脑上接着读。不登录也能使用全部本地功能。|Click the small arrow beside Smart sync at the top right and choose Cloud library (it is also in the Tools menu), then Sign in; your browser opens Google's sign-in page. After that, Smart sync lets you continue a book on another computer. Everything else works without signing in.|右上の「スマート同期」の横の矢印から「クラウドライブラリ」を開き（ツール メニューにもあります）、「ログイン」を押すとブラウザーで Google のログインページが開きます。その後は「スマート同期」で別のパソコンでも続きを読めます。ログインしなくても他の機能はすべて使えます。
 ''')

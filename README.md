@@ -2,7 +2,7 @@
 
 # Simple PDF reader
 
-A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.4**. English by default, with Simplified Chinese and Japanese interfaces.
+A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.5**. English by default, with Simplified Chinese and Japanese interfaces.
 
 [Homepage](https://thundom.github.io/Simple-PDF-reader/) · [Help](https://thundom.github.io/Simple-PDF-reader/help.html) · [Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
 

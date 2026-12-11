@@ -68,7 +68,8 @@ def run(language):
     data = Path(tempfile.mkdtemp())/'Data';data.mkdir()
     (data/'preferences.json').write_text(json.dumps({'auto_ocr': False, 'check_updates': False, 'theme': 'orange'}), 'utf-8')
     cloud = Mock();cloud.return_value.tokens = {}
-    for item in (patch('app.Library', return_value=Library(data)), patch.object(desktop_features, 'DATA_DIR', data), patch.object(i18n, 'DATA_DIR', data),
+    import signatures
+    for item in (patch.object(signatures, 'DATA_DIR', data), patch('app.Library', return_value=Library(data)), patch.object(desktop_features, 'DATA_DIR', data), patch.object(i18n, 'DATA_DIR', data),
                  patch.object(i18n, 'language', language), patch.object(sys, 'argv', ['app.py']), patch('private_sync.Cloud', cloud)):
         item.start()
     w = app.App();w.geometry('1000x660+30+20')
@@ -114,38 +115,63 @@ def run(language):
     for path in paths[1:]:
         w.open(str(path));pump(.4);w.navigate(2);pump(.3)
     w.open(str(paths[0]));pump(1)
-    # 1. Home: where to open a file and continue a book.
-    w.show_home();pump(2.5)
-    shot('1-open', w, marks=[m for m in (find(w.home_frame, tr('打开 PDF')),) if m])
-    # 2. Reading: pages and bookmarks on the left, page controls above.
-    w.select_tab(next(key for key, state in w.sessions.items() if state['doc'].path == paths[0])) if hasattr(w, 'select_tab') else w.open(str(paths[0]))
+    # Reading: pages and bookmarks on the left, page controls above.
     pump(1.2)
-    shot('2-read', w, crop=(0, 0, 660, 380), marks=[w.left_panel])
-    # 3. The tools panel.
+    shot('read', w, crop=(0, 0, 660, 380), marks=[w.left_panel])
+    # The tools panel.
     top, bottom = w.right_panel.winfo_rooty() - w.winfo_rooty(), w.right_panel.winfo_rooty() - w.winfo_rooty() + w.right_panel.winfo_height()
     last = find(w.right_panel, tr('保护'))
     if last:
         bottom = last.winfo_rooty() - w.winfo_rooty() + last.winfo_height() + 16
     height = bottom - top + 20
-    shot('3-tools', w, crop=(w.winfo_width() - round(height * SIZE[0] / SIZE[1]), top - 10, w.winfo_width(), bottom + 10),
+    shot('tools', w, crop=(w.winfo_width() - round(height * SIZE[0] / SIZE[1]), top - 10, w.winfo_width(), bottom + 10),
          marks=[(w.right_panel.winfo_rootx(), w.right_panel.winfo_rooty(), w.right_panel.winfo_rootx() + w.right_panel.winfo_width(), w.winfo_rooty() + bottom)])
-    # 4. Highlighting: a mark on the page and the palette that sets its color.
+    # Highlighting: a mark on the page and the palette that sets its color.
     try:
         w.doc.highlight(w.page, (40, 468, 379, 482));w.doc.highlight(w.page, (40, 453, 379, 467));w.refresh();pump(.8)
         w.highlight_options();pump(1)
         palette = next((child for child in w.winfo_children() if isinstance(child, tk.Toplevel) and child.winfo_viewable()), None)
-        shot('4-highlight', w, crop=(w.winfo_width() - 760, 150, w.winfo_width(), 588), marks=[mark for mark in (find(w.right_panel, tr('区域高亮')),) if mark])
+        shot('highlight', w, crop=(w.winfo_width() - 760, 150, w.winfo_width(), 588), marks=[mark for mark in (find(w.right_panel, tr('区域高亮')),) if mark])
         w.mode = None
         if palette:
             palette.destroy()
     except Exception as error:
         print('highlight step failed:', error)
     w.doc.dirty = False
-    # 5. Merging.
+    # Edit mode: dotted boxes around text, the edit bar above and the format panel on the right.
+    try:
+        w.enter_edit_mode();pump(1.5)
+        shot('edit', w, crop=(w.winfo_width() - 760, 60, w.winfo_width(), 498))
+        w.exit_edit_mode();pump(.8)
+    except Exception as error:
+        print('edit step failed:', error)
+    w.doc.dirty = False
+    # Signing: a drawn signature and the button that places it.
+    try:
+        before = set(w.winfo_children());w.signature();pump(.6)
+        window = next(child for child in w.winfo_children() if child not in before and isinstance(child, tk.Toplevel))
+        pad = next(child for child in window.winfo_children()[0].winfo_children() if isinstance(child, tk.Canvas))
+        import math
+        points = [(70 + step * 4.2, 112 - 38 * math.sin(step / 5.5) * math.exp(-step / 70) - (step % 9 == 0) * 6) for step in range(100)]
+        pad.create_line(*[value for point in points for value in point], fill='#172844', width=3, smooth=True, capstyle='round')
+        pad.create_line(250, 96, 470, 84, fill='#172844', width=3, capstyle='round')
+        shot('sign', window, marks=[m for m in (find(window, tr('使用签名')),) if m])
+        window.destroy();pump(.3)
+    except Exception as error:
+        print('sign step failed:', error)
+    # Merging.
     w.merge();pump(.6);w.merge_window.merge_add_paths([str(path) for path in paths[1:]]);pump(.6)
-    shot('5-merge', w.merge_window, marks=[w.merge_window.merge_go])
+    shot('merge', w.merge_window, marks=[w.merge_window.merge_go])
     w.merge_window.destroy();pump(.3)
-    # 6. Themes: four of them side by side.
+    # Splitting.
+    try:
+        before = set(w.winfo_children());w.split_pdf();pump(.6)
+        window = next(child for child in w.winfo_children() if child not in before and isinstance(child, tk.Toplevel))
+        shot('split', window, marks=[m for m in (find(window, tr('选择目录并分割')),) if m])
+        window.destroy();pump(.3)
+    except Exception as error:
+        print('split step failed:', error)
+    # Themes: four of them side by side.
     tiles = []
     for key in ('orange', 'forest', 'lavender', 'midnight'):
         w.select_theme(key);pump(.9);w.lift();w.attributes('-topmost', True);pump(.3)
@@ -155,11 +181,19 @@ def run(language):
     for number, tile in enumerate(tiles):
         sheet.paste(tile, ((number % 2) * 672, (number // 2) * 392))
     w.select_theme('orange');pump(.6)
-    shot('6-theme', w, image=sheet)
-    # 7. The cloud library and its sign-in button.
+    shot('theme', w, image=sheet)
+    # The cloud library: the Smart sync button that leads to it, and where to sign in.
     try:
         window = w.cloud_window();pump(1)
-        shot('7-cloud', window, marks=[m for m in (find(window, tr('登录')),) if m])
+        width, height = 900, 518
+        left = w.winfo_width() - width
+        window.geometry(f'+{w.winfo_rootx() + w.winfo_width() - window.winfo_width() - 36}+{w.winfo_rooty() + 96}');pump(.4)
+        for item in (w, window):
+            item.lift();item.attributes('-topmost', True)
+        window.lift();pump(.6)
+        image = ImageGrab.grab((w.winfo_rootx() + left, w.winfo_rooty(), w.winfo_rootx() + left + width, w.winfo_rooty() + height))
+        window.attributes('-topmost', False)
+        shot('cloud', w, crop=(left, 0, left + width, height), marks=[(box(w.reader_cloud_button)[0], box(w.reader_cloud_button)[1], box(w.reader_cloud_options)[2], box(w.reader_cloud_button)[3])] + [m for m in (find(window, tr('登录')),) if m], image=image)
         window.destroy()
     except Exception as error:
         print('cloud step failed:', error)

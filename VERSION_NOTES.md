@@ -1,3 +1,7 @@
+# Version 0.13.5
+
+**Welcome tour, revised.** The tour now has nine steps. New: editing text and images, signing by hand, and splitting a PDF. The cloud step shows both where the Cloud library is opened (the arrow beside Smart sync) and where to sign in. The step about opening a file is gone.
+
 # Version 0.13.4
 
 **A tour that shows how, not just what.** The welcome window is now seven short steps, each with a screenshot of the real window and the control to use outlined: opening a book, moving around, the tools panel, highlighting, merging, themes and the cloud library. Step through with the arrows or the Left and Right keys. Screenshots follow the interface language. Help > Welcome tour opens it again.
