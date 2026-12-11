@@ -2,9 +2,9 @@
 
 # Simple PDF reader
 
-A free Windows PDF reader and basic editor, released under the MIT license. Version **0.12.0**. English by default, with Simplified Chinese and Japanese interfaces.
+A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.0**. English by default, with Simplified Chinese and Japanese interfaces.
 
-[Homepage](https://thundom.github.io/Simple-PDF-reader/) · [Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
+[Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
 
 ## Appearance
 
@@ -71,8 +71,10 @@ python -m pip install -r requirements.txt
 python app.py
 python -m unittest discover -s tests -v
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader Version for Frank with Google" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all reportlab --collect-all keyring --collect-all jaraco app.py
+python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader Version for Frank with Google" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin app.py
 ```
+
+After the build, delete `_internal/_tcl_data/tzdata` from the output folder: the interface never uses Tcl's time-zone database. Keep `_tcl_data/encoding`. The exclusions leave out AVIF decoding and standard-library tools the app never imports, which takes about 15 MB off the installed size.
 
 Compile `installer.iss` with Inno Setup 6.5 or newer and `/DIncludeGoogle` for the local personal installer. Its `AppExeName` macro selects `Simple PDF reader Version for Frank with Google.exe` for launch, shortcuts, association registration and the uninstall icon. Additional compiler defines `SourceDir`, `OutputFolder` and `OutputName` select build locations; personal output names must retain `Version for Frank with Google`. Configured personal builds stay local.
 

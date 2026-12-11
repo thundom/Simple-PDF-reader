@@ -23,7 +23,10 @@ jobs:
           if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne "v$version") {
             throw "Tag ${{ github.ref_name }} does not match version.py ($version)"
           }
-      - run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --name "Simple PDF reader" --collect-all pypdfium2 --collect-all reportlab app.py
+      - run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --name "Simple PDF reader" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin app.py
+      - name: Drop the unused Tcl time-zone database
+        shell: pwsh
+        run: Remove-Item 'dist/Simple PDF reader/_internal/_tcl_data/tzdata' -Recurse -Force -ErrorAction SilentlyContinue
       - name: Include docs and dependency license metadata
         shell: pwsh
         run: |
@@ -41,7 +44,7 @@ jobs:
           Compress-Archive -Path 'dist/Simple PDF reader' -DestinationPath 'dist/Simple-PDF-reader-Portable.zip'
       - name: Build single-file portable EXE
         shell: pwsh
-        run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --onefile --name "Simple PDF reader Portable" --collect-all pypdfium2 --collect-all reportlab --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
+        run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --onefile --name "Simple PDF reader Portable" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
       - uses: actions/upload-artifact@v4
         with:
           name: Simple-PDF-reader-Windows

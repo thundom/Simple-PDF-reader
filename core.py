@@ -9,7 +9,7 @@ import tempfile
 from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import Highlight, Text
-from pypdf.generic import ArrayObject, FloatObject, NameObject, DictionaryObject, DecodedStreamObject, TextStringObject, NumberObject
+from pypdf.generic import ByteStringObject, ArrayObject, FloatObject, NameObject, DictionaryObject, DecodedStreamObject, TextStringObject, NumberObject
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
@@ -23,6 +23,41 @@ pdfmetrics.registerFont(UnicodeCIDFont('HeiseiMin-W3'))
 
 class PasswordRequired(ValueError):
     pass
+
+
+def merge_line_rects(rects):
+    """Join character boxes into one (left, bottom, right, top) band per run of text.
+
+    Boxes on the same line share the line's full height, so a highlight does
+    not step up and down with each glyph. A wide gap starts a new band, which
+    keeps two columns on the same baseline apart.
+    """
+    boxes=[(min(a,c),min(b,d),max(a,c),max(b,d)) for a,b,c,d in rects]
+    solid=[box for box in boxes if box[3]-box[1]>.5 and box[2]-box[0]>0]
+    if not solid:return []
+    lines=[]
+    for box in sorted(solid,key=lambda r:-(r[1]+r[3])/2):
+        middle=(box[1]+box[3])/2;height=box[3]-box[1]
+        line=next((l for l in lines if abs((l[1]+l[3])/2-middle)<.6*max(l[3]-l[1],height)),None)
+        if line is None:lines.append([box[0],box[1],box[2],box[3],[box]])
+        else:
+            line[1]=min(line[1],box[1]);line[3]=max(line[3],box[3]);line[4].append(box)
+    # Spaces have no height of their own; they belong to the line they sit on.
+    for box in boxes:
+        if box in solid or box[2]<=box[0]:continue
+        middle=(box[1]+box[3])/2
+        line=min(lines,key=lambda l:abs((l[1]+l[3])/2-middle))
+        if line[1]-2<=middle<=line[3]+2:line[4].append(box)
+    bands=[]
+    for _,bottom,_,top,members in lines:
+        height=top-bottom;pad=height*.08;run=None
+        for box in sorted(members,key=lambda r:r[0]):
+            if run is not None and box[0]-run[1]<=max(6,height*2.5):run[1]=max(run[1],box[2])
+            else:
+                if run:bands.append((run[0],bottom-pad,run[1],top+pad))
+                run=[box[0],box[2]]
+        bands.append((run[0],bottom-pad,run[1],top+pad))
+    return bands
 
 
 def read_pdf(path, password=''):
@@ -163,15 +198,26 @@ class Document:
         self.highlight_rects(index,[rect],color)
 
     def highlight_rects(self,index,rects,color='#ffff00'):
+        """Highlight text boxes as one annotation with an even band per line."""
         self.ensure_allowed('annotate')
-        if not rects:return
+        bands=merge_line_rects(rects)
+        if not bands:return
         self.checkpoint()
-        for rect in rects:
-            x1, y1, x2, y2 = rect
-            points = ArrayObject([FloatObject(v) for v in (x1,y2,x2,y2,x1,y1,x2,y1)])
-            annotation=Highlight(rect=rect,quad_points=points)
-            annotation[NameObject('/C')]=ArrayObject([FloatObject(int(color.lstrip('#')[i:i+2],16)/255) for i in (0,2,4)])
-            self.writer.add_annotation(index,annotation)
+        left=min(b[0] for b in bands);bottom=min(b[1] for b in bands);right=max(b[2] for b in bands);top=max(b[3] for b in bands)
+        quads=ArrayObject([FloatObject(v) for x1,y1,x2,y2 in bands for v in (x1,y2,x2,y2,x1,y1,x2,y1)])
+        annotation=Highlight(rect=(left,bottom,right,top),quad_points=quads)
+        annotation[NameObject('/C')]=ArrayObject([FloatObject(int(color.lstrip('#')[i:i+2],16)/255) for i in (0,2,4)])
+        annotation[NameObject('/F')]=NumberObject(4)
+        # An explicit appearance keeps the colour and blending the same in every viewer.
+        stream=BytesIO();drawing=canvas.Canvas(stream,pagesize=(right-left,top-bottom))
+        drawing.setFillColor(color);drawing.setBlendMode('Multiply')
+        for x1,y1,x2,y2 in bands:
+            radius=min(2.5,(y2-y1)/4,(x2-x1)/2)
+            drawing.roundRect(x1-left,y1-bottom,x2-x1,y2-y1,radius,stroke=0,fill=1)
+        drawing.save();appearance_page=PdfReader(stream).pages[0];appearance=DecodedStreamObject();appearance.set_data(appearance_page.get_contents().get_data())
+        appearance.update({NameObject('/Type'):NameObject('/XObject'),NameObject('/Subtype'):NameObject('/Form'),NameObject('/BBox'):ArrayObject([FloatObject(v) for v in (0,0,right-left,top-bottom)]),NameObject('/Resources'):appearance_page['/Resources'].clone(self.writer)})
+        annotation[NameObject('/AP')]=DictionaryObject({NameObject('/N'):self.writer._add_object(appearance)})
+        self.writer.add_annotation(index,annotation)
 
     def comment(self,index,text,x,y):
         self.ensure_allowed('annotate')
@@ -279,6 +325,16 @@ class Document:
             writer._encryption=self.source_reader._encryption
             writer._encrypt_entry=self.source_reader.trailer['/Encrypt'].clone(writer)
             if '/ID' in self.source_reader.trailer:writer._ID=self.source_reader.trailer['/ID'].clone(writer)
+        # Keep the file identifier byte for byte. Read back as text, some
+        # identifiers are re-encoded on writing, and the book would then look
+        # like a different one to reading-progress sync.
+        try:
+            identifier=self.source_reader.trailer.get('/ID')
+            identifier=identifier.get_object() if hasattr(identifier,'get_object') else identifier
+            if identifier and not preserve_security:
+                parts=[part.get_object() if hasattr(part,'get_object') else part for part in identifier]
+                writer._ID=ArrayObject([ByteStringObject(bytes(part.original_bytes) if hasattr(part,'original_bytes') else bytes(part)) for part in parts])
+        except Exception:pass
         target = Path(path)
         fd, temporary = tempfile.mkstemp(suffix='.pdf', dir=target.parent)
         try:

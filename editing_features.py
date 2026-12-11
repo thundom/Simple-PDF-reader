@@ -30,13 +30,6 @@ class EditingFeatures:
             def rotate(a=angle):self.rotate_page(a);window.destroy()
             ttk.Button(window,text=tr(label)+'    '+SHORTCUTS[label],command=lambda f=rotate:self.guard(f)).pack(fill='x',padx=22,pady=8)
         self.theme_dialog(window)
-    def highlight_options(self):
-        self.require();window=tk.Toplevel(self);window.title(tr('高亮颜色'));window.transient(self)
-        for label,color in COLORS:
-            def select(c=color):self.preferences['highlight_color']=c;self.save_preferences();self.set_mode('text_highlight');window.destroy()
-            swatch=Image.new('RGBA',(24,24));ImageDraw.Draw(swatch).rounded_rectangle((1,1,22,22),radius=6,fill=color)
-            image=ImageTk.PhotoImage(swatch,master=window);button=ttk.Button(window,text=tr(label),image=image,compound='left',command=lambda f=select:self.guard(f));button.swatch=image;button.pack(fill='x',padx=20,pady=4)
-        ttk.Label(window,text=tr('选择颜色后，点击区域的两个角')).pack(padx=20,pady=12)
     def signature(self):
         self.require();window=tk.Toplevel(self);window.title(tr('填写和签名'));window.transient(self);window.resizable(False,False)
         store=SignatureStore();drawing=Image.new('RGBA',(1120,360));pen=ImageDraw.Draw(drawing);last=[None]

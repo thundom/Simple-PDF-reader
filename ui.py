@@ -12,6 +12,28 @@ SCALE=8
 STROKE=1.7
 _CACHE={}
 
+# Tk may only be called from its own thread. The garbage collector can run in
+# any thread, so an image freed during a transfer would call Tk from there and
+# stall that thread. Such images are queued and released from the Tk thread.
+import threading
+_TK_THREAD=threading.get_ident();_orphans=[];_pil_delete=ImageTk.PhotoImage.__del__
+
+def _delete_image(self):
+    if threading.get_ident()==_TK_THREAD:return _pil_delete(self)
+    try:
+        photo=self._PhotoImage__photo;name=photo.name;photo.name=None
+        if name:_orphans.append((photo.tk,name))
+    except Exception:pass
+
+ImageTk.PhotoImage.__del__=_delete_image
+
+def release_images():
+    """Free images whose last reference was dropped off the Tk thread."""
+    while _orphans:
+        tk_app,name=_orphans.pop()
+        try:tk_app.call('image','delete',name)
+        except Exception:pass
+
 
 class Pen:
     """Round-capped strokes on the icon grid."""

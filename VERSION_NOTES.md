@@ -1,3 +1,17 @@
+# Version 0.13.0
+
+**Reading.** A find bar (Ctrl+F) highlights every match as you type and steps through them with Enter and Shift+Enter. Links inside PDFs are clickable: page links jump (Alt+Backspace goes back) and web links open after showing the full address. Tools → Check document links lists every link and tests web addresses on request. Night reading inverts pages, and Ctrl+1 shows the page at actual size.
+
+**Reading progress across devices.** Preferences → Advanced can point at a folder that OneDrive, Dropbox or a NAS mirrors. Each book's page and position is saved there, and a newer position from another device is offered, never applied silently. No account is needed and the PDF itself is not copied.
+
+**Interface.** The icon set is redrawn in one line style. Dialogs carry the app icon, open over the reader and close with Esc. The cloud library, signature, export and OCR windows are reworked; export now offers the current page, every page or the text, with a choice of image sharpness. The tool panel marks the tool in use, and Esc puts it away.
+
+**Highlighting.** Text highlights are one even band per line instead of a box per letter, and dragging along a line now selects it the way a text editor does. The highlight strip sits below the page, switches between following text and drawing freely, marks the chosen colour, and offers four marker widths. Help → About is a proper dialog with the version, licence and component list.
+
+**Merge PDFs.** Tools → Merge PDFs… opens a window that takes several files at once, shows their page counts, and lets you reorder them by dragging or sort them by name with numbers read as numbers (2 before 10; in the Chinese interface 第二章 before 第十章). The result is saved as a new file, so the originals stay as they are, and it works from the home page without a document open.
+
+**Fixes.** OCR uses an installed Windows language pack when the requested one is missing instead of failing. Export reports what it wrote. Creating a PDF filters the file picker to convertible types. Saving keeps a PDF's identifier byte for byte, so reading-progress sync still recognises the book.
+
 # Version 0.12.0
 
 **Edit PDF.** The Edit PDF tool used to open a borderless pop-up that Windows placed behind the reader, so nothing seemed to happen. It now opens an editing mode similar to Acrobat's: dotted boxes mark text blocks, images, and form objects; click text to edit it in place (position, size, colour, and alignment are kept and paragraphs re-wrap); the Format panel sets font, size, colour, bold, italic, underline, and alignment, with an installed CJK font for characters a font lacks. Objects can be moved, resized, rotated, flipped, deleted, or replaced, and the edit bar adds text, images, links, page cropping, headers and footers, and watermarks, with Undo and Redo. The mode follows the current theme and works per tab. Organize pages opens a regular menu.

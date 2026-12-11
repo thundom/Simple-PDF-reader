@@ -36,7 +36,7 @@ rows(r'''
 旋转页面|Rotate page|ページを回転
 删除页面|Delete page|ページを削除
 撤销|Undo|元に戻す
-合并文件|Combine files|ファイルを結合
+合并文件|Merge PDFs…|PDF を結合…
 提取页面|Extract pages|ページを抽出
 分割 PDF|Split PDF|PDF を分割
 加密 PDF|Protect PDF|PDF を保護
@@ -825,4 +825,54 @@ Windows 未安装 {0} 的文字识别语言包。请在“设置 > 时间和语�
 识别语言|Recognition language|認識言語
 手写签名|Draw a signature|手書き署名
 在下方用鼠标或触控笔签名，然后点击“使用签名”并在页面上点击放置。|Sign below with the mouse or a pen, choose Use signature, then click the page to place it.|下にマウスかペンで署名し、「署名を使用」を選んでからページをクリックして配置します。
+''')
+
+rows(r'''
+版本 {0}|Version {0}|バージョン {0}
+免费的本地 PDF 阅读与编辑工具|A free PDF reader and editor that works on your own PC|自分の PC で動く無料の PDF リーダー兼エディター
+MIT 开源许可证，可免费使用、修改和分发|MIT open-source licence: free to use, change and share|MIT オープンソースライセンス：無料で使用・変更・配布できます
+文档只在本机处理；云同步需你主动登录后才会启用|Documents stay on this PC. Cloud sync starts only after you sign in.|文書はこの PC 内で処理されます。クラウド同期はサインイン後にのみ有効になります。
+许可证|Licence|ライセンス
+隐私|Privacy|プライバシー
+组件|Components|コンポーネント
+版权|Copyright|著作権
+项目主页|Project page|プロジェクトページ
+第三方声明|Third-party notices|サードパーティの通知
+未找到许可证文件。|The licence file was not found.|ライセンスファイルが見つかりません。
+''')
+
+rows(r'''
+高亮|Highlight|ハイライト
+文字|Text|テキスト
+画笔|Marker|マーカー
+沿文字逐行高亮|Highlight text line by line|テキストを行ごとにハイライト
+自由涂画，适合图片和扫描件|Draw freely: for pictures and scans|自由に描く：画像やスキャン向け
+''')
+
+rows(r'''
+合并 PDF|Merge PDFs|PDF を結合
+按下面的顺序合成一个新文件，原文件不会被修改。可拖动行调整顺序。|The files are joined in this order into a new file; the originals are not changed. Drag a row to reorder.|この順序で新しいファイルに結合します。元のファイルは変更されません。行をドラッグして並べ替えられます。
+点击“添加文件…”选择要合并的 PDF|Choose Add files… to pick the PDFs to merge|「ファイルを追加…」で結合する PDF を選びます
+共 {0} 个文件 · {1} 页|{0} files · {1} pages|{0} ファイル · {1} ページ
+此 PDF 的权限不允许合并页面|This PDF's permissions do not allow its pages to be merged|この PDF の権限ではページを結合できません
+以下文件无法添加：|These files could not be added:|次のファイルは追加できませんでした：
+选择要合并的 PDF|Choose PDFs to merge|結合する PDF を選択
+请至少添加两个 PDF|Add at least two PDFs|PDF を 2 つ以上追加してください
+这个文件正在阅读器中打开，请换一个文件名保存。|That file is open in the reader. Save under a different name.|そのファイルはリーダーで開いています。別の名前で保存してください。
+已合并 {0} 个文件，共 {1} 页：{2}|Merged {0} files, {1} pages: {2}|{0} ファイル、{1} ページを結合しました：{2}
+添加文件…|Add files…|ファイルを追加…
+上移|Move up|上へ
+下移|Move down|下へ
+移除|Remove|削除
+清空|Clear|すべて削除
+合并并保存…|Merge and save…|結合して保存…
+（当前文档）|(open document)|（開いている文書）
+''')
+
+rows(r'''
+按文件名排序|Sort by name|名前順に並べ替え
+''')
+
+rows(r'''
+数字按大小排序：2 排在 10 前面。再点一次倒序。|Numbers sort by value: 2 comes before 10. Choose again for the reverse order.|数字は値の順：2 は 10 の前。もう一度選ぶと逆順になります。
 ''')

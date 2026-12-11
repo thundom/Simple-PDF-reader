@@ -95,6 +95,62 @@ def selectable_characters(doc,index):
         values.append((word['text']+' ',box))
     return values
 
+def text_runs(values):
+    """Runs of characters in reading order: [{'left','right','bottom','top','chars'}]."""
+    solid=[item for item in values if item[1][3]-item[1][1]>.5]
+    lines=[]
+    for item in sorted(solid,key=lambda v:-(v[1][1]+v[1][3])/2):
+        box=item[1];middle=(box[1]+box[3])/2;height=box[3]-box[1]
+        line=next((l for l in lines if abs((l['bottom']+l['top'])/2-middle)<.6*max(l['top']-l['bottom'],height)),None)
+        if line is None:lines.append({'bottom':box[1],'top':box[3],'chars':[item]})
+        else:line['bottom']=min(line['bottom'],box[1]);line['top']=max(line['top'],box[3]);line['chars'].append(item)
+    if not lines:return []
+    for item in values:
+        box=item[1]
+        if box[3]-box[1]>.5:continue
+        middle=(box[1]+box[3])/2;line=min(lines,key=lambda l:abs((l['bottom']+l['top'])/2-middle))
+        if line['bottom']-2<=middle<=line['top']+2:line['chars'].append(item)
+    runs=[]
+    for line in sorted(lines,key=lambda l:-(l['bottom']+l['top'])/2):
+        height=line['top']-line['bottom'];run=None
+        for item in sorted(line['chars'],key=lambda v:v[1][0]):
+            box=item[1]
+            if run is not None and box[0]-run['right']<=max(6,height*2.5):run['right']=max(run['right'],box[2]);run['chars'].append(item)
+            else:
+                run={'left':box[0],'right':box[2],'bottom':line['bottom'],'top':line['top'],'chars':[item]};runs.append(run)
+    return runs
+
+def select_flow(values,start,end):
+    """Characters between two points in reading order, as a text editor selects.
+
+    Returns (text, [(char, box), ...]); each box is stretched to its line's
+    height so the result can be drawn or highlighted as even bands.
+    """
+    runs=text_runs(values)
+    if not runs:return '',[]
+    def locate(point):
+        x,y=point
+        def distance(run):
+            dx=max(run['left']-x,0,x-run['right']);dy=max(run['bottom']-y,0,y-run['top'])
+            return dy*3+dx
+        return min(range(len(runs)),key=lambda n:distance(runs[n]))
+    first,last=locate(start),locate(end)
+    if first>last or (first==last and start[0]>end[0]):first,last,start,end=last,first,end,start
+    def centre(item):return (item[1][0]+item[1][2])/2
+    if first==last:chosen=[(first,[item for item in runs[first]['chars'] if start[0]<=centre(item)<=end[0]])]
+    else:
+        left=min(runs[first]['left'],runs[last]['left']);right=max(runs[first]['right'],runs[last]['right'])
+        chosen=[(first,[item for item in runs[first]['chars'] if centre(item)>=start[0]])]
+        # Lines in between count only when they sit in the same column.
+        chosen+=[(n,list(runs[n]['chars'])) for n in range(first+1,last) if runs[n]['right']>=left and runs[n]['left']<=right]
+        chosen.append((last,[item for item in runs[last]['chars'] if centre(item)<=end[0]]))
+    parts=[];picked=[]
+    for number,items in chosen:
+        if not items:continue
+        run=runs[number];parts.append(''.join(text for text,_ in items).rstrip())
+        picked+=[(text,(box[0],run['bottom'],box[2],run['top'])) for text,box in items]
+    return '\n'.join(parts),picked
+
 def select_characters(values,rect):
     x0,y0,x1,y1=rect
     return [(text,box) for text,box in values if x0<=(box[0]+box[2])/2<=x1 and y0<=(box[1]+box[3])/2<=y1]

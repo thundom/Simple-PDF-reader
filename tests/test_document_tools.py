@@ -19,7 +19,7 @@ class DocumentToolsTests(unittest.TestCase):
         values=characters(doc,0);self.assertEqual(''.join(v[0] for v in values),'Simple')
         self.assertEqual(len(select_characters(values,(0,0,600,800))),6)
         saved=self.root/'searchable.pdf';doc.save(saved);self.assertIn('Simple',PdfReader(saved).pages[0].extract_text())
-        doc.highlight_rects(0,[v[1] for v in values]);self.assertEqual(len(doc.writer.pages[0]['/Annots']),6)
+        doc.highlight_rects(0,[v[1] for v in values]);self.assertEqual(len(doc.writer.pages[0]['/Annots']),1)
         doc.undo();self.assertFalse(doc.writer.pages[0].get('/Annots'));self.assertIn('Simple',doc.writer.pages[0].extract_text())
     def test_removes_only_exact_watermark_text_and_tagged_watermarks(self):
         path=self.root/'marked.pdf';c=canvas.Canvas(str(path));c.drawString(30,700,'Keep body');c.drawString(30,650,'DRAFT');c.save();doc=Document(path)

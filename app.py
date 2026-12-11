@@ -9,7 +9,7 @@ import queue
 from PIL import ImageTk, Image, ImageDraw, ImageOps
 import i18n
 from i18n import tr
-from ui import icon, Tooltip
+from ui import icon, Tooltip, release_images
 from core import Document, PasswordRequired, convert_to_pdf
 from library import Library, make_bundle, restore_bundle
 
@@ -20,6 +20,7 @@ from advanced_tools import AdvancedTools
 from edit_mode import EditMode
 from update_ui import Updates
 from find_ui import FindFeatures
+from merge_ui import MergeFeatures
 from links import LinkFeatures
 from progress_sync import ProgressSyncFeatures
 from version import VERSION
@@ -27,7 +28,7 @@ from version import VERSION
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
 
 
-class App(ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
+class App(MergeFeatures, ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
@@ -160,12 +161,12 @@ class App(ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, A
     def active_tool(self):
         if getattr(self, 'editing', False):
             return 'edit'
-        return {'comment': 'comment', 'marker': 'highlight', 'line': 'line', 'rectangle': 'rectangle', 'signature': 'signature'}.get(self.mode)
+        return {'comment': 'comment', 'marker': 'highlight', 'text_highlight': 'highlight', 'line': 'line', 'rectangle': 'rectangle', 'signature': 'signature'}.get(self.mode)
 
     def watch_tools(self):
         """Keep the Tools panel showing which tool the next click will use."""
         try:
-            self.update_tool_state()
+            release_images();self.update_tool_state()
         finally:
             self._tool_watch = self.after(200, self.watch_tools)
 
@@ -214,15 +215,65 @@ class App(ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, A
     def collaboration(self):
         messagebox.showinfo(tr('高级协作'), tr('本地版不含远程签署、邮件通知或协作服务器。请保存 PDF 后使用自己的邮件或协作服务发送。'), parent=self)
 
+    def about_file(self, name):
+        directory = Path(getattr(sys, '_MEIPASS', Path(__file__).parent))
+        for file in (directory/name, Path(sys.executable).parent/name):
+            if file.exists():
+                return file.read_text('utf-8')
+        return ''
+
+    def show_notice(self, title, names, parent=None):
+        """Licence texts in a scrolling window of their own, not in About itself."""
+        window = tk.Toplevel(parent or self);window.title(tr(title));window.geometry('720x560');window.transient(parent or self)
+        p = self.palette();frame = ttk.Frame(window, padding=(16, 16, 16, 8));frame.pack(fill='both', expand=True)
+        box = tk.Text(frame, wrap='word', bg=p['surface'], fg=p['text'], relief='flat', highlightthickness=1, highlightbackground=p['rail'], font=('Consolas', 10), padx=14, pady=12)
+        scroll = ttk.Scrollbar(frame, command=box.yview);box.configure(yscrollcommand=scroll.set)
+        scroll.pack(side='right', fill='y');box.pack(side='left', fill='both', expand=True)
+        box.insert('end', '\n\n'.join(text for text in (self.about_file(name) for name in names) if text) or tr('未找到许可证文件。'));box.configure(state='disabled')
+        ttk.Button(window, text=tr('关闭'), command=window.destroy).pack(anchor='e', padx=16, pady=(4, 14))
+        self.theme_dialog(window);return window
+
     def about(self):
-        directory=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))
-        window=tk.Toplevel(self); window.title(f'Simple PDF reader · {VERSION} · MIT')
-        box=tk.Text(window,width=95,height=28,wrap='word'); box.pack(fill='both',expand=True)
-        for name in ['LICENSE','THIRD_PARTY_NOTICES.md']:
-            file=directory/name
-            if not file.exists(): file=Path(sys.executable).parent/name
-            if file.exists(): box.insert('end',file.read_text('utf-8')+'\n\n')
-        box.configure(state='disabled')
+        existing = getattr(self, 'about_window', None)
+        if existing is not None and existing.winfo_exists():
+            existing.lift();existing.focus_set();return existing
+        from importlib import metadata
+        window = tk.Toplevel(self);window.title(tr('关于') + ' Simple PDF reader');window.transient(self);window.resizable(False, False);self.about_window = window
+        p = self.palette();body = ttk.Frame(window, padding=(34, 30, 34, 22));body.pack(fill='both', expand=True)
+        head = ttk.Frame(body);head.pack(fill='x')
+        logo = Path(getattr(sys, '_MEIPASS', Path(__file__).parent))/'assets'/'brand.png'
+        if logo.exists():
+            with Image.open(logo) as source:
+                window.logo = ImageTk.PhotoImage(source.convert('RGBA').resize((76, 76), Image.Resampling.LANCZOS), master=window)
+            ttk.Label(head, image=window.logo).pack(side='left', padx=(0, 20))
+        title = ttk.Frame(head);title.pack(side='left', fill='x', expand=True)
+        ttk.Label(title, text='Simple PDF reader', font=('Segoe UI Semibold', 19)).pack(anchor='w')
+        ttk.Label(title, text=tr('版本 {0}').format(VERSION), foreground=p['muted'], font=('Segoe UI', 10)).pack(anchor='w', pady=(2, 0))
+        ttk.Label(title, text=tr('免费的本地 PDF 阅读与编辑工具'), font=('Segoe UI', 10)).pack(anchor='w', pady=(8, 0))
+        ttk.Separator(body).pack(fill='x', pady=(22, 16))
+        facts = ttk.Frame(body);facts.pack(fill='x')
+        parts = []
+        for label, package in [('pypdf', 'pypdf'), ('PDFium', 'pypdfium2'), ('Pillow', 'pillow'), ('ReportLab', 'reportlab')]:
+            try:
+                parts.append(f'{label} {metadata.version(package)}')
+            except Exception:
+                parts.append(label)
+        rows = [('许可证', tr('MIT 开源许可证，可免费使用、修改和分发')), ('隐私', tr('文档只在本机处理；云同步需你主动登录后才会启用')), ('组件', ' · '.join(parts) + f' · Python {sys.version_info.major}.{sys.version_info.minor}'), ('版权', '© 2026 thundom')]
+        for number, (label, value) in enumerate(rows):
+            ttk.Label(facts, text=tr(label), foreground=p['muted'], font=('Segoe UI', 9)).grid(row=number, column=0, sticky='nw', padx=(0, 18), pady=4)
+            ttk.Label(facts, text=value, font=('Segoe UI', 9), wraplength=380, justify='left').grid(row=number, column=1, sticky='w', pady=4)
+        ttk.Separator(body).pack(fill='x', pady=(16, 16))
+        links = ttk.Frame(body);links.pack(fill='x')
+
+        def web(url):
+            import webbrowser
+            webbrowser.open(url)
+        for label, action in [('项目主页', lambda: web('https://github.com/thundom/Simple-PDF-reader')), ('许可证', lambda: self.show_notice('许可证', ['LICENSE'], window)), ('第三方声明', lambda: self.show_notice('第三方声明', ['THIRD_PARTY_NOTICES.md'], window))]:
+            ttk.Button(links, text=tr(label), command=lambda f=action: self.guard(f)).pack(side='left', padx=(0, 8))
+        ttk.Button(links, text=tr('关闭'), style='Accent.TButton', command=window.destroy).pack(side='right')
+        if hasattr(self, 'check_updates'):
+            ttk.Button(links, text=tr('检查更新…'), command=lambda: self.guard(self.check_updates)).pack(side='right', padx=(0, 8))
+        self.theme_dialog(window);return window
 
     def export_menu(self):
         """Export the page, every page or the text, with a choice of image sharpness."""
@@ -655,22 +706,6 @@ class App(ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, A
         self.require()
         if messagebox.askyesno(tr('删除页面'), tr('删除第 {0} 页？').format(self.page + 1)):
             self.mutate('delete')
-
-    def merge(self):
-        self.require()
-        path = filedialog.askopenfilename(filetypes=[('PDF', '*.pdf')])
-        if not path:
-            return
-        password = ''
-        while True:
-            try:
-                self.doc.append(path, password)
-                break
-            except PasswordRequired:
-                password = simpledialog.askstring(tr('密码文件'), tr('输入待合并 PDF 的密码：'), show='*', parent=self)
-                if password is None:
-                    return
-        self.refresh()
 
     def extract(self):
         self.require()

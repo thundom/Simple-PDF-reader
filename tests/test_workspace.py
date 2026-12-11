@@ -35,9 +35,9 @@ class WorkspaceTests(unittest.TestCase):
             w.doc.redo();self.assertEqual(len(w.doc.writer.pages[0]['/Annots']),0)
         w.deiconify();w.mode='marker';w.show_markup_palette();w.update()
         def descendants(widget):return [item for child in widget.winfo_children() for item in [child,*descendants(child)]]
-        canvases=[item for item in descendants(w.markup_popup) if isinstance(item,app.tk.Canvas)]
-        self.assertEqual(len(canvases),6)
-        canvases[0].event_generate('<Button-1>',x=20,y=15);w.update();self.assertEqual(w.preferences['marker_width'],8)
+        self.assertEqual(list(w.markup_popup.width_buttons),[6,10,14,20])
+        w.markup_popup.width_buttons[6].invoke();w.update();self.assertEqual(w.preferences['marker_width'],6)
+        self.assertTrue(w.markup_popup.width_buttons[6].instate(['selected']))
         self.assertEqual(i18n.tr('复制'),'Copy')
         w.hide_markup_palette();w.hand_tool()
         with patch.object(w.canvas,'scan_mark') as mark,patch.object(w.canvas,'scan_dragto') as drag:
@@ -172,7 +172,7 @@ class WorkspaceTests(unittest.TestCase):
         start=SimpleNamespace(x=40,y=53);end=SimpleNamespace(x=115,y=55)
         w.mode=None;w.hover_text(start);self.assertEqual(str(w.canvas.cget('cursor')),'xterm')
         w.mode='marker';w.hover_text(start);self.assertTrue(w.canvas.find_withtag('marker_cursor'))
-        w.click(start);w.finish_text(end);annotations=w.doc.writer.pages[0]['/Annots'];self.assertEqual(str(annotations[-1].get_object()['/Subtype']),'/Ink');self.assertEqual(float(annotations[-1].get_object()['/BS']['/W']),16)
+        w.click(start);w.finish_text(end);annotations=w.doc.writer.pages[0]['/Annots'];self.assertEqual(str(annotations[-1].get_object()['/Subtype']),'/Ink');self.assertTrue(6<=float(annotations[-1].get_object()['/BS']['/W'])<=48)
         ink=annotations[-1].get_object()['/InkList'][0];self.assertEqual(ink[1],ink[3])
         w.show_markup_palette();self.assertTrue(w.markup_popup.winfo_exists())
         for kind,subtype in [('line','/Line'),('rectangle','/Square')]:

@@ -105,6 +105,8 @@ class ThemeFeatures:
                 if handler:window.tk.call(handler)
                 else:window.destroy()
             window.bind('<Escape>',close,add='+')
+            # Floating tool strips choose their own place beside the page.
+            if getattr(window,'_keep_position',False):return
             window.update_idletasks()
             requested=window.geometry().split('+')[0].split('x');width=max(window.winfo_reqwidth(),int(requested[0]));height=max(window.winfo_reqheight(),int(requested[1]))
             if width<=1 or height<=1:width,height=window.winfo_reqwidth(),window.winfo_reqheight()

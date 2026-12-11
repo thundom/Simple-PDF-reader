@@ -109,6 +109,15 @@ class CoreUpgradeTests(unittest.TestCase):
         self.assertNotEqual(book_id(other),first)
         self.assertRegex(first,r'^[a-z]+-[0-9a-f]{40}$')
 
+    def test_book_id_survives_saving_whatever_bytes_the_identifier_holds(self):
+        from pypdf import PdfReader,PdfWriter
+        from pypdf.generic import ArrayObject,ByteStringObject
+        for number,raw in enumerate((bytes(range(16)),b'\xfe\xff'+bytes(range(1,15)),b'(\\)\r\n'+bytes(range(200,211)))):
+            source=self.directory/f'id{number}.pdf';writer=PdfWriter(clone_from=PdfReader(self.path))
+            writer._ID=ArrayObject([ByteStringObject(raw),ByteStringObject(raw)]);writer.write(source)
+            doc=Document(source);first=book_id(doc);doc.highlight(0,(10,10,60,30));saved=self.directory/f'id{number}-saved.pdf';doc.save(saved)
+            self.assertEqual(book_id(Document(saved)),first,raw)
+
     def test_progress_folder_roundtrip_conflicts_and_validation(self):
         folder=self.directory/'Synced';folder.mkdir();book=book_id(self.doc)
         laptop=ProgressFolder(folder,'Laptop');tablet=ProgressFolder(folder,'Tablet')
@@ -442,7 +451,7 @@ class ReaderUpgradeTests(unittest.TestCase):
             first,*rest=[self.pointer(0,x,y) for x,y in points];self.w.click(first)
             for event in rest:self.w.drag_text(event)
             self.w.release_text(rest[-1]);self.pump()
-        for start,subtype,points in [(lambda:self.w.shape_tool('line'),'/Line',[(60,120),(150,150),(240,170)]),(lambda:self.w.shape_tool('rectangle'),'/Square',[(60,220),(150,250),(240,270)]),(self.w.highlight_options,'/Ink',[(60,330),(150,332),(240,334)])]:
+        for start,subtype,points in [(lambda:self.w.shape_tool('line'),'/Line',[(60,120),(150,150),(240,170)]),(lambda:self.w.shape_tool('rectangle'),'/Square',[(60,220),(150,250),(240,270)]),(lambda:(self.w.preferences.__setitem__('highlight_kind','marker'),self.w.highlight_options()),'/Ink',[(60,330),(150,332),(240,334)])]:
             before=kinds().count(subtype);self.w.guard(start);self.pump();drag(points)
             self.assertEqual(kinds().count(subtype),before+1,subtype);self.w.cancel_tool();self.pump()
         self.w.guard(lambda:self.w.set_mode('comment'));event=self.pointer(0,300,500)
@@ -486,6 +495,219 @@ class ReaderUpgradeTests(unittest.TestCase):
         for text in ('导出内容','全部文字为 TXT 文本','图片清晰度','导出…','已退出当前工具','识别语言','手写签名','可转换的文件'):
             for language in ('en','ja'):
                 with patch.object(i18n,'language',language):self.assertNotEqual(i18n.tr(text),text,(text,language))
+
+    # ---- highlighting ----
+    def highlights(self):
+        return [a.get_object() for a in self.w.doc.writer.pages[0].get('/Annots',[]) if a.get_object().get('/Subtype')=='/Highlight']
+
+    def highlight_drag(self,*points):
+        self.w.set_mode('text_highlight');self.pump()
+        first,*rest=[self.pointer(0,x,y) for x,y in points];self.w.click(first)
+        for event in rest:self.w.drag_text(event)
+        self.w.release_text(rest[-1]);self.pump()
+
+    def needle_line(self):
+        from document_tools import selectable_characters,text_runs
+        return next(run for run in text_runs(selectable_characters(self.w.doc,0)) if 'needle' in ''.join(t for t,_ in run['chars']))
+
+    def test_dragging_along_one_line_highlights_it_as_a_single_even_band(self):
+        run=self.needle_line();y=(run['bottom']+run['top'])/2
+        self.highlight_drag((run['left']+1,y),((run['left']+run['right'])/2,y),(run['right']-1,y))
+        marks=self.highlights();self.assertEqual(len(marks),1)
+        mark=marks[0];self.assertEqual(len(mark['/QuadPoints']),8);self.assertIn('/AP',mark)
+        left,bottom,right,top=(float(v) for v in mark['/Rect'])
+        self.assertLessEqual(left,run['left']+1);self.assertGreaterEqual(right,run['right']-1)
+        self.assertLessEqual(bottom,run['bottom']);self.assertGreaterEqual(top,run['top'])
+        self.assertEqual(self.w.mode,'text_highlight')
+        self.assertIn('needle',self.w.selected_text)
+        self.w.undo();self.pump();self.assertEqual(self.highlights(),[])
+
+    def test_highlight_shows_in_the_rendered_page_and_keeps_text_readable(self):
+        run=self.needle_line();y=(run['bottom']+run['top'])/2
+        before=self.w.doc.render(0,2).convert('RGB')
+        self.w.preferences['highlight_color']='#ffdf32';self.highlight_drag((run['left']+1,y),(run['right']-1,y))
+        after=self.w.doc.render(0,2).convert('RGB');height=after.height
+        box=(int(run['left']*2),int(height-run['top']*2),int(run['right']*2),int(height-run['bottom']*2))
+        colours=after.crop(box).getcolors(100000);total=sum(n for n,_ in colours)
+        yellow=sum(n for n,(r,g,b) in colours if r>230 and g>190 and b<120)
+        dark=sum(n for n,(r,g,b) in colours if r<90 and g<90 and b<90)
+        self.assertGreater(yellow/total,.55);self.assertGreater(dark,0)
+        self.assertEqual(before.crop(box).getcolors(100000)[0][1] if len(before.crop(box).getcolors(100000))==1 else None,None)
+        # Nothing outside the band changes.
+        self.assertEqual(before.crop((0,0,after.width,box[1]-8)).tobytes(),after.crop((0,0,after.width,box[1]-8)).tobytes())
+
+    def test_flow_selection_follows_reading_order_across_lines(self):
+        from document_tools import select_flow
+        def row(text,x,y):return [(c,(x+n*6,y,x+n*6+5,y+10)) for n,c in enumerate(text)]
+        values=row('alpha beta',40,100)+row('gamma delta',40,80)+row('omega',40,60)+row('other column',300,80)
+        text,picked=select_flow(values,(40+6*6,105),(40+4*6+5,65))
+        self.assertEqual(text,'beta\ngamma delta\nomega')
+        self.assertNotIn('other',text)
+        self.assertEqual(select_flow(values,(40+4*6+5,65),(40+6*6,105))[0],text)
+        self.assertEqual(select_flow(values,(41,85),(40+5*6-1,85))[0],'gamma')
+        self.assertEqual({box[3]-box[1] for _,box in picked},{10})
+        self.assertEqual(select_flow([],(0,0),(5,5)),('',[]))
+
+    def test_line_bands_have_one_height_and_split_at_columns(self):
+        from core import merge_line_rects
+        bands=merge_line_rects([(10,100,15,106),(16,98,21,110),(22,100,27,100),(28,100,33,107),(300,100,305,108),(10,80,15,88)])
+        self.assertEqual(len(bands),3)
+        first=min(bands,key=lambda b:(-b[3],b[0]))
+        self.assertLessEqual(first[0],10);self.assertGreaterEqual(first[2],33);self.assertLess(first[2],100)
+        self.assertLessEqual(first[1],98);self.assertGreaterEqual(first[3],110)
+        self.assertEqual(merge_line_rects([]),[])
+
+    def test_marker_snapped_to_a_line_covers_the_whole_line_height(self):
+        run=self.needle_line();y=(run['bottom']+run['top'])/2
+        self.w.preferences['highlight_kind']='marker';self.w.guard(self.w.highlight_options);self.pump()
+        events=[self.pointer(0,x,y+dy) for x,dy in ((run['left']+2,0),((run['left']+run['right'])/2,1),(run['right']-2,0))]
+        self.w.click(events[0]);self.w.drag_text(events[1]);self.pump()
+        self.assertTrue(self.w.canvas.find_withtag('markup_preview'))
+        self.w.drag_text(events[2]);self.w.release_text(events[2]);self.pump()
+        ink=next(a.get_object() for a in self.w.doc.writer.pages[0]['/Annots'] if a.get_object().get('/Subtype')=='/Ink')
+        width=float(ink['/BS']['/W']);self.assertGreaterEqual(width,run['top']-run['bottom']);self.assertLess(width,(run['top']-run['bottom'])*1.5)
+        self.w.cancel_tool()
+
+    def test_about_is_a_dialog_with_version_and_licence_behind_a_button(self):
+        import tkinter as tk
+        from tkinter import ttk
+        from version import VERSION
+        window=self.w.about();self.pump()
+        def walk(widget):
+            yield widget
+            for child in widget.winfo_children():yield from walk(child)
+        widgets=list(walk(window))
+        self.assertFalse([w for w in widgets if isinstance(w,tk.Text)])
+        labels=[str(w.cget('text')) for w in widgets if isinstance(w,ttk.Label)]
+        self.assertIn('Simple PDF reader',labels);self.assertTrue(any(VERSION in text for text in labels))
+        self.assertTrue(getattr(window,'logo',None))
+        self.assertIs(self.w.about(),window)
+        buttons={str(w.cget('text')):w for w in widgets if isinstance(w,ttk.Button)}
+        before=set(window.winfo_children());buttons['Licence'].invoke();self.pump()
+        notice=next(c for c in window.winfo_children() if c not in before)
+        text=next(w for w in walk(notice) if isinstance(w,tk.Text)).get('1.0','end')
+        self.assertIn('MIT',text)
+        with patch('webbrowser.open') as opened:buttons['Project page'].invoke()
+        self.assertTrue(opened.call_args[0][0].startswith('https://github.com/'))
+        buttons['Close'].invoke();self.pump();self.assertFalse(window.winfo_exists())
+
+    def test_highlight_strip_switches_between_text_and_marker_and_stays_clear_of_the_page_top(self):
+        self.w.preferences.pop('highlight_kind',None);self.w.guard(self.w.highlight_options);self.pump()
+        strip=self.w.markup_popup
+        self.assertEqual(self.w.mode,'text_highlight');self.assertFalse(hasattr(strip,'width_buttons'))
+        self.assertTrue(strip.kind_buttons['text'].instate(['selected']))
+        self.w.update_tool_state();self.assertTrue(self.w.tool_buttons['highlight'].instate(['selected']))
+        self.assertGreater(strip.winfo_rooty(),self.w.canvas.winfo_rooty()+self.w.canvas.winfo_height()/2)
+        # Marking text keeps the strip, so several passages can follow one another.
+        run=self.needle_line();y=(run['bottom']+run['top'])/2
+        first,last=self.pointer(0,run['left']+1,y),self.pointer(0,run['right']-1,y)
+        self.w.click(first);self.w.drag_text(last);self.w.release_text(last);self.pump()
+        self.assertEqual(len(self.highlights()),1);self.assertTrue(strip.winfo_exists())
+        strip.kind_buttons['marker'].invoke();self.pump();strip=self.w.markup_popup
+        self.assertEqual(self.w.mode,'marker');self.assertEqual(self.w.preferences['highlight_kind'],'marker')
+        self.assertEqual(list(strip.width_buttons),[6,10,14,20])
+        strip.width_buttons[14].invoke();self.pump()
+        self.assertEqual(self.w.preferences['marker_width'],14);self.assertTrue(strip.width_buttons[14].instate(['selected']))
+        self.assertFalse(strip.width_buttons[6].instate(['selected']));self.assertEqual(strip.width_value.get(),'14')
+        colour=list(strip.colour_buttons)[2];strip.colour_buttons[colour].invoke();self.pump()
+        self.assertEqual(self.w.preferences['highlight_color'],colour)
+        strip.event_generate('<Escape>') if False else self.w.close_markup_palette();self.pump()
+        self.assertIsNone(self.w.mode);self.assertFalse(self.w.markup_popup)
+
+    # ---- merging ----
+    def merge_sources(self):
+        paths=[]
+        for n in (1,2):
+            path=self.directory/f'part{n}.pdf';c=canvas.Canvas(str(path),pagesize=(400,500))
+            for page in range(n+1):c.drawString(40,440,f'Part {n} page {page+1}');c.showPage()
+            c.save();paths.append(path)
+        return paths
+
+    def test_merge_window_joins_files_in_the_arranged_order_into_a_new_file(self):
+        from pypdf import PdfReader
+        window=self.w.merge();self.pump()
+        self.assertIs(self.w.merge(),window)
+        self.assertEqual(len(window.merge_items),1);self.assertIn(self.path.name,window.merge_items[0]['name'])
+        self.assertEqual(str(window.merge_go.cget('state')),'disabled')
+        first,second=self.merge_sources();window.merge_add_paths([str(first),str(second)]);self.pump()
+        self.assertEqual([item['pages'] for item in window.merge_items],[6,2,3])
+        self.assertEqual(str(window.merge_go.cget('state')),'normal')
+        window.merge_table.selection_set('2');window.merge_move(-1);self.pump()
+        self.assertEqual([item['pages'] for item in window.merge_items],[6,3,2])
+        self.assertEqual(window.merge_table.item('1','values')[0],'2')
+        before=self.path.read_bytes();target=self.directory/'joined.pdf'
+        with patch('merge_ui.filedialog.asksaveasfilename',return_value=str(target)):window.merge_run()
+        self.pump()
+        self.assertFalse(window.winfo_exists())
+        reader=PdfReader(target);self.assertEqual(len(reader.pages),11)
+        self.assertIn('Page 1 of',reader.pages[0].extract_text());self.assertIn('Part 2',reader.pages[6].extract_text());self.assertIn('Part 1',reader.pages[9].extract_text())
+        self.assertEqual(self.w.doc.path,target);self.assertEqual(len(self.w.doc),11)
+        self.assertEqual(self.path.read_bytes(),before)
+        self.assertIn('joined.pdf',self.w.status.get())
+
+    def test_merge_refuses_to_overwrite_an_open_file_and_reports_bad_files(self):
+        window=self.w.merge();first,_=self.merge_sources();broken=self.directory/'broken.pdf';broken.write_bytes(b'not a pdf')
+        with patch('merge_ui.messagebox.showwarning') as warned:window.merge_add_paths([str(first),str(broken)])
+        self.assertIn('broken.pdf',warned.call_args[0][1]);self.assertEqual(len(window.merge_items),2)
+        with patch('merge_ui.filedialog.asksaveasfilename',return_value=str(self.path)):self.w.guard(window.merge_run)
+        self.assertTrue(self.errors.called);self.errors.reset_mock()
+        self.assertTrue(window.winfo_exists());self.assertEqual(len(self.w.doc),6)
+        window.destroy()
+
+    def test_merge_works_from_the_home_page_and_sits_in_the_tools_menu(self):
+        import re
+        source=(Path(app.__file__).parent/'desktop_features.py').read_text('utf-8')
+        tools=re.search(r"tools=menu\('工具'\)(.*?)window=menu",source,re.S).group(1)
+        self.assertIn("('合并文件',self.merge,'merge')",tools)
+        with patch.object(i18n,'language','en'):self.assertEqual(i18n.tr('合并文件'),'Merge PDFs…')
+        self.w.close_tab(next(iter(self.w.sessions)));self.pump();self.assertIsNone(self.w.doc)
+        window=self.w.merge();self.pump();self.assertEqual(window.merge_items,[])
+        first,second=self.merge_sources();window.merge_add_paths([str(first),str(second)]);target=self.directory/'home.pdf'
+        with patch('merge_ui.filedialog.asksaveasfilename',return_value=str(target)):window.merge_run()
+        self.pump();self.assertEqual(len(self.w.doc),5)
+
+    def test_merge_asks_for_the_password_of_a_protected_file(self):
+        from core import Document
+        locked=self.directory/'locked.pdf';Document(str(self.merge_sources()[0])).save(locked,password='open-1')
+        window=self.w.merge()
+        with patch('merge_ui.simpledialog.askstring',side_effect=['wrong','open-1']) as asked:window.merge_add_paths([str(locked)])
+        self.assertEqual(asked.call_count,2);self.assertEqual(len(window.merge_items),2)
+        with patch('merge_ui.simpledialog.askstring',return_value=None):window.merge_add_paths([str(locked)])
+        self.assertEqual(len(window.merge_items),2);window.destroy()
+
+    def test_merge_sorts_by_file_name_reading_numbers_as_numbers(self):
+        from merge_ui import natural_key
+        self.assertEqual(sorted(['part 10.pdf','Part 2.pdf','part 1.pdf','appendix.pdf'],key=natural_key),['appendix.pdf','part 1.pdf','Part 2.pdf','part 10.pdf'])
+        self.w.close_tab(next(iter(self.w.sessions)));self.pump();window=self.w.merge()
+        names=['chapter 10.pdf','chapter 2.pdf','Chapter 1.pdf'];paths=[]
+        for name in names:
+            path=self.directory/name;c=canvas.Canvas(str(path),pagesize=(400,500));c.drawString(40,440,name);c.showPage();c.save();paths.append(str(path))
+        window.merge_add_paths(paths);window.merge_table.selection_set('0');window.merge_sort();self.pump()
+        self.assertEqual([item['file'] for item in window.merge_items],['Chapter 1.pdf','chapter 2.pdf','chapter 10.pdf'])
+        self.assertEqual(window.merge_table.item(window.merge_table.selection()[0],'values')[1],'chapter 10.pdf')
+        window.merge_sort();self.assertEqual([item['file'] for item in window.merge_items],['chapter 10.pdf','chapter 2.pdf','Chapter 1.pdf'])
+        window.merge_sort(reverse=False);self.assertEqual(window.merge_items[0]['file'],'Chapter 1.pdf')
+        window.destroy()
+
+    def test_chinese_numerals_sort_by_value_only_in_the_chinese_interface(self):
+        from merge_ui import chinese_number,natural_key
+        for text,value in [('十',10),('十二',12),('二十',20),('二十三',23),('一百零五',105),('两千',2000),('二〇二六',2026),('三',3)]:
+            self.assertEqual(chinese_number(text),value,text)
+        names=['第十章.pdf','第二章.pdf','第一章.pdf','第二十一章.pdf','第三章.pdf']
+        self.assertEqual(sorted(names,key=lambda n:natural_key(n,True)),['第一章.pdf','第二章.pdf','第三章.pdf','第十章.pdf','第二十一章.pdf'])
+        self.assertEqual(sorted(['三期报告.pdf','十期报告.pdf','二期报告.pdf'],key=lambda n:natural_key(n,True)),['二期报告.pdf','三期报告.pdf','十期报告.pdf'])
+        # Ordinary words that happen to contain numerals are left as text.
+        self.assertEqual(natural_key('一般说明.pdf',True),natural_key('一般说明.pdf'))
+        self.assertEqual(natural_key('第二章.pdf'),[(1,0,'第二章.pdf')])
+        def arranged(language):
+            with patch.object(i18n,'language',language):
+                window=self.w.merge();window.merge_items[:]=[]
+                paths=[]
+                for name in ('第十章.pdf','第二章.pdf'):
+                    path=self.directory/name;c=canvas.Canvas(str(path),pagesize=(400,500));c.drawString(40,440,'x');c.showPage();c.save();paths.append(str(path))
+                window.merge_add_paths(paths);window.merge_sort(reverse=False);result=[item['file'] for item in window.merge_items];window.destroy();self.pump();return result
+        self.assertEqual(arranged('zh'),['第二章.pdf','第十章.pdf'])
+        self.assertEqual(arranged('en'),sorted(['第十章.pdf','第二章.pdf']))
 
 
 if __name__=='__main__':

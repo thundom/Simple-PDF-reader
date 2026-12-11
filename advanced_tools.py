@@ -3,7 +3,8 @@ import tkinter as tk
 import threading,queue
 from tkinter import ttk,messagebox,filedialog,simpledialog
 from i18n import tr
-from document_tools import recognize,add_ocr_layer,characters,select_characters,remove_watermarks,selectable_characters,pdf_point,ocr_languages,best_ocr_language
+from core import merge_line_rects
+from document_tools import select_flow,recognize,add_ocr_layer,characters,select_characters,remove_watermarks,selectable_characters,pdf_point,ocr_languages,best_ocr_language
 from comment_ui import CommentFeatures
 from markup import MarkupFeatures
 from reading import ReadingFeatures
@@ -72,7 +73,10 @@ class AdvancedTools(CommentFeatures,MarkupFeatures,ReadingFeatures):
         if not anchor or not point or point[0]!=anchor[0]:return
         if getattr(self,'markup_selection',None):self.clear_signature_selection()
         index,x,y=point;_,x0,y0=anchor
-        self.canvas.delete('selection_drag');self.canvas.create_rectangle(*self.screen_point(index,x0,y0),*self.screen_point(index,x,y),outline=self.palette()['accent'],tags='selection_drag')
+        self.canvas.delete('selection_drag')
+        try:_,picked=select_flow(selectable_characters(self.doc,index),(x0,y0),(x,y))
+        except Exception:picked=[]
+        self.draw_text_bands(index,[box for _,box in picked],'selection_drag',self.preferences.get('highlight_color','#ffdf32') if self.mode=='text_highlight' else None)
     def release_text(self,event):self.guard(lambda:self.finish_text(event))
     def _finish_select(self,event):
         anchor=getattr(self,'text_anchor',None);self.text_anchor=None;self.canvas.delete('selection_drag');point=self.text_point(event)
@@ -85,15 +89,27 @@ class AdvancedTools(CommentFeatures,MarkupFeatures,ReadingFeatures):
             self.page=index
             if messagebox.askyesno(tr('扫描和 OCR'),tr('此页为图片，先识别文字吗？'),parent=self):self.ocr()
             return
-        picked=select_characters(values,(min(x,x0),min(y,y0),max(x,x0),max(y,y0)))
-        self.selected_text=''.join(text for text,box in picked);self.page=index;self.selection_boxes=(index,[box for text,box in picked])
+        self.selected_text,picked=select_flow(values,(x0,y0),(x,y));self.page=index;self.selection_boxes=(index,[box for text,box in picked])
         if self.mode=='text_highlight':
-            self.doc.highlight_rects(index,[box for text,box in picked],self.preferences.get('highlight_color','#ffdf32'))
-            self.refresh();self.mode=None
+            if picked:self.doc.highlight_rects(index,[box for text,box in picked],self.preferences.get('highlight_color','#ffdf32'));self.refresh()
+            # Stay in the tool so several passages can be marked in a row; Esc leaves it.
+            self.status.set(tr('拖动选择文字并高亮'))
         else:
-            for _,(a,b,c,d) in picked:self.canvas.create_rectangle(*self.screen_point(index,a,d),*self.screen_point(index,c,b),fill=self.palette()['selection'],outline='',stipple='gray50',tags='text_selection')
+            self.draw_text_bands(index,[box for _,box in picked],'text_selection',None)
             self.status.set(tr('拖动选择文字；Ctrl+C 复制'))
             if picked:self.show_markup_palette(event,selection=True)
+    def draw_text_bands(self,index,boxes,tag,color):
+        """Show selected text as one even band per line."""
+        # Tk has no translucent fills, so each band is a small see-through image.
+        from PIL import Image,ImageDraw,ImageTk
+        images=self.__dict__.setdefault('_band_images',{});images[tag]=[]
+        # No colour means a plain selection: the familiar light blue.
+        tint=tuple(int((color or '#2f7de1').lstrip('#')[i:i+2],16) for i in (0,2,4))+(120 if color else 64,)
+        for a,b,c,d in merge_line_rects(boxes):
+            x0,y0=self.screen_point(index,a,d);x1,y1=self.screen_point(index,c,b);x0,x1=sorted((x0,x1));y0,y1=sorted((y0,y1))
+            width,height=max(1,int(x1-x0)),max(1,int(y1-y0));art=Image.new('RGBA',(width,height))
+            ImageDraw.Draw(art).rounded_rectangle((0,0,width-1,height-1),radius=min(4,height//3),fill=tint)
+            photo=ImageTk.PhotoImage(art,master=self);images[tag].append(photo);self.canvas.create_image(x0,y0,image=photo,anchor='nw',tags=tag)
     def copy_selection(self,event=None):
         if getattr(self,'selected_text',''):self.clipboard_clear();self.clipboard_append(self.selected_text);return 'break'
     def remove_watermark(self):
