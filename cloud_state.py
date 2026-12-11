@@ -1,4 +1,4 @@
-"""Validated reading and outline metadata for the personal cloud edition.
+"""Validated reading and outline metadata for the cloud library.
 
 The sidecar format contains no PDF body, passwords, annotations, or executable
 PDF actions. Applying outlines respects document permissions and remains undoable.

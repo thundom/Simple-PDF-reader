@@ -1,4 +1,4 @@
-"""Personal cloud workflows stay responsive and freeze the intended document.
+"""Cloud workflows stay responsive and freeze the intended document.
 
 All credentials, transport, profiles, PDFs and cached copies are test-only.
 The real Tk controller and background thread run against a blocked fake client.

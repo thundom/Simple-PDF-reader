@@ -1,6 +1,6 @@
 # Google Drive developer setup
 
-The public build deliberately omits a registered personal OAuth client. Ordinary users of a configured build click browser sign-in; they do not enter a developer client ID into the reader.
+Release downloads include the project's registered Google desktop client, so ordinary users just click browser sign-in. The source does not contain it. This guide is for building from source with your own Google client.
 
 ## Register a desktop application
 
@@ -12,11 +12,11 @@ The public build deliberately omits a registered personal OAuth client. Ordinary
 
 The reader uses the `https://www.googleapis.com/auth/drive.appdata` scope, PKCE, state validation, and a temporary local HTTP callback on `localhost`. It stores backups in the app's hidden Drive data folder. It does not request access to all existing Drive files.
 
-## Configure a personal build
+## Configure your own build
 
 Use `oauth-clients.example.json` as the format reference. Place `oauth-clients.json` beside the source or executable. It contains a Google Drive entry with `client_id` and `client_secret` from your registered desktop client. Do not paste user access tokens, passwords, or refresh tokens into that file.
 
-The configuration is ignored by Git and excluded from public source archives. The public EXE installer also excludes it by default. To build a personal installer that embeds the configuration, pass `/DIncludeGoogle` to the Inno Setup compiler. Keep that build separate from public release assets.
+The configuration is ignored by Git and never committed. To build an installer that embeds it, pass `/DBundledOAuth` to the Inno Setup compiler; the release workflow does this with values kept in repository secrets.
 
 Desktop client configuration identifies the application; it is not a user's Drive login. Every account still has to authorize through Google's own web page. Access and refresh tokens are kept in the operating system credential store rather than inside the source or reading-progress backup.
 
@@ -30,6 +30,6 @@ Uploads are manual and limited to 200 MB. Restored PDFs are limited to 512 MB. D
 
 ## Public distribution
 
-Before enabling Drive for general users, review the application's Google audience, publishing status, and any required platform verification in your Google console. A public installer without OAuth configuration still supports all local features. Google authorization and Drive API read access have been verified for the personal build. Upload/download of a real private PDF has not been performed during validation.
+If you distribute a build with your own client, review your Google audience, publishing status and any required verification in your Google console. A build without OAuth configuration still supports all local features.
 
 OneDrive support is intentionally not included. The offline HTML edition has no cloud functionality.

@@ -2,7 +2,7 @@
 
 # Simple PDF reader
 
-A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.1**. English by default, with Simplified Chinese and Japanese interfaces.
+A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.2**. English by default, with Simplified Chinese and Japanese interfaces.
 
 [Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
 
@@ -71,20 +71,20 @@ python -m pip install -r requirements.txt
 python app.py
 python -m unittest discover -s tests -v
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader Version for Frank with Google" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin app.py
+python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin app.py
 ```
 
 After the build, delete `_internal/_tcl_data/tzdata` from the output folder: the interface never uses Tcl's time-zone database. Keep `_tcl_data/encoding`. The exclusions leave out AVIF decoding and standard-library tools the app never imports, which takes about 15 MB off the installed size.
 
-Compile `installer.iss` with Inno Setup 6.5 or newer and `/DIncludeGoogle` for the local personal installer. Its `AppExeName` macro selects `Simple PDF reader Version for Frank with Google.exe` for launch, shortcuts, association registration and the uninstall icon. Additional compiler defines `SourceDir`, `OutputFolder` and `OutputName` select build locations; personal output names must retain `Version for Frank with Google`. Configured personal builds stay local.
+Compile `installer.iss` with Inno Setup 6.5 or newer. The compiler defines `SourceDir`, `OutputFolder` and `OutputName` select build locations. Release builds pass `/DBundledOAuth` to include `oauth-clients.json`, which the release workflow writes from repository secrets; it is never committed.
 
 ## License
 
 Application source: MIT. Bundled dependencies retain their own licenses; see `THIRD_PARTY_NOTICES.md` and the packaged license metadata. The brand icon and interface icons are original project artwork. No Adobe artwork is included.
 
-## Personal edition for Frank
+## Cloud library (Google Drive)
 
-The locally delivered personal edition adds Google Drive browser sign-in and named private app-data folders. The default folder name is `simple PDF library`. Account status and Sign in / Sign out are grouped beside the provider icon. Save a folder name in the compact folder row. These backups use private app storage and remain hidden from the normal Drive file list.
+The optional Cloud library signs in to Google Drive in your browser and keeps your books in a named private app-data folder. It is off until you sign in, and the app can see only that folder, nothing else in your Drive; see the [privacy policy](https://thundom.github.io/Simple-PDF-reader/privacy.html). Release downloads include sign-in; to build with your own Google client, see `CLOUD_SETUP.md`. The default folder name is `simple PDF library`. Account status and Sign in / Sign out are grouped beside the provider icon. Save a folder name in the compact folder row. These backups use private app storage and remain hidden from the normal Drive file list.
 
 **Smart sync** detects what changed. It uploads the PDF for a first sync or changes to document content, updates reading progress and bookmarks alone when only that information changed, and skips uploading unchanged books. **Sync PDF file** explicitly saves current edits and backs up the PDF, bookmarks and reading progress. **Sync progress & bookmarks** updates the separate reading-state information while leaving the cloud PDF content unchanged; a full PDF must have been synchronized first.
 
@@ -97,8 +97,6 @@ Sync runs in the background. Return to reading or close the Cloud library window
 The cloud-book table separates filenames, saved pages and updated dates. Older backups without page metadata show **Page —** until synchronized again. Continue reading and Delete operate on the selected backup. Opening a cloud file retains a separate local cached PDF; its document tab has a cloud icon, and Home shows **Google Drive** in Location with a dedicated cloud image before the filename. Deleting a cloud backup requires confirmation and retains local cached copies.
 
 Closing a linked book or exiting can prompt to update its reading information, close without synchronization, or cancel. The Cloud library checkbox controls those prompts. Normal file saves retain existing encryption and permissions; reading-state-only synchronization does not replace the encrypted cloud PDF.
-
-Configured binaries and personal OAuth configuration must not be published. Every locally delivered personal executable filename includes `Version for Frank with Google`.
 
 The top-left Hide toolbar / Show toolbar control remains visible when the dock is collapsed. Preferences > Quick toolbar provides optional automatic hiding after inactivity, with a configurable 1–3600 second delay (default: 3 seconds). Auto-hide is initially off, pauses during dragging, menus and dialogs, and keeps floating toolbars visible.
 

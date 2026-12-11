@@ -1,4 +1,4 @@
-"""Personal cloud state transfers contain JSON only and preserve PDF identity."""
+"""Cloud state transfers contain JSON only and preserve PDF identity."""
 import copy
 from io import BytesIO
 import json

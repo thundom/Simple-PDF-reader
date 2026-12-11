@@ -73,13 +73,47 @@ class UpdaterTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in Path(folder, 'Simple-PDF-reader-update').iterdir()), ['Simple-PDF-reader-Setup-99.0.0.exe'])
 
     def test_install_kind(self):
-        self.assertEqual(updater.install_kind(frozen=False, private=False), 'source')
-        self.assertEqual(updater.install_kind(frozen=True, private=True), 'private')
+        self.assertEqual(updater.install_kind(frozen=False), 'source')
+        # Carrying the cloud modules does not make a build a separate edition: it still updates.
+        self.assertTrue(__import__('importlib').util.find_spec('private_sync'))
         with tempfile.TemporaryDirectory() as folder:
             executable = Path(folder)/'Simple PDF reader.exe'
-            self.assertEqual(updater.install_kind(frozen=True, executable=executable, private=False), 'msi')
+            self.assertEqual(updater.install_kind(frozen=True, executable=executable), 'msi')
             (Path(folder)/'unins000.exe').write_bytes(b'')
-            self.assertEqual(updater.install_kind(frozen=True, executable=executable, private=False), 'installer')
+            self.assertEqual(updater.install_kind(frozen=True, executable=executable), 'installer')
+
+    def test_every_build_schedules_the_update_check(self):
+        import update_ui
+        calls = []
+
+        class Window(update_ui.Updates):
+            preferences = {}
+            def after(self, delay, action): calls.append((delay, action.__name__))
+            def check_updates(self, manual=True): calls.append(('check', manual))
+        window = Window()
+        window.start_update_checks()
+        self.assertEqual(calls, [(update_ui.CHECK_DELAY, 'scheduled_update_check')])
+        window.scheduled_update_check()
+        self.assertEqual(calls[1:], [(update_ui.CHECK_EVERY, 'scheduled_update_check'), ('check', False)])
+        window.preferences['check_updates'] = False
+        window.scheduled_update_check()
+        self.assertEqual(calls[3:], [(update_ui.CHECK_EVERY, 'scheduled_update_check')])
+
+    def test_menus_and_theme_names_are_translated(self):
+        import ast, re, i18n, themes
+        for key in themes.THEME_CHOICES:
+            self.assertIn(themes.THEMES[key]['name'], i18n.CATALOG)
+        self.assertGreaterEqual(len(themes.THEME_CHOICES), 10)
+        chinese = re.compile('[\u4e00-\u9fff]')
+        root = Path(__file__).resolve().parent.parent
+        missing = []
+        for name in ('dock_ui.py', 'desktop_features.py', 'cloud.py', 'update_ui.py'):
+            for node in ast.walk(ast.parse((root/name).read_text('utf-8'))):
+                if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'tr' and node.args and isinstance(node.args[0], ast.Constant):
+                    text = node.args[0].value
+                    if chinese.search(text) and text not in i18n.CATALOG:
+                        missing.append(text)
+        self.assertEqual(missing, [])
 
 
 if __name__ == '__main__':

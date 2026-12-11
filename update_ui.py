@@ -13,8 +13,7 @@ CHECK_DELAY = 8000
 CHECK_EVERY = 6 * 3600 * 1000
 KIND_HINTS = {'portable': '便携版不能自动升级，请从发布页下载新的便携版。',
               'msi': 'MSI 安装版不能自动升级。请在 Windows 设置中卸载 MSI 版，再从发布页下载 EXE 安装程序。',
-              'source': '当前从源码运行，请用 git pull 更新。',
-              'private': '个人版不从 GitHub 自动升级（公开版不含个人功能）；新版本由本地安装包提供。'}
+              'source': '当前从源码运行，请用 git pull 更新。'}
 
 
 class Updates:
@@ -24,9 +23,7 @@ class Updates:
 
     def start_update_checks(self):
         # A little after start, so opening a file comes first, then every 6 hours.
-        # The personal edition is delivered locally and never offered a public release.
-        if updater.install_kind() != 'private':
-            self.after(CHECK_DELAY, self.scheduled_update_check)
+        self.after(CHECK_DELAY, self.scheduled_update_check)
 
     def scheduled_update_check(self):
         self.after(CHECK_EVERY, self.scheduled_update_check)

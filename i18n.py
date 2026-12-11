@@ -367,7 +367,7 @@ PDF 安全权限不允许此操作；如有权限，请用权限密码重新打�
 界面模板|Interface template|表示テンプレート
 橘红|Orange red|オレンジレッド
 经典深灰|Classic charcoal|クラシックチャコール
-海洋蓝|Ocean blue|オーシャンブルー
+海洋蓝|Ocean Blue|オーシャンブルー
 森林绿|Forest green|フォレストグリーン
 暖白|Warm cream|ウォームクリーム
 启动时打开上次的文件|Reopen the last file on startup|起動時に最後のファイルを開く
@@ -384,7 +384,7 @@ PDF 安全权限不允许此操作；如有权限，请用权限密码重新打�
 删除|Delete|削除
 Google Drive API 尚未启用。请在 Google Cloud 项目中启用 Drive API，稍后点击刷新。|Google Drive API is disabled. Enable it in the Google Cloud project, then refresh after propagation.|Google Drive API が無効です。Google Cloud プロジェクトで有効にし、反映後に更新してください。
 Google 授权范围不足。请退出云盘登录，然后重新网页登录并允许应用专用文件夹访问。|Google authorization is missing the required scope. Sign out and sign in again to grant app-data access.|必要な Google 権限がありません。ログアウトして再度ログインし、アプリデータへのアクセスを許可してください。
-Google 桌面应用配置无效，请使用更新后的自用版。|Invalid Google desktop client configuration. Use the updated personal build.|Google デスクトップクライアントの設定が無効です。更新された個人用ビルドを使用してください。
+Google 桌面应用配置无效，请使用更新后的自用版。|Invalid Google desktop client configuration. Install the latest version.|Google デスクトップクライアントの設定が無効です。更新された個人用ビルドを使用してください。
 Google 请求额度受限，请稍后重试。|Google request quota was reached. Try again later.|Google のリクエスト上限に達しました。後で再試行してください。
 Google Drive 存储空间不足。|Google Drive storage is full.|Google Drive の容量が不足しています。
 """)
@@ -739,7 +739,6 @@ GitHub 上还没有发布的版本。|No release has been published on GitHub ye
 便携版不能自动升级，请从发布页下载新的便携版。|The portable edition cannot upgrade itself. Download the new portable edition from the release page.|ポータブル版は自動更新できません。リリースページから新しいポータブル版をダウンロードしてください。
 MSI 安装版不能自动升级。请在 Windows 设置中卸载 MSI 版，再从发布页下载 EXE 安装程序。|The MSI edition cannot upgrade itself. Uninstall it in Windows Settings, then install the EXE setup from the release page.|MSI 版は自動更新できません。Windows の設定でアンインストールし、リリースページから EXE インストーラーを入手してください。
 当前从源码运行，请用 git pull 更新。|Running from source: update with git pull.|ソースから実行中です。git pull で更新してください。
-个人版不从 GitHub 自动升级（公开版不含个人功能）；新版本由本地安装包提供。|The personal edition does not upgrade from GitHub (public releases lack its personal features); new versions come as local installers.|個人版は GitHub から自動更新しません（公開版には個人機能がありません）。新しい版はローカルのインストーラーで提供されます。
 这个版本没有安装程序，请打开发布页查看。|This release has no installer; see the release page.|このリリースにはインストーラーがありません。リリースページをご覧ください。
 正在下载 {0:.1f} / {1:.1f} MB|Downloading {0:.1f} / {1:.1f} MB|ダウンロード中 {0:.1f} / {1:.1f} MB
 立即升级|Upgrade now|今すぐ更新
@@ -875,4 +874,9 @@ rows(r'''
 
 rows(r'''
 数字按大小排序：2 排在 10 前面。再点一次倒序。|Numbers sort by value: 2 comes before 10. Choose again for the reverse order.|数字は値の順：2 は 10 の前。もう一度選ぶと逆順になります。
+''')
+
+rows(r'''
+工具栏|Toolbars|ツールバー
+请先同步完整 PDF，再同步进度和书签|Sync the full PDF first, then sync progress and bookmarks|先に PDF 全体を同期してから、進捗としおりを同期してください
 ''')

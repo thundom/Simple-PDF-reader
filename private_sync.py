@@ -1,4 +1,4 @@
-"""Personal-edition prompts to synchronize known books before closing."""
+"""Cloud-library prompts to synchronize known books before closing."""
 from pathlib import Path
 import hashlib
 import json

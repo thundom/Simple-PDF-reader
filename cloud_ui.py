@@ -1,4 +1,4 @@
-"""Personal cloud-library presentation; transfers belong to the App controller."""
+"""Cloud-library presentation; transfers belong to the App controller."""
 import datetime
 import tkinter as tk
 from tkinter import ttk,font as tkfont

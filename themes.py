@@ -28,7 +28,7 @@ THEMES.update({
 'cupertino_dark':{'name':'Cupertino 深色','accent':'#77a2cd','panel':'#3b3d43','rail':'#5e626a','canvas':'#30333a','bg':'#393b40','surface':'#45484f','text':'#e2e3e7','muted':'#b9bec8','selection':'#525f70','active':'#88acd1'}})
 THEMES['custom']={**THEMES['orange'],'name':'自定义颜色'}
 # Keep legacy palettes loadable while showing a restrained, useful set of choices.
-THEME_CHOICES=('orange','cupertino_light','forest','cupertino_dark','custom')
+THEME_CHOICES=('orange','cupertino_light','forest','ocean','cream','lavender','cupertino_dark','midnight','classic','custom')
 
 def readable(color):
     rgb=[int(color[i:i+2],16)/255 for i in (1,3,5)]

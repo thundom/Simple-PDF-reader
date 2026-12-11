@@ -1,6 +1,5 @@
 """Online update through GitHub Releases (tag "vX.Y.Z", asset "Simple-PDF-reader-Setup.exe")."""
 import hashlib
-import importlib.util
 import json
 import os
 import subprocess
@@ -91,16 +90,8 @@ def is_newer(release):
     return bool(release) and release.version > CURRENT
 
 
-def install_kind(frozen=None, executable=None, private=None):
-    """'installer' (EXE setup, upgradable in place), 'private', 'msi', 'portable' or 'source'.
-
-    The personal edition carries extra modules and is delivered locally; installing a public
-    release over it would remove them, so it never upgrades itself from GitHub.
-    """
-    if private is None:
-        private = importlib.util.find_spec('private_sync') is not None
-    if private:
-        return 'private'
+def install_kind(frozen=None, executable=None):
+    """'installer' (EXE setup, upgradable in place), 'msi', 'portable' or 'source'."""
     if not (getattr(sys, 'frozen', False) if frozen is None else frozen):
         return 'source'
     if PORTABLE:

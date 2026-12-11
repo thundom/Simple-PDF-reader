@@ -1,3 +1,9 @@
+# Version 0.13.2
+
+**Updates work again.** Since the Cloud library became part of every build, the app mistook itself for a separately delivered edition and stopped checking for new versions. It now checks GitHub a few seconds after start and every six hours, shows what is new, and upgrades in place with one click after verifying the download. Turn the check off in Preferences if you prefer. Versions 0.13.0 and 0.13.1 cannot update themselves: install this one by hand once.
+
+**One edition.** There is no separate personal build any more; installing over an older local build replaces it.
+
 # Version 0.13.1
 
 **Google Drive library for everyone.** Release downloads now include Google sign-in, so the optional Cloud library works without any setup: choose Cloud library, sign in, and sync books and reading positions to a private app folder in your own Google Drive. The app can only see that folder, nothing else in your Drive. See the [privacy policy](https://thundom.github.io/Simple-PDF-reader/privacy.html).
@@ -24,4 +30,3 @@
 
 Everything from 0.11.4 is preserved: workspace restore, themes, dockable toolbars, bookmarks, home thumbnails, comments, markup, and document tools.
 
-**Personal edition.** Google Drive sync from 0.11.4 is unchanged. This edition is delivered locally and never upgrades itself from public GitHub releases, which do not contain it.

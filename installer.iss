@@ -1,30 +1,17 @@
-; Build with Inno Setup 6.5 or newer. Private Google configuration is opt-in.
-#ifdef IncludeGoogle
-  #define AppExeName "Simple PDF reader Version for Frank with Google.exe"
-#else
-  #define AppExeName "Simple PDF reader.exe"
-#endif
+; Build with Inno Setup 6.5 or newer.
+#define AppExeName "Simple PDF reader.exe"
 #ifndef SourceDir
-  #ifdef IncludeGoogle
-    #define SourceDir "dist\Simple PDF reader Version for Frank with Google"
-  #else
-    #define SourceDir "dist\Simple PDF reader"
-  #endif
+  #define SourceDir "dist\Simple PDF reader"
 #endif
 #ifndef OutputFolder
   #define OutputFolder "dist"
 #endif
 ; Same name for every release: the in-app updater looks for this asset on GitHub.
 #ifndef OutputName
-  #ifdef IncludeGoogle
-    #define OutputName "Simple PDF reader Version for Frank with Google Setup"
-  #else
-    #define OutputName "Simple-PDF-reader-Setup"
-  #endif
+  #define OutputName "Simple-PDF-reader-Setup"
 #endif
-; The build passes /DAppVersion from version.py.
 #ifndef AppVersion
-  #define AppVersion "0.13.1"
+  #define AppVersion "0.13.2"
 #endif
 
 [Setup]
@@ -87,9 +74,14 @@ Source: "CLOUD_SETUP.md"; DestDir: "{app}"
 Source: "LICENSE"; DestDir: "{app}"
 Source: "THIRD_PARTY_NOTICES.md"; DestDir: "{app}"
 
-#if Defined(IncludeGoogle) || Defined(BundledOAuth)
+; Release builds carry the Google desktop client so Cloud library sign-in works without setup.
+#ifdef BundledOAuth
 Source: "oauth-clients.json"; DestDir: "{app}"; Flags: ignoreversion
 #endif
+
+[InstallDelete]
+; Earlier local builds used a longer executable name; one edition remains.
+Type: files; Name: "{app}\Simple PDF reader Version for *.exe"
 
 [Icons]
 Name: "{group}\Simple PDF reader"; Filename: "{app}\{#AppExeName}"
