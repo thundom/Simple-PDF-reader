@@ -9,7 +9,7 @@ from pypdf import PdfWriter
 
 class SessionRestoreTests(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory();self.path=Path(self.temp.name);self.data=self.path/'Data';self.data.mkdir()
+        self.temp=tempfile.TemporaryDirectory();self.path=Path(self.temp.name).resolve();self.data=self.path/'Data';self.data.mkdir()
         self.paths=[]
         for number in range(3):
             path=self.path/f'Book {number}.pdf';writer=PdfWriter()
