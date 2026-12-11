@@ -623,18 +623,29 @@ class ReaderUpgradeTests(unittest.TestCase):
             c.save();paths.append(path)
         return paths
 
-    def test_welcome_shows_once_for_installed_copies_and_reopens_from_help(self):
+    def test_welcome_tour_shows_once_and_steps_through_screenshots(self):
+        import welcome_ui
         self.assertFalse(self.w.should_welcome())
         self.assertTrue(self.w.should_welcome(frozen=True))
         self.w.first_welcome();self.pump()
         window=self.w.welcome_window
-        self.assertEqual(len(window.welcome_cards),5)
         self.assertFalse(self.w.should_welcome(frozen=True))
         self.assertTrue(json.loads((self.data/'preferences.json').read_text('utf-8'))['welcome_seen'])
+        # Every step has its screenshot in all three interface languages.
+        for name,_,_ in welcome_ui.STEPS:
+            for language in ('en','zh','ja'):self.assertIn(language,welcome_ui.tour_image(name,language).parts)
+        self.assertEqual(window.tour_step,0);self.assertTrue(window.tour_picture.cget('image'))
+        window.tour_show(-1);self.assertEqual(window.tour_step,0)
+        seen=[window.tour_heading.cget('text')]
+        for _ in range(len(welcome_ui.STEPS)-1):
+            window.tour_show(window.tour_step+1);self.pump();seen.append(window.tour_heading.cget('text'))
+        self.assertEqual(window.tour_step,len(welcome_ui.STEPS)-1)
+        self.assertEqual(len(set(seen)),len(welcome_ui.STEPS))
         self.assertIs(self.w.show_welcome(),window)
+        window.tour_show(window.tour_step+1);self.pump()
+        self.assertFalse(window.winfo_exists())
         helpmenu=self.w.nametowidget(self.w.main_menu.entrycget(self.w.main_menu.index('end'),'menu'))
         self.assertEqual(helpmenu.entrycget(0,'label'),i18n.tr('功能介绍'))
-        window.destroy();self.pump()
         self.assertIsNot(self.w.show_welcome(),window);self.w.welcome_window.destroy()
 
     def test_merge_window_joins_files_in_the_arranged_order_into_a_new_file(self):

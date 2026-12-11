@@ -11,7 +11,7 @@
   #define OutputName "Simple-PDF-reader-Setup"
 #endif
 #ifndef AppVersion
-  #define AppVersion "0.13.3"
+  #define AppVersion "0.13.4"
 #endif
 
 [Setup]

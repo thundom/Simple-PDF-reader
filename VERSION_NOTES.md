@@ -1,3 +1,7 @@
+# Version 0.13.4
+
+**A tour that shows how, not just what.** The welcome window is now seven short steps, each with a screenshot of the real window and the control to use outlined: opening a book, moving around, the tools panel, highlighting, merging, themes and the cloud library. Step through with the arrows or the Left and Right keys. Screenshots follow the interface language. Help > Welcome tour opens it again.
+
 # Version 0.13.3
 
 **Welcome tour and online help.** The first start after installing shows a short tour of what the app does; Help > Welcome tour opens it again. Help > Online help opens a searchable guide that says where each tool is and how to use it: https://thundom.github.io/Simple-PDF-reader/help.html

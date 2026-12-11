@@ -888,19 +888,23 @@ rows(r'''
 rows(r'''
 功能介绍|Welcome tour|機能紹介
 欢迎使用 Simple PDF reader|Welcome to Simple PDF reader|Simple PDF reader へようこそ
-免费、轻量、开源；文档只在本机处理。|Free, lightweight and open source. Your documents stay on this computer.|無料・軽量・オープンソース。文書はこのパソコンの中だけで処理されます。
-阅读与查找|Read and find|読む・探す
-连续滚动、书签、全文查找，自动记住每本书读到哪一页。|Continuous scrolling, bookmarks and full-text search. Every book reopens on the page you left.|連続スクロール、しおり、全文検索。本ごとに読んだページを覚えます。
-编辑与签名|Edit and sign|編集と署名
-修改文字、添加批注和高亮、填写表单、手写签名。|Change text, add comments and highlights, fill in forms and sign by hand.|文字の修正、注釈とハイライト、フォーム入力、手書き署名。
-合并与整理|Merge and organize|結合と整理
-合并多个 PDF，拆分、提取、旋转、重排页面，转换与 OCR。|Merge PDFs; split, extract, rotate and reorder pages; convert files and run OCR.|PDF の結合、分割、抽出、回転、並べ替え、変換と OCR。
-主题换肤|Themes|テーマ
-九种主题，也可以自定义颜色，在视图菜单的主题中切换。|Nine themes, or your own colors. Switch under View > Theme.|9 種類のテーマと自分の配色。表示メニューのテーマで切り替えます。
-Google Drive 云书库|Google Drive cloud library|Google ドライブ クラウド書庫
-可选。登录后在多台电脑间同步书籍和阅读进度；只能访问它自己的专用文件夹。|Optional. Sign in to sync books and reading progress between computers. The app can reach only its own private folder.|任意です。ログインすると本と読書の進み具合を複数のパソコンで同期します。アプリ専用フォルダーにしかアクセスしません。
-以后可以在帮助菜单中再次打开。|Open this again any time from the Help menu.|ヘルプメニューからいつでも開けます。
 开始使用|Get started|はじめる
+下一步|Next|次へ
+跳过|Skip|スキップ
+在线帮助：每个功能在哪里、怎么用|Online help: where each tool is and how to use it|オンラインヘルプ：各機能の場所と使い方
+点击“打开 PDF”或按 Ctrl+O。读过的书会列在主页上，双击就从上次的页码继续。|Click Open PDF or press Ctrl+O. Books you have opened are listed on Home; double-click one to continue from the page you left.|「PDF を開く」をクリックするか Ctrl+O を押します。開いた本はホームに並び、ダブルクリックで前回のページから続きを読めます。
+翻页与导航|Turn pages and find your place|ページ移動
+左侧是页面和书签列表，上方的按钮用来翻页和缩放。Ctrl+F 查找文字，Ctrl+G 跳到指定页。|Pages and bookmarks are listed on the left; the buttons above turn pages and zoom. Ctrl+F finds text and Ctrl+G goes to a page number.|左にページとしおりの一覧、上のボタンでページ移動と拡大縮小。Ctrl+F で検索、Ctrl+G で指定ページへ移動します。
+右侧工具栏|The tools panel on the right|右側のツールパネル
+常用工具都在这里：编辑、签名、导出、组织页面、OCR、加密。先点工具，再到页面上操作，Ctrl+S 保存。|The everyday tools are here: edit, sign, export, organize pages, OCR and protect. Click a tool, then work on the page. Ctrl+S saves.|よく使うツールはここにあります：編集、署名、書き出し、ページ整理、OCR、保護。ツールを選んでからページ上で操作し、Ctrl+S で保存します。
+高亮与批注|Highlight and comment|ハイライトと注釈
+点右侧的“区域高亮”，在文字上拖动就能标记；“注释”可以在页面上写批注。点中一个标记后按 Delete 删除。|Choose Highlight on the right and drag over text to mark it; Comment adds a note on the page. Click a mark and press Delete to remove it.|右のハイライトを選び、文字の上をドラッグして印を付けます。注釈ではページにメモを書けます。印をクリックして Delete で消せます。
+合并多个 PDF|Merge several PDFs|複数の PDF を結合
+打开“工具”菜单里的“合并文件”，添加文件，拖动调整顺序，再点“合并并保存”。原文件不会被改动。|Open Tools > Merge PDFs, add files, drag them into order, then choose Merge and save. The original files are not changed.|ツール メニューの「PDF を結合…」を開き、ファイルを追加してドラッグで並べ替え、「結合して保存」を押します。元のファイルは変わりません。
+更换主题|Change the theme|テーマを変える
+“视图”菜单的“主题”里有九种主题和自定义颜色。Ctrl+Shift+N 切换夜间阅读。|View > Theme has nine themes and custom colors. Ctrl+Shift+N switches night reading on and off.|表示 メニューの「テーマ」に 9 種類のテーマと自分の配色があります。Ctrl+Shift+N で夜間モードを切り替えます。
+云端书库（可选）|Cloud library (optional)|クラウドライブラリ（任意）
+打开“工具”菜单里的“云端书库”，点“登录”连接 Google Drive，之后用右上角的“智能同步”，就能在另一台电脑上接着读。不登录也能使用全部本地功能。|Open Tools > Cloud library and choose Sign in to connect Google Drive. After that, Smart sync at the top right lets you continue on another computer. Everything else works without signing in.|ツール メニューの「クラウドライブラリ」で「ログイン」を押して Google ドライブに接続します。その後は右上の「スマート同期」で別のパソコンでも続きを読めます。ログインしなくても他の機能はすべて使えます。
 ''')
 
 rows(r'''

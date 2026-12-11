@@ -1,20 +1,36 @@
-"""A one-time welcome that shows what the app can do; Help > Welcome tour reopens it."""
+"""A one-time tour that shows, step by step with screenshots, how to use the app.
+
+Help > Welcome tour reopens it. tools/make_tour.py regenerates the screenshots.
+"""
 import sys
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import ttk
 
 from PIL import Image, ImageTk
 
+import i18n
 from i18n import tr
-from ui import icon
 
 WELCOME_DELAY = 900
-CARDS = (('open', '阅读与查找', '连续滚动、书签、全文查找，自动记住每本书读到哪一页。'),
-         ('edit', '编辑与签名', '修改文字、添加批注和高亮、填写表单、手写签名。'),
-         ('merge', '合并与整理', '合并多个 PDF，拆分、提取、旋转、重排页面，转换与 OCR。'),
-         ('settings', '主题换肤', '九种主题，也可以自定义颜色，在视图菜单的主题中切换。'),
-         ('upload', 'Google Drive 云书库', '可选。登录后在多台电脑间同步书籍和阅读进度；只能访问它自己的专用文件夹。'))
+HELP_URL = 'https://thundom.github.io/Simple-PDF-reader/help.html'
+IMAGE_SIZE = (660, 380)
+STEPS = (('1-open', '打开 PDF', '点击“打开 PDF”或按 Ctrl+O。读过的书会列在主页上，双击就从上次的页码继续。'),
+         ('2-read', '翻页与导航', '左侧是页面和书签列表，上方的按钮用来翻页和缩放。Ctrl+F 查找文字，Ctrl+G 跳到指定页。'),
+         ('3-tools', '右侧工具栏', '常用工具都在这里：编辑、签名、导出、组织页面、OCR、加密。先点工具，再到页面上操作，Ctrl+S 保存。'),
+         ('4-highlight', '高亮与批注', '点右侧的“区域高亮”，在文字上拖动就能标记；“注释”可以在页面上写批注。点中一个标记后按 Delete 删除。'),
+         ('5-merge', '合并多个 PDF', '打开“工具”菜单里的“合并文件”，添加文件，拖动调整顺序，再点“合并并保存”。原文件不会被改动。'),
+         ('6-theme', '更换主题', '“视图”菜单的“主题”里有九种主题和自定义颜色。Ctrl+Shift+N 切换夜间阅读。'),
+         ('7-cloud', '云端书库（可选）', '打开“工具”菜单里的“云端书库”，点“登录”连接 Google Drive，之后用右上角的“智能同步”，就能在另一台电脑上接着读。不登录也能使用全部本地功能。'))
+
+
+def tour_image(name, language=None):
+    """The step's screenshot in the interface language, falling back to English."""
+    folder = Path(getattr(sys, '_MEIPASS', Path(__file__).parent))/'assets'/'tour'
+    for code in (language or i18n.language, 'en'):
+        if (folder/code/f'{name}.png').exists():
+            return folder/code/f'{name}.png'
 
 
 class WelcomeFeatures:
@@ -40,32 +56,53 @@ class WelcomeFeatures:
             existing.lift();existing.focus_set();return existing
         window = tk.Toplevel(self);window.title(tr('欢迎使用 Simple PDF reader'));window.transient(self);window.resizable(False, False)
         self.welcome_window = window
-        p = self.palette();body = ttk.Frame(window, padding=(32, 28, 32, 22));body.pack(fill='both', expand=True)
-        head = ttk.Frame(body);head.pack(fill='x')
-        logo = Path(getattr(sys, '_MEIPASS', Path(__file__).parent))/'assets'/'brand.png'
-        if logo.exists():
-            with Image.open(logo) as source:
-                window.logo = ImageTk.PhotoImage(source.convert('RGBA').resize((60, 60), Image.Resampling.LANCZOS), master=window)
-            ttk.Label(head, image=window.logo).pack(side='left', padx=(0, 18))
-        title = ttk.Frame(head);title.pack(side='left', fill='x', expand=True)
-        ttk.Label(title, text=tr('欢迎使用 Simple PDF reader'), font=('Segoe UI Semibold', 17)).pack(anchor='w')
-        ttk.Label(title, text=tr('免费、轻量、开源；文档只在本机处理。'), foreground=p['muted'], font=('Segoe UI', 10)).pack(anchor='w', pady=(4, 0))
-        cards = tk.Frame(body, bg=p['bg']);cards.pack(fill='x', pady=(22, 0))
-        window.icons, window.welcome_cards = [], []
-        for name, heading, text in CARDS:
-            card = tk.Frame(cards, bg=p['surface'], highlightthickness=1, highlightbackground=p['rail']);card.pack(fill='x', pady=4)
-            window.icons.append(icon(window, name, p['accent'], 30))
-            tk.Label(card, image=window.icons[-1], bg=p['surface']).pack(side='left', padx=(16, 14), pady=14)
-            words = tk.Frame(card, bg=p['surface']);words.pack(side='left', fill='x', expand=True, pady=10, padx=(0, 16))
-            tk.Label(words, text=tr(heading), bg=p['surface'], fg=p['text'], font=('Segoe UI Semibold', 11), anchor='w').pack(fill='x')
-            tk.Label(words, text=tr(text), bg=p['surface'], fg=p['muted'], font=('Segoe UI', 10), anchor='w', justify='left', wraplength=440).pack(fill='x', pady=(2, 0))
-            window.welcome_cards.append(card)
-        foot = ttk.Frame(body);foot.pack(fill='x', pady=(20, 0))
-        ttk.Label(foot, text=tr('以后可以在帮助菜单中再次打开。'), foreground=p['muted'], font=('Segoe UI', 9)).pack(side='left')
-        start = ttk.Button(foot, text=tr('开始使用'), style='Accent.TButton', command=window.destroy);start.pack(side='right')
-        window.bind('<Escape>', lambda event: window.destroy());window.bind('<Return>', lambda event: window.destroy())
+        p = self.palette();body = ttk.Frame(window, padding=(18, 20, 18, 18));body.pack(fill='both', expand=True)
+        stage = tk.Frame(body, bg=p['bg']);stage.pack()
+
+        def arrow(text, step):
+            return tk.Button(stage, text=text, command=lambda: show(window.tour_step + step), bg=p['bg'], fg=p['accent'], activebackground=p['bg'], activeforeground=p['accent'],
+                             disabledforeground=p['rail'], relief='flat', bd=0, font=('Segoe UI Symbol', 22), cursor='hand2', width=2)
+        back = arrow('◀', -1);back.pack(side='left', padx=(0, 8))
+        frame = tk.Frame(stage, bg=p['canvas'], width=IMAGE_SIZE[0], height=IMAGE_SIZE[1], highlightthickness=1, highlightbackground=p['rail']);frame.pack(side='left');frame.pack_propagate(False)
+        picture = tk.Label(frame, bg=p['canvas']);picture.pack(expand=True)
+        forward = arrow('▶', 1);forward.pack(side='left', padx=(8, 0))
+        words = ttk.Frame(body, padding=(46, 16, 46, 0));words.pack(fill='x')
+        counter = ttk.Label(words, foreground=p['accent'], font=('Segoe UI Semibold', 9));counter.pack(anchor='w')
+        heading = ttk.Label(words, font=('Segoe UI Semibold', 15));heading.pack(anchor='w', pady=(2, 4))
+        # Three lines are reserved so the buttons do not move from step to step.
+        text = tk.Label(words, bg=p['bg'], fg=p['text'], font=('Segoe UI', 10), justify='left', anchor='nw', wraplength=IMAGE_SIZE[0] - 4, height=3);text.pack(fill='x')
+        foot = ttk.Frame(body, padding=(46, 10, 46, 0));foot.pack(fill='x')
+        link = tk.Label(foot, text=tr('在线帮助：每个功能在哪里、怎么用'), bg=p['bg'], fg=p['accent'], font=('Segoe UI', 9, 'underline'), cursor='hand2');link.pack(side='left')
+        link.bind('<Button-1>', lambda event: webbrowser.open(HELP_URL))
+        advance = ttk.Button(foot, style='Accent.TButton', command=lambda: show(window.tour_step + 1));advance.pack(side='right')
+        skip = ttk.Button(foot, text=tr('跳过'), command=window.destroy);skip.pack(side='right', padx=8)
+        window.images = {}
+
+        def show(step):
+            if step >= len(STEPS):
+                window.destroy();return
+            step = max(0, step);window.tour_step = step
+            name, title, detail = STEPS[step]
+            if name not in window.images:
+                path = tour_image(name)
+                if path:
+                    with Image.open(path) as source:
+                        window.images[name] = ImageTk.PhotoImage(source.convert('RGB'), master=window)
+            picture.configure(image=window.images.get(name, ''))
+            counter.configure(text=f'{step + 1} / {len(STEPS)}');heading.configure(text=tr(title));text.configure(text=tr(detail))
+            last = step == len(STEPS) - 1
+            back.configure(state='normal' if step else 'disabled');forward.configure(state='disabled' if last else 'normal')
+            advance.configure(text=tr('开始使用') if last else tr('下一步'))
+            if last:
+                skip.pack_forget()
+            elif not skip.winfo_manager():
+                skip.pack(side='right', padx=8)
+        window.tour_show, window.tour_heading, window.tour_picture = show, heading, picture
+        window.bind('<Left>', lambda event: show(window.tour_step - 1));window.bind('<Right>', lambda event: show(min(window.tour_step + 1, len(STEPS) - 1)))
+        window.bind('<Escape>', lambda event: window.destroy());window.bind('<Return>', lambda event: show(window.tour_step + 1))
+        show(0)
         window.update_idletasks()
         x = self.winfo_rootx() + max(0, (self.winfo_width() - window.winfo_width()) // 2)
         y = self.winfo_rooty() + max(0, (self.winfo_height() - window.winfo_height()) // 3)
-        window.geometry(f'+{x}+{y}');start.focus_set()
+        window.geometry(f'+{x}+{y}');advance.focus_set()
         return window
