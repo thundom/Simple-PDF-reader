@@ -165,8 +165,8 @@ OCR 结果|OCR result|OCR 結果
 不支持的页面|Unsupported page|未対応のページ
 此页有旋转或裁剪偏移，请先另存并规范页面后再添加标记；页面管理仍可使用|This page has rotation or crop offsets. Normalize it before adding marks; page tools remain available.|回転・切り抜きオフセットのあるページです。マーク追加前に正規化してください。ページ管理は利用できます。
 已在程序内注册 PDF 文件关联。可以从文件管理器打开 PDF。|PDF association registered. Open PDFs from File Explorer.|PDF の関連付けを登録しました。エクスプローラーから開けます。
-已注册 Simple PDF reader 为 PDF 打开方式。\nWindows 当前已有默认 PDF 应用，首次切换仍需系统确认：右键 PDF → 打开方式 → 选择其他应用 → 始终使用。|Registered as a PDF handler.\nWindows has an existing default: right-click a PDF → Open with → Choose another app → Always.|PDF の候補アプリとして登録しました。\n既定の変更には Windows の確認が必要です：PDF を右クリック → プログラムから開く → 別のアプリ → 常に使用。
-在系统文件管理器中选择 PDF → 打开方式 → Simple PDF reader。|Choose PDF → Open with → Simple PDF reader in your file manager.|ファイル管理で PDF → プログラムから開く → Simple PDF reader を選択してください。
+已注册 Navo PDF Reader & Editor 为 PDF 打开方式。\nWindows 当前已有默认 PDF 应用，首次切换仍需系统确认：右键 PDF → 打开方式 → 选择其他应用 → 始终使用。|Registered as a PDF handler.\nWindows has an existing default: right-click a PDF → Open with → Choose another app → Always.|PDF の候補アプリとして登録しました。\n既定の変更には Windows の確認が必要です：PDF を右クリック → プログラムから開く → 別のアプリ → 常に使用。
+在系统文件管理器中选择 PDF → 打开方式 → Navo PDF Reader & Editor。|Choose PDF → Open with → Navo PDF Reader & Editor in your file manager.|ファイル管理で PDF → プログラムから開く → Navo PDF Reader & Editor を選択してください。
 输入 N 或分段页码，例如 1-3;4-6;7,9\n每页一个文件时无需填写。|Enter N or page groups, e.g. 1-3;4-6;7,9\nLeave blank for one file per page.|N または範囲を入力（例：1-3;4-6;7,9）\n1 ページごとの分割では入力不要です。
 编辑工具  ·  第 {0} 页|Edit tools · Page {0}|編集ツール · {0} ページ
 已保存 {0} 个分割文件|Saved {0} split files|分割ファイルを {0} 個保存しました
@@ -187,7 +187,7 @@ rows(r'''
 每张纸页数|Pages per sheet|1 枚あたりのページ数
 预览按 5 mm 边距估算；实际以打印机可打印区域为准。|Preview assumes 5 mm margins; printing uses the driver's printable area.|プレビューは余白 5 mm の目安です。実際の印刷はドライバーの印刷可能領域に従います。
 LibreOffice 转换失败；检查文件是否损坏或受密码保护|LibreOffice conversion failed; check for corruption or password protection|LibreOffice 変換に失敗しました。破損やパスワード保護を確認してください
-Office / HTML 转换需要先安装免费 LibreOffice|Install free LibreOffice for Office / HTML conversion|Office / HTML 変換には無料の LibreOffice が必要です
+转换此文件需要已安装的 Microsoft Office 或 LibreOffice|Converting this file needs Microsoft Office or LibreOffice installed|このファイルの変換には Microsoft Office または LibreOffice が必要です
 PDF 没有页面|PDF has no pages|PDF にページがありません
 PDF 超过 512 MB 限制|PDF exceeds the 512 MB limit|PDF が 512 MB の上限を超えています
 不支持此格式|Unsupported file format|未対応のファイル形式
@@ -887,7 +887,7 @@ rows(r'''
 
 rows(r'''
 功能介绍|Welcome tour|機能紹介
-欢迎使用 Simple PDF reader|Welcome to Simple PDF reader|Simple PDF reader へようこそ
+欢迎使用 Navo PDF Reader & Editor|Welcome to Navo PDF Reader & Editor|Navo PDF Reader & Editor へようこそ
 开始使用|Get started|はじめる
 下一步|Next|次へ
 跳过|Skip|スキップ
@@ -917,4 +917,54 @@ rows(r'''
 拆分 PDF|Split a PDF|PDF を分割する
 打开“工具”菜单里的“分割 PDF”，选择每页一个文件、每 N 页一个文件或自定义分段，再点“选择目录并分割”。原文件会保留。|Open Tools > Split PDF, choose one file per page, every N pages or your own page groups, then Choose folder and split. The original file is kept.|ツール メニューの「PDF を分割」を開き、1 ページごと、N ページごと、または任意の範囲を選んで、保存先を選んで分割します。元のファイルは残ります。
 点右上角“智能同步”旁的小箭头，选“云端书库”（“工具”菜单里也有），再点“登录”，浏览器会打开 Google 的登录页。之后点“智能同步”，同步过的书就能在另一台电脑上接着读。不登录也能使用全部本地功能。|Click the small arrow beside Smart sync at the top right and choose Cloud library (it is also in the Tools menu), then Sign in; your browser opens Google's sign-in page. After that, Smart sync lets you continue a book on another computer. Everything else works without signing in.|右上の「スマート同期」の横の矢印から「クラウドライブラリ」を開き（ツール メニューにもあります）、「ログイン」を押すとブラウザーで Google のログインページが開きます。その後は「スマート同期」で別のパソコンでも続きを読めます。ログインしなくても他の機能はすべて使えます。
+''')
+
+rows(r'''
+数字证书签名|Sign with a certificate|証明書で署名
+数字签名|Digital signatures|デジタル署名
+查看数字签名|View digital signatures|デジタル署名を表示
+用证书签名后，任何人都能验证签名人，以及文档在签名后有没有被改动。|A certificate signature lets anyone check who signed and whether the document changed afterwards.|証明書で署名すると、署名者と、署名後に文書が変更されていないかを誰でも確認できます。
+证书文件（.pfx / .p12）|Certificate file (.pfx / .p12)|証明書ファイル（.pfx / .p12）
+证书文件|Certificate files|証明書ファイル
+浏览…|Browse…|参照…
+证书密码|Certificate password|証明書のパスワード
+确认证书密码|Confirm certificate password|証明書のパスワード（確認）
+没有证书？创建自签名证书…|No certificate? Create a self-signed one…|証明書がない場合：自己署名証明書を作成…
+创建自签名证书|Create a self-signed certificate|自己署名証明書を作成
+签名原因（可选）|Reason for signing (optional)|署名の理由（任意）
+签名外观|Appearance|外観
+仅文字|Text only|文字のみ
+可以选择已保存的手写签名，和签名人、日期一起显示。|Choose a saved handwritten signature to show beside the signer and date.|保存済みの手書き署名を選ぶと、署名者と日付の横に表示されます。
+请先选择证书文件|Choose a certificate file first|先に証明書ファイルを選択してください
+点击页面放置数字签名|Click the page to place the signature|ページをクリックして署名を配置
+选择位置并签名|Choose position and sign|位置を選んで署名
+自签名证书能证明文档在签名后没有被改动。其他 PDF 软件会提示签名人身份未经验证；需要验证身份时，请使用证书机构签发的证书。|A self-signed certificate proves the document has not changed since signing. Other PDF software will say the signer's identity is not verified; for a verified identity, use a certificate issued by a certificate authority.|自己署名証明書は、署名後に文書が変更されていないことを証明します。他の PDF ソフトでは署名者の身元が未確認と表示されます。身元の確認が必要な場合は、認証局が発行した証明書を使用してください。
+姓名|Name|氏名
+电子邮件（可选）|Email (optional)|メール（任意）
+组织（可选）|Organization (optional)|組織（任意）
+请填写姓名|Enter a name|氏名を入力してください
+请为证书设置密码|Set a password for the certificate|証明書のパスワードを設定してください
+创建并保存证书|Create and save certificate|証明書を作成して保存
+证书已保存。请保管好这个文件和密码：丢失后无法再用同一身份签名。|Certificate saved. Keep this file and its password safe: without them you cannot sign with the same identity again.|証明書を保存しました。このファイルとパスワードは大切に保管してください。失うと同じ身元で署名できなくなります。
+数字签名：{0}|Digitally signed by {0}|デジタル署名：{0}
+日期：{0}|Date: {0}|日付：{0}
+原因：{0}|Reason: {0}|理由：{0}
+这个文档已有数字签名，而且有未保存的修改。继续签名会使原有签名失效。|This document is already signed and has unsaved changes. Signing now will invalidate the existing signatures.|この文書には既にデジタル署名があり、未保存の変更があります。このまま署名すると既存の署名が無効になります。
+请把签名后的文件另存为新文件|Save the signed document as a new file|署名した文書は新しいファイルとして保存してください
+正在签名…|Signing…|署名しています…
+已签名并保存：{0}|Signed and saved: {0}|署名して保存しました：{0}
+这个文档没有数字签名。|This document has no digital signatures.|この文書にデジタル署名はありません。
+下面是已保存文件的签名状态；当前有未保存的修改。|This is the status of the saved file; there are unsaved changes.|保存済みファイルの署名状態です。未保存の変更があります。
+未知签名人|Unknown signer|不明な署名者
+有效：签名后文档未被修改|Valid: the document has not changed since it was signed|有効：署名後に文書は変更されていません
+有效：签名后只添加了签名、表单内容或批注|Valid: only signatures, form entries or comments were added after signing|有効：署名後に追加されたのは署名、フォーム入力、注釈のみです
+无效：文档在签名后被修改，或签名已损坏|Invalid: the document was changed after signing, or the signature is damaged|無効：署名後に文書が変更されたか、署名が破損しています
+身份：证书受 Windows 信任|Identity: the certificate is trusted by Windows|身元：証明書は Windows に信頼されています
+身份：未经验证（自签名证书或未知颁发者）|Identity: not verified (self-signed or unknown issuer)|身元：未確認（自己署名または不明な発行者）
+签名时间：{0}（来自签名人电脑的时钟）|Signed: {0} (from the signer's computer clock)|署名日時：{0}（署名者のパソコンの時計）
+这个文档带有数字签名。保存修改会使签名失效。要继续保存吗？|This document is digitally signed. Saving changes will invalidate the signature. Save anyway?|この文書にはデジタル署名があります。変更を保存すると署名が無効になります。保存しますか？
+此文档带有数字签名。可在“签名”菜单中查看。|This document is digitally signed. See the Sign menu.|この文書にはデジタル署名があります。「署名」メニューで確認できます。
+无法打开证书文件；请检查文件和密码|Could not open the certificate file; check the file and password|証明書ファイルを開けません。ファイルとパスワードを確認してください
+证书不在有效期内|The certificate is outside its validity period|証明書は有効期間外です
+无法为这个加密文件签名；请先去掉加密|Could not sign this encrypted file; remove encryption first|この暗号化ファイルには署名できません。先に暗号化を解除してください
 ''')

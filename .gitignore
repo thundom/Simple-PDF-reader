@@ -5,3 +5,4 @@ dist/
 *.spec
 *.pyc
 oauth-clients.json
+store/*.msix

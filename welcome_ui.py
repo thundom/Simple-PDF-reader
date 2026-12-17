@@ -56,7 +56,7 @@ class WelcomeFeatures:
         existing = self.welcome_window
         if existing is not None and existing.winfo_exists():
             existing.lift();existing.focus_set();return existing
-        window = tk.Toplevel(self);window.title(tr('欢迎使用 Simple PDF reader'));window.transient(self);window.resizable(False, False)
+        window = tk.Toplevel(self);window.title(tr('欢迎使用 Navo PDF Reader & Editor'));window.transient(self);window.resizable(False, False)
         self.welcome_window = window
         p = self.palette();body = ttk.Frame(window, padding=(18, 20, 18, 18));body.pack(fill='both', expand=True)
         stage = tk.Frame(body, bg=p['bg']);stage.pack()

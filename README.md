@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/brand.svg" width="112" alt="Simple PDF reader icon"></p>
+<p align="center"><img src="assets/brand.svg" width="112" alt="Navo PDF Reader & Editor icon"></p>
 
-# Simple PDF reader
+# Navo PDF Reader & Editor
 
-A free Windows PDF reader and basic editor, released under the MIT license. Version **0.13.5**. English by default, with Simplified Chinese and Japanese interfaces.
+A free Windows PDF reader and editor, released under the MIT license. It was called Simple PDF reader before version 0.14.0; settings, library and download links carry over. Version **0.14.0**. English by default, with Simplified Chinese and Japanese interfaces.
 
 [Homepage](https://thundom.github.io/Simple-PDF-reader/) · [Help](https://thundom.github.io/Simple-PDF-reader/help.html) · [Downloads](https://github.com/thundom/Simple-PDF-reader/releases) · [Builds](https://github.com/thundom/Simple-PDF-reader/actions)
 
@@ -50,13 +50,15 @@ Print preview, page ranges, odd/even selection, sizing, orientation, multiple pa
 
 ## Conversion and OCR
 
-Images and text can be converted locally to PDF. Office conversion requires a separately installed LibreOffice. PDF export supports images and extracted text. OCR uses the local Windows recognition engine and installed language packs. With automatic recognition enabled, an image-only page is recognized when visited, and the result is cached for selection, copying and highlighting. Pages with text use their existing text layer. Reading OCR stays in memory without marking the document edited; saving an unrotated, uncropped page includes the invisible OCR text layer. English, Chinese and Japanese depend on the corresponding Windows OCR language packs. Rotated or cropped pages must be normalized first; tilted scans need deskewing.
+Images and text can be converted locally to PDF. Word, Excel and PowerPoint files are converted with the Microsoft Office installed on the computer, or with LibreOffice when Office is absent. PDF export supports images and extracted text. OCR uses the local Windows recognition engine and installed language packs. With automatic recognition enabled, an image-only page is recognized when visited, and the result is cached for selection, copying and highlighting. Pages with text use their existing text layer. Reading OCR stays in memory without marking the document edited; saving an unrotated, uncropped page includes the invisible OCR text layer. English, Chinese and Japanese depend on the corresponding Windows OCR language packs. Rotated or cropped pages must be normalized first; tilted scans need deskewing.
 
-This is a basic editor: existing paragraph reflow, certificate-based signatures, remote signature requests and managed review services are not implemented. Handwritten signatures are visual marks, not cryptographic certificates.
+Sign > Sign with a certificate adds a certificate-based digital signature from a `.pfx` / `.p12` file, with an optional saved handwritten signature as its appearance; a self-signed certificate can be created in the dialog. Signing writes a new file and appends to the document, so earlier signatures stay valid. Sign > View digital signatures reports each signer, whether the document changed after signing, and whether Windows trusts the certificate. Saving changes to a signed document asks first, because it invalidates the signature. Hardware tokens, smart cards and trusted timestamps are not supported.
+
+This is a basic editor: existing paragraph reflow, remote signature requests and managed review services are not implemented. Handwritten signatures on their own are visual marks, not cryptographic certificates.
 
 ## Install or use portable
 
-Use the EXE setup wizard to choose a destination and optional desktop shortcut, and select **Launch Simple PDF reader** on completion. The completion page also offers a default PDF application option; Windows default-app settings handle the final user confirmation. A protected Windows default is not silently overridden.
+Use the EXE setup wizard to choose a destination and optional desktop shortcut, and select **Launch Navo PDF Reader & Editor** on completion. The completion page also offers a default PDF application option; Windows default-app settings handle the final user confirmation. A protected Windows default is not silently overridden.
 
 The portable EXE needs no installation and writes its `Data` directory beside the executable. Keep that directory to retain preferences, reading progress and saved signatures, and place the program in a writable folder. The first portable launch extracts bundled dependencies and can take a moment. Packages are not code-signed.
 
@@ -71,7 +73,7 @@ python -m pip install -r requirements.txt
 python app.py
 python -m unittest discover -s tests -v
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --windowed --name "Simple PDF reader" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin app.py
+python -m PyInstaller --noconfirm --windowed --name "Navo PDF" --icon assets/brand.ico --add-data "assets;assets" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin --exclude-module lxml app.py
 ```
 
 After the build, delete `_internal/_tcl_data/tzdata` from the output folder: the interface never uses Tcl's time-zone database. Keep `_tcl_data/encoding`. The exclusions leave out AVIF decoding and standard-library tools the app never imports, which takes about 15 MB off the installed size.

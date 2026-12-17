@@ -7,7 +7,7 @@
          IgnorableNamespaces="uap rescap">
   <Identity Name="{name}" Publisher="{publisher}" Version="{version}" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Simple PDF reader</DisplayName>
+    <DisplayName>Navo PDF Reader &amp; Editor</DisplayName>
     <PublisherDisplayName>{publisher_display}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -20,8 +20,8 @@
     <Resource Language="ja-jp" />
   </Resources>
   <Applications>
-    <Application Id="SimplePDFreader" Executable="Simple PDF reader.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="Simple PDF reader"
+    <Application Id="SimplePDFreader" Executable="Navo PDF.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Navo PDF Reader &amp; Editor"
                           Description="Free, lightweight PDF reader and editor that works offline"
                           BackgroundColor="transparent"
                           Square150x150Logo="Assets\Square150x150Logo.png"

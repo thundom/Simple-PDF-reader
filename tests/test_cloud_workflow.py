@@ -87,6 +87,8 @@ class CloudWorkflowTests(unittest.TestCase):
         self.w=app.App();self.w.geometry('1260x850')
         self.callback_errors=[];self.w.report_callback_exception=lambda kind,value,trace:self.callback_errors.append(f'{kind.__name__}: {value}')
         self.w.open(self.paths[0]);self.pump()
+        # Opening re-fits the page 150 ms later. Let that finish, or the zoom changes under a test and counts as a new reading state.
+        time.sleep(.2);self.pump()
         self.original_key=self.w.active_tab
         sha=digest(self.paths[0].read_bytes())
         self.book={'id':'stable-original-book','key':sha+'.spr.zip','name':self.paths[0].name,'sha256':sha,'page_count':4,'saved_page':1,'modified':'2026-10-11T00:00:00Z'}

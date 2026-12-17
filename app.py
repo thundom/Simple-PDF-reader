@@ -1,4 +1,4 @@
-"""Simple PDF reader — Tk desktop shell."""
+"""Navo PDF Reader & Editor — Tk desktop shell."""
 import os
 import sys
 import tkinter as tk
@@ -22,6 +22,7 @@ from update_ui import Updates
 from find_ui import FindFeatures
 from merge_ui import MergeFeatures
 from welcome_ui import WelcomeFeatures
+from cert_sign_ui import CertificateSigning
 from links import LinkFeatures
 from progress_sync import ProgressSyncFeatures
 from version import VERSION
@@ -29,11 +30,11 @@ from version import VERSION
 MIN_ZOOM, MAX_ZOOM = 0.25, 5.0
 
 
-class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
+class App(WelcomeFeatures, CertificateSigning, MergeFeatures, ProgressSyncFeatures, FindFeatures, EditMode, Updates, LinkFeatures, AdvancedTools, PrivateSync, WorkspaceFeatures, tk.Tk):
 
     def __init__(self):
         super().__init__()
-        self.title('Simple PDF reader')
+        self.title('Navo PDF Reader & Editor')
         self.set_brand_icon()
         self.geometry('1280x850')
         self.minsize(900, 600)
@@ -163,7 +164,7 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
     def active_tool(self):
         if getattr(self, 'editing', False):
             return 'edit'
-        return {'comment': 'comment', 'marker': 'highlight', 'text_highlight': 'highlight', 'line': 'line', 'rectangle': 'rectangle', 'signature': 'signature'}.get(self.mode)
+        return {'comment': 'comment', 'marker': 'highlight', 'text_highlight': 'highlight', 'line': 'line', 'rectangle': 'rectangle', 'signature': 'signature', 'cert_signature': 'signature'}.get(self.mode)
 
     def watch_tools(self):
         """Keep the Tools panel showing which tool the next click will use."""
@@ -183,7 +184,7 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
 
     def cancel_tool(self):
         """Esc puts a one-shot tool away; Edit PDF mode handles Esc itself."""
-        if not self.doc or getattr(self, 'editing', False) or self.mode not in ('comment', 'marker', 'line', 'rectangle', 'signature', 'image', 'text', 'text_highlight', 'delete_signature', 'hand'):
+        if not self.doc or getattr(self, 'editing', False) or self.mode not in ('comment', 'marker', 'line', 'rectangle', 'signature', 'image', 'text', 'text_highlight', 'delete_signature', 'cert_signature', 'hand'):
             return
         self.mode = None;self.corner = None
         self.hide_markup_palette();self.canvas.delete('marker_cursor');self.canvas.delete('markup_preview');self.canvas.configure(cursor='arrow')
@@ -240,7 +241,7 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
         if existing is not None and existing.winfo_exists():
             existing.lift();existing.focus_set();return existing
         from importlib import metadata
-        window = tk.Toplevel(self);window.title(tr('关于') + ' Simple PDF reader');window.transient(self);window.resizable(False, False);self.about_window = window
+        window = tk.Toplevel(self);window.title(tr('关于') + ' Navo PDF Reader & Editor');window.transient(self);window.resizable(False, False);self.about_window = window
         p = self.palette();body = ttk.Frame(window, padding=(34, 30, 34, 22));body.pack(fill='both', expand=True)
         head = ttk.Frame(body);head.pack(fill='x')
         logo = Path(getattr(sys, '_MEIPASS', Path(__file__).parent))/'assets'/'brand.png'
@@ -249,7 +250,7 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
                 window.logo = ImageTk.PhotoImage(source.convert('RGBA').resize((76, 76), Image.Resampling.LANCZOS), master=window)
             ttk.Label(head, image=window.logo).pack(side='left', padx=(0, 20))
         title = ttk.Frame(head);title.pack(side='left', fill='x', expand=True)
-        ttk.Label(title, text='Simple PDF reader', font=('Segoe UI Semibold', 19)).pack(anchor='w')
+        ttk.Label(title, text='Navo PDF Reader & Editor', font=('Segoe UI Semibold', 19)).pack(anchor='w')
         ttk.Label(title, text=tr('版本 {0}').format(VERSION), foreground=p['muted'], font=('Segoe UI', 10)).pack(anchor='w', pady=(2, 0))
         ttk.Label(title, text=tr('免费的本地 PDF 阅读与编辑工具'), font=('Segoe UI', 10)).pack(anchor='w', pady=(8, 0))
         ttk.Separator(body).pack(fill='x', pady=(22, 16))
@@ -439,6 +440,7 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
         self.register_document(document,state)
         self.pull_progress(local_updated)
         self.remember()
+        self.announce_signatures()
 
     def remember(self):
         if self.doc and self.doc.path.exists():
@@ -678,10 +680,12 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
         return filedialog.asksaveasfilename(defaultextension='.pdf', initialfile=self.doc.path.stem + '-edited.pdf', filetypes=[('PDF', '*.pdf')])
 
     def save(self):
-        self.require();self.doc.save(self.doc.path,preserve_original_security=True);self.refresh();self.remember();self.status.set(tr('已保存 PDF'))
+        self.require()
+        if not self.confirm_signed_save():return
+        self.doc.save(self.doc.path,preserve_original_security=True);self.refresh();self.remember();self.status.set(tr('已保存 PDF'))
 
     def save_as(self):
-        path = self.destination()
+        path = self.destination() if self.confirm_signed_save() else None
         if path:
             self.doc.save(path,preserve_original_security=True)
             old_path=self.doc.path
@@ -748,6 +752,8 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
         y = float(page.mediabox.height) - (cy - py) / self.scale
         if not (0 <= x <= float(page.mediabox.width) and 0 <= y <= float(page.mediabox.height)):
             return
+        if self.mode == 'cert_signature':
+            return self.place_certificate_signature(x, y, page)
         if self.mode == 'delete_signature':
             for item in reversed(self.doc.signatures(self.page)):
                 x0,y0,x1,y1=item['rect']
@@ -836,7 +842,7 @@ class App(WelcomeFeatures, MergeFeatures, ProgressSyncFeatures, FindFeatures, Ed
             else:
                 os.startfile('ms-settings:defaultapps?registeredAppUser=Simple%20PDF%20reader')
         else:
-            messagebox.showinfo(tr('文件关联'), tr('在系统文件管理器中选择 PDF → 打开方式 → Simple PDF reader。'))
+            messagebox.showinfo(tr('文件关联'), tr('在系统文件管理器中选择 PDF → 打开方式 → Navo PDF Reader & Editor。'))
 
     def close(self):
         self.finish_text_edit(redraw=False)

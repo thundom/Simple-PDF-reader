@@ -1,3 +1,13 @@
+# Version 0.14.0
+
+**New name: Navo PDF Reader & Editor.** Simple PDF reader is now Navo PDF Reader & Editor. Updating keeps your settings, library, saved signatures and cloud sign-in; the old shortcuts are replaced.
+
+**Certificate signatures.** Sign > Sign with a certificate signs a PDF with a `.pfx` / `.p12` certificate. Choose the certificate, optionally a reason and one of your saved handwritten signatures as the appearance, then click the page where the signature should go. The signed copy is saved as a new file. No certificate yet? The dialog creates a self-signed one.
+
+**Checking signatures.** Sign > View digital signatures lists who signed, whether the document has changed since, and whether Windows trusts the certificate. Signed documents now show their signature on the page, and saving changes to one asks first, because that invalidates the signature.
+
+**Office files without extra software.** Create PDF converts Word, Excel and PowerPoint files with the Microsoft Office already on the computer. LibreOffice is used when Office is not installed.
+
 # Version 0.13.5
 
 **Welcome tour, revised.** The tour now has nine steps. New: editing text and images, signing by hand, and splitting a PDF. The cloud step shows both where the Cloud library is opened (the arrow beside Smart sync) and where to sign in. The step about opening a file is gone.

@@ -78,7 +78,7 @@ class EditingFeatures:
         row(saved,[('删除已保存签名',remove,False,'left'),('使用已保存签名',lambda:use(store.load(selected())),False,'right')])
         ttk.Separator(body).pack(fill='x',pady=16)
         other=ttk.Frame(body);other.pack(fill='x')
-        row(other,[('填写表单',self.fill_form,False,'left'),('删除页面签名',lambda:self.placed_signatures(window),False,'left')])
+        row(other,[('填写表单',self.fill_form,False,'left'),('删除页面签名',lambda:self.placed_signatures(window),False,'left'),('数字证书签名',lambda:(window.destroy(),self.certificate_signature()),False,'right')])
         ttk.Label(body,text=tr('签名保存在本机；页面签名可单独删除。'),foreground=self.palette()['muted']).pack(anchor='w',pady=(12,0))
         self.theme_dialog(window);return window
     def placed_signatures(self,parent=None):

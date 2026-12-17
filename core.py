@@ -84,6 +84,23 @@ class Document:
         self.dirty = False
         self.history = [];self.future=[]
         self.ocr_cache={};self._native_text_cache={};self._data_cache=None;self._size_cache=None
+        from cert_sign import count
+        self.digital_signatures = count(reader)
+
+    def signing_data(self):
+        """The bytes to sign: the file on disk when nothing changed, so earlier signatures stay valid; otherwise the current state."""
+        if not self.dirty and not self.ocr_cache and self.path.exists():
+            return self.path.read_bytes()
+        fd, temporary = tempfile.mkstemp(suffix='.pdf')
+        os.close(fd)
+        dirty = self.dirty
+        try:
+            self.save(temporary, preserve_original_security=True)
+            return Path(temporary).read_bytes()
+        finally:
+            self.dirty = dirty
+            if os.path.exists(temporary):
+                os.unlink(temporary)
 
     def ensure_allowed(self,operation):
         from i18n import tr
@@ -131,9 +148,14 @@ class Document:
         self._data_cache=None;self._size_cache=None;self._native_text_cache.clear()
 
     def render(self, index, scale=1):
+        # Form fields and certificate signatures are widgets, drawn only with a form environment.
+        forms = '/AcroForm' in self.writer._root_object
         with PDFIUM_LOCK, pdfium.PdfDocument(self.data()) as pdf:
+            if forms:
+                try:pdf.init_forms()
+                except Exception:forms = False
             page = pdf[index]
-            bitmap = page.render(scale=scale,draw_annots=True)
+            bitmap = page.render(scale=scale,draw_annots=True,may_draw_forms=forms)
             try:
                 return bitmap.to_pil().copy()
             finally:
@@ -350,6 +372,50 @@ class Document:
             self.dirty = False
 
 
+OFFICE = {
+    'Word.Application': ({'.doc', '.docx', '.rtf', '.odt', '.html', '.htm'},
+        '$a=New-Object -ComObject Word.Application;$a.Visible=$false;$a.DisplayAlerts=0;try{$d=$a.Documents.Open($env:SPR_SOURCE,$false,$true);$d.ExportAsFixedFormat($env:SPR_TARGET,17);$d.Close($false)}finally{$a.Quit()}'),
+    'Excel.Application': ({'.xls', '.xlsx', '.ods'},
+        '$a=New-Object -ComObject Excel.Application;$a.Visible=$false;$a.DisplayAlerts=$false;try{$d=$a.Workbooks.Open($env:SPR_SOURCE,0,$true);$d.ExportAsFixedFormat(0,$env:SPR_TARGET);$d.Close($false)}finally{$a.Quit()}'),
+    'PowerPoint.Application': ({'.ppt', '.pptx', '.odp'},
+        '$a=New-Object -ComObject PowerPoint.Application;try{$d=$a.Presentations.Open($env:SPR_SOURCE,$true,$false,$false);$d.SaveAs($env:SPR_TARGET,32);$d.Close()}finally{if($a.Presentations.Count -eq 0){$a.Quit()}}'),
+}
+
+
+def office_program(suffix):
+    """The installed Microsoft Office program that opens this kind of file, if any."""
+    if os.name != 'nt':
+        return None
+    import winreg
+    for program, (suffixes, _) in OFFICE.items():
+        if suffix in suffixes:
+            try:
+                winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, program + '\\CLSID'))
+                return program
+            except OSError:
+                return None
+    return None
+
+
+def office_convert(source, target):
+    """Convert with the installed Microsoft Office. Returns False when Office is absent or the conversion did not produce a file."""
+    program = office_program(Path(source).suffix.lower())
+    if not program:
+        return False
+    with tempfile.TemporaryDirectory() as directory:
+        output = Path(directory) / 'output.pdf'
+        environment = dict(os.environ, SPR_SOURCE=str(Path(source).resolve()), SPR_TARGET=str(output))
+        try:
+            subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', "$ErrorActionPreference='Stop';" + OFFICE[program][1]],
+                           capture_output=True, timeout=180, env=environment, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if not output.exists() or not output.stat().st_size:
+            return False
+        shutil.copyfile(output, target)
+        return True
+
+
 def convert_to_pdf(source, target):
     source, target = Path(source), Path(target)
     suffix = source.suffix.lower()
@@ -382,10 +448,12 @@ def convert_to_pdf(source, target):
                 y -= 16
         c.save()
     elif suffix in {'.doc','.docx','.xls','.xlsx','.ppt','.pptx','.odt','.ods','.odp','.rtf','.html','.htm'}:
+        if office_convert(source, target):
+            return
         candidates = [shutil.which('soffice'), r'C:\Program Files\LibreOffice\program\soffice.exe']
         executable = next((p for p in candidates if p and Path(p).is_file()), None)
         if not executable:
-            raise ValueError('Office / HTML 转换需要先安装免费 LibreOffice')
+            raise ValueError('转换此文件需要已安装的 Microsoft Office 或 LibreOffice')
         with tempfile.TemporaryDirectory() as directory:
             profile = (Path(directory) / 'profile').as_uri()
             result = subprocess.run([executable, '-env:UserInstallation='+profile,

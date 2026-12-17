@@ -203,6 +203,11 @@ class ReaderUpgradeTests(unittest.TestCase):
         self.patches=[patch('app.Library',return_value=self.library),patch.object(desktop_features,'DATA_DIR',self.data),patch.object(i18n,'DATA_DIR',self.data),patch.object(i18n,'language','en'),patch.object(sys,'argv',['app.py']),patch('private_sync.Cloud',cloud),patch('app.messagebox.showerror',self.errors)]
         for item in self.patches:item.start()
         self.w=app.App();self.w.geometry('1260x850')
+        # Opening re-fits the page 150 ms later. Wait for that, so a test never measures or clicks a layout that is about to move.
+        opening=self.w.open
+        def settled(*args,**options):
+            result=opening(*args,**options);time.sleep(.2);self.w.update();return result
+        self.w.open=settled
         self.callback_errors=[];self.w.report_callback_exception=lambda kind,value,trace:self.callback_errors.append(f'{kind.__name__}: {value}')
         self.w.open(str(self.path));self.pump()
 
@@ -426,6 +431,7 @@ class ReaderUpgradeTests(unittest.TestCase):
 
     def test_export_writes_page_all_pages_and_text_then_closes(self):
         from PIL import Image
+        time.sleep(.2);self.pump()   # the re-fit that follows opening would replace the status line
         target=self.directory/'one.png';window=self.export_with(0,file=str(target))
         self.assertFalse(window.winfo_exists());self.assertIn('one.png',self.w.status.get())
         with Image.open(target) as image:self.assertEqual(image.width,round(self.w.doc.page_sizes()[0][0]*2))
@@ -579,7 +585,7 @@ class ReaderUpgradeTests(unittest.TestCase):
         widgets=list(walk(window))
         self.assertFalse([w for w in widgets if isinstance(w,tk.Text)])
         labels=[str(w.cget('text')) for w in widgets if isinstance(w,ttk.Label)]
-        self.assertIn('Simple PDF reader',labels);self.assertTrue(any(VERSION in text for text in labels))
+        self.assertIn('Navo PDF Reader & Editor',labels);self.assertTrue(any(VERSION in text for text in labels))
         self.assertTrue(getattr(window,'logo',None))
         self.assertIs(self.w.about(),window)
         buttons={str(w.cget('text')):w for w in widgets if isinstance(w,ttk.Button)}
@@ -622,6 +628,46 @@ class ReaderUpgradeTests(unittest.TestCase):
             for page in range(n+1):c.drawString(40,440,f'Part {n} page {page+1}');c.showPage()
             c.save();paths.append(path)
         return paths
+
+    def test_certificate_signature_is_placed_saved_and_reported(self):
+        import cert_sign
+        pfx=cert_sign.create_identity(self.directory/'me.pfx','pw-9','Ada Tester')
+        self.w.open(str(self.path));self.pump()
+        window=self.w.certificate_signature();self.pump()
+        window.fields['path'].set(str(pfx));window.fields['password'].set('wrong')
+        with self.assertRaises(ValueError):window.proceed()
+        self.assertIsNone(self.w.mode)
+        window.fields['password'].set('pw-9');window.fields['reason'].set('Approved');window.proceed();self.pump()
+        self.assertEqual(self.w.mode,'cert_signature');self.assertFalse(window.winfo_exists())
+        saved=(self.data/'preferences.json').read_text('utf-8')
+        self.assertEqual(json.loads(saved)['certificate_path'],str(pfx));self.assertNotIn('pw-9',saved)
+        target=self.directory/'sample-signed.pdf'
+        with patch('cert_sign_ui.filedialog.asksaveasfilename',return_value=str(self.path)):
+            with self.assertRaises(ValueError):self.w.place(self.pointer(0,150,200))
+        with patch('cert_sign_ui.filedialog.asksaveasfilename',return_value=str(target)):
+            self.w.place(self.pointer(0,150,200));self.pump()
+        self.assertIsNone(self.w.mode);self.assertEqual(self.w.doc.path,target);self.assertEqual(self.w.doc.digital_signatures,1)
+        report=cert_sign.report(target.read_bytes())
+        self.assertEqual([(item['state'],item['signer'],item['reason']) for item in report],[('valid','Ada Tester','Approved')])
+        # The signature's top-left corner is where the page was clicked.
+        from pypdf import PdfReader
+        rect=[float(v) for v in next(a.get_object() for a in PdfReader(target).pages[0]['/Annots'] if a.get_object().get('/FT')=='/Sig')['/Rect']]
+        for found,expected in zip(rect,[150,136,360,200]):self.assertAlmostEqual(found,expected,delta=1)
+        listing=self.w.digital_signatures();self.pump()
+        texts=[]
+        def walk(widget):
+            for child in widget.winfo_children():
+                if child.winfo_class() in ('TLabel','Label'):texts.append(str(child.cget('text')))
+                walk(child)
+        walk(listing)
+        self.assertTrue(any('Ada Tester' in text for text in texts));self.assertTrue(any(text.startswith('Valid:') for text in texts))
+        self.assertTrue(any('not verified' in text for text in texts));listing.destroy()
+        # Saving would break the signature, so it asks first and leaves the file alone on Cancel.
+        before=target.read_bytes()
+        with patch('cert_sign_ui.messagebox.askokcancel',return_value=False) as asked:self.w.save();self.pump()
+        asked.assert_called_once();self.assertEqual(target.read_bytes(),before)
+        with patch('cert_sign_ui.messagebox.askokcancel',return_value=True):self.w.save();self.pump()
+        self.assertEqual([item['state'] for item in cert_sign.report(target.read_bytes())],['invalid'])
 
     def test_welcome_tour_shows_once_and_steps_through_screenshots(self):
         import welcome_ui

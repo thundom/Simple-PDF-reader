@@ -42,11 +42,11 @@ def main():
     parser.add_argument('--name', required=True)
     parser.add_argument('--publisher', required=True)
     parser.add_argument('--publisher-display', required=True)
-    parser.add_argument('--source', default='dist/Simple PDF reader')
+    parser.add_argument('--source', default='dist/Navo PDF')
     parser.add_argument('--output', default='dist/Simple-PDF-reader-Store.msix')
     args = parser.parse_args()
     source, output = Path(args.source).resolve(), Path(args.output).resolve()
-    if not (source/'Simple PDF reader.exe').exists():
+    if not (source/'Navo PDF.exe').exists():
         raise SystemExit('Build the executable first')
     parts = VERSION.split('.')
     # The Store reserves the fourth part of the version for itself.

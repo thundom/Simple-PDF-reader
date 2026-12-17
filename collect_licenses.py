@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 import sys
 
-destination = Path(sys.argv[1] if len(sys.argv)>1 else 'dist/Simple PDF reader/third-party-licenses')
+destination = Path(sys.argv[1] if len(sys.argv)>1 else 'dist/Navo PDF/third-party-licenses')
 destination.mkdir(parents=True,exist_ok=True)
 for distribution in importlib.metadata.distributions():
     name = distribution.metadata['Name']

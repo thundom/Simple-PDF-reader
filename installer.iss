@@ -1,7 +1,7 @@
 ; Build with Inno Setup 6.5 or newer.
-#define AppExeName "Simple PDF reader.exe"
+#define AppExeName "Navo PDF.exe"
 #ifndef SourceDir
-  #define SourceDir "dist\Simple PDF reader"
+  #define SourceDir "dist\Navo PDF"
 #endif
 #ifndef OutputFolder
   #define OutputFolder "dist"
@@ -11,16 +11,17 @@
   #define OutputName "Simple-PDF-reader-Setup"
 #endif
 #ifndef AppVersion
-  #define AppVersion "0.13.5"
+  #define AppVersion "0.14.0"
 #endif
 
 [Setup]
 AppId=SimplePDFreader.thundom
-AppName=Simple PDF reader
+AppName=Navo PDF Reader & Editor
 AppVersion={#AppVersion}
 AppPublisher=thundom
-DefaultDirName={localappdata}\Programs\Simple PDF reader
-DefaultGroupName=Simple PDF reader
+DefaultDirName={localappdata}\Programs\Navo PDF
+DefaultGroupName=Navo PDF Reader & Editor
+UsePreviousGroup=no
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -56,9 +57,9 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 english.DesktopShortcut=Create a desktop shortcut
 chinesesimp.DesktopShortcut=创建桌面快捷方式
 japanese.DesktopShortcut=デスクトップにショートカットを作成
-english.LaunchReader=Launch Simple PDF reader
-chinesesimp.LaunchReader=启动 Simple PDF reader
-japanese.LaunchReader=Simple PDF reader を起動
+english.LaunchReader=Launch Navo PDF Reader && Editor
+chinesesimp.LaunchReader=启动 Navo PDF Reader && Editor
+japanese.LaunchReader=Navo PDF Reader && Editor を起動
 
 english.SetDefaultPDF=Set as default PDF app (confirm in Windows)
 chinesesimp.SetDefaultPDF=设为默认 PDF 程序（需在 Windows 中确认）
@@ -82,11 +83,15 @@ Source: "oauth-clients.json"; DestDir: "{app}"; Flags: ignoreversion
 [InstallDelete]
 ; Earlier local builds used a longer executable name; one edition remains.
 Type: files; Name: "{app}\Simple PDF reader Version for *.exe"
+; The app was called Simple PDF reader before 0.14.0: remove its program file and shortcuts.
+Type: files; Name: "{app}\Simple PDF reader.exe"
+Type: filesandordirs; Name: "{userprograms}\Simple PDF reader"
+Type: files; Name: "{autodesktop}\Simple PDF reader.lnk"
 
 [Icons]
-Name: "{group}\Simple PDF reader"; Filename: "{app}\{#AppExeName}"
+Name: "{group}\Navo PDF Reader & Editor"; Filename: "{app}\{#AppExeName}"
 
-Name: "{autodesktop}\Simple PDF reader"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\Navo PDF Reader & Editor"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Description: "{cm:LaunchReader}"; Flags: postinstall nowait skipifsilent
@@ -99,7 +104,7 @@ Filename: "ms-settings:defaultapps?registeredAppUser=Simple%20PDF%20reader"; Des
 Root: HKCU; Subkey: "Software\Classes\SimplePDFreader.Document"; ValueType: string; ValueData: "PDF Document"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SimplePDFreader.Document\shell\open\command"; ValueType: string; ValueData: """{app}\{#AppExeName}"" ""%1"""
 Root: HKCU; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueName: "SimplePDFreader.Document"; ValueType: none; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Simple PDF reader\Capabilities"; ValueName: "ApplicationName"; ValueType: string; ValueData: "Simple PDF reader"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Simple PDF reader\Capabilities"; ValueName: "ApplicationName"; ValueType: string; ValueData: "Navo PDF Reader & Editor"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Simple PDF reader\Capabilities"; ValueName: "ApplicationDescription"; ValueType: string; ValueData: "Free PDF reader and editor"
 Root: HKCU; Subkey: "Software\Simple PDF reader\Capabilities\FileAssociations"; ValueName: ".pdf"; ValueType: string; ValueData: "SimplePDFreader.Document"
 Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueName: "Simple PDF reader"; ValueType: string; ValueData: "Software\Simple PDF reader\Capabilities"; Flags: uninsdeletevalue

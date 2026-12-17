@@ -41,15 +41,15 @@ jobs:
             [IO.File]::WriteAllText("$PWD/oauth-clients.json", $json, (New-Object Text.UTF8Encoding $false))
             "bundled=true" >> $env:GITHUB_OUTPUT
           } else { "bundled=false" >> $env:GITHUB_OUTPUT }
-      - run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --name "Simple PDF reader" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin app.py
+      - run: python -m PyInstaller --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --name "Navo PDF" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin --exclude-module lxml app.py
       - name: Drop the unused Tcl time-zone database
         shell: pwsh
-        run: Remove-Item 'dist/Simple PDF reader/_internal/_tcl_data/tzdata' -Recurse -Force -ErrorAction SilentlyContinue
+        run: Remove-Item 'dist/Navo PDF/_internal/_tcl_data/tzdata' -Recurse -Force -ErrorAction SilentlyContinue
       - name: Include docs and dependency license metadata
         shell: pwsh
         run: |
-          if ('${{ steps.oauth.outputs.bundled }}' -eq 'true') { Copy-Item oauth-clients.json 'dist/Simple PDF reader/' }
-          Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.md, VERSION_NOTES.md 'dist/Simple PDF reader/'
+          if ('${{ steps.oauth.outputs.bundled }}' -eq 'true') { Copy-Item oauth-clients.json 'dist/Navo PDF/' }
+          Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.md, VERSION_NOTES.md 'dist/Navo PDF/'
           python collect_licenses.py
       - name: Compile installer
         shell: pwsh
@@ -63,25 +63,26 @@ jobs:
       - name: Create portable ZIP
         shell: pwsh
         run: |
-          New-Item 'dist/Simple PDF reader/portable.flag' -ItemType File
-          Compress-Archive -Path 'dist/Simple PDF reader' -DestinationPath 'dist/Simple-PDF-reader-Portable.zip'
+          New-Item 'dist/Navo PDF/portable.flag' -ItemType File
+          Compress-Archive -Path 'dist/Navo PDF' -DestinationPath 'dist/Simple-PDF-reader-Portable.zip'
       - name: Build single-file portable EXE
         shell: pwsh
         run: |
           $oauth = @(); if ('${{ steps.oauth.outputs.bundled }}' -eq 'true') { $oauth = @('--add-data', 'oauth-clients.json;.') }
-          python -m PyInstaller @oauth --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --onefile --name "Simple PDF reader Portable" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin --add-data "dist/Simple PDF reader/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Simple PDF reader/third-party-licenses;third-party-licenses" app.py
+          python -m PyInstaller @oauth --noconfirm --windowed --icon assets/brand.ico --add-data "assets;assets" --onefile --name "Navo PDF Portable" --collect-all pypdfium2 --collect-all keyring --collect-all jaraco --copy-metadata pypdf --copy-metadata pillow --copy-metadata reportlab --exclude-module setuptools --exclude-module pkg_resources --exclude-module pydoc_data --exclude-module pydoc --exclude-module doctest --exclude-module pdb --exclude-module _pyrepl --exclude-module unittest --exclude-module PIL._avif --exclude-module PIL.AvifImagePlugin --exclude-module lxml --add-data "dist/Navo PDF/portable.flag;." --add-data "LICENSE;." --add-data "THIRD_PARTY_NOTICES.md;." --add-data "dist/Navo PDF/third-party-licenses;third-party-licenses" app.py
       - uses: actions/upload-artifact@v4
         with:
           name: Simple-PDF-reader-Windows
           path: dist/
+          retention-days: 3
       - name: Publish release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          name: Simple PDF reader ${{ steps.version.outputs.value }}
+          name: Navo PDF Reader & Editor ${{ steps.version.outputs.value }}
           body_path: VERSION_NOTES.md
           files: |
             dist/Simple-PDF-reader-Setup.exe
             dist/Simple-PDF-reader-Setup.msi
             dist/Simple-PDF-reader-Portable.zip
-            dist/Simple PDF reader Portable.exe
+            dist/Navo PDF Portable.exe

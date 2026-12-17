@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Help — Simple PDF reader</title>
-<meta name="description" content="How to use Simple PDF reader: where each tool is and how to read, annotate, edit, merge, sign, convert, protect, print and sync PDFs.">
+<title>Help — Navo PDF Reader &amp; Editor</title>
+<meta name="description" content="How to use Navo PDF Reader &amp; Editor: where each tool is and how to read, annotate, edit, merge, sign, convert, protect, print and sync PDFs.">
 <link rel="icon" href="brand.svg"><link rel="stylesheet" href="site.css"></head><body>
-<nav><div class="wrap"><a class="brand" href="./"><img src="brand.svg" alt="">Simple PDF reader</a>
+<nav><div class="wrap"><a class="brand" href="./"><img src="brand.svg" alt="">Navo PDF Reader &amp; Editor</a>
 <a class="link" href="./#features">Features</a><a class="link" href="help.html" aria-current="page">Help</a><a class="link" href="privacy.html">Privacy</a><a class="link" href="https://github.com/thundom/Simple-PDF-reader">GitHub</a>
 <a class="button small" href="./#download">Download</a></div></nav>
 
@@ -154,14 +154,18 @@
 <div class="where">Where: <span class="tag">Sign › Fill &amp; sign</span><span class="tag">Tools panel › Fill &amp; sign</span></div>
 <ol><li>Choose <b>Fill &amp; sign</b> and draw your signature with the mouse or a pen.</li><li>Save it so you can reuse it next time.</li><li>Place it on the page and save the PDF.</li></ol>
 <p>To take a signature off a page: <span class="path">Sign › Remove page signature</span>. Saved signatures are stored only on your computer.</p>
-<p class="tip">This is a drawn signature, a visual mark. It is not a certificate-based digital signature.</p></article>
+<p class="tip">This is a drawn signature, a visual mark. For a signature others can verify, see the next topic.</p></article>
+<article class="topic" id="certificate"><h3>Sign with a certificate (digital signature)</h3>
+<div class="where">Where: <span class="tag">Sign › Sign with a certificate</span><span class="tag">Fill &amp; sign › Sign with a certificate</span></div>
+<ol><li>Choose your certificate file (<b>.pfx</b> or <b>.p12</b>) and type its password. No certificate? Choose <b>Create a self-signed one</b>.</li><li>Optionally add a reason and pick a saved handwritten signature as the appearance.</li><li>Choose <b>Choose position and sign</b>, click the page where the signature should go, and name the signed copy.</li></ol>
+<p>To check a signed PDF: <span class="path">Sign › View digital signatures</span>. It shows who signed and whether the document changed afterwards. Saving changes to a signed PDF invalidates its signature, so the app asks first.</p></article>
 </section>
 
 <section class="group" id="convert"><h2>Convert and OCR</h2>
 
 <article class="topic" id="create"><h3>Create a PDF from images or other files</h3>
 <div class="where">Where: <span class="tag">File › Create PDF</span><span class="tag">Tools panel › Create PDF</span><kbd>Ctrl+Alt+N</kbd></div>
-<p>Pick images or text files and they become a PDF. Word, Excel and PowerPoint files can be converted too if LibreOffice is installed on the computer.</p></article>
+<p>Pick images or text files and they become a PDF. Word, Excel and PowerPoint files are converted with the Microsoft Office on your computer, or with LibreOffice if you use that instead.</p></article>
 
 <article class="topic" id="export"><h3>Export pages as images or text</h3>
 <div class="where">Where: <span class="tag">File › Export PDF</span><span class="tag">Tools panel › Export PDF</span><kbd>Ctrl+Shift+E</kbd></div>
@@ -229,7 +233,7 @@
 <p>The installer is not code-signed yet, so SmartScreen shows a warning the first time. Choose <b>More info</b>, then <b>Run anyway</b>. You can compare the file with the published source and build logs on GitHub.</p></article>
 
 <article class="topic" id="default-app"><h3>Make it the default PDF app</h3>
-<p>In Windows, open <span class="path">Settings › Apps › Default apps</span>, search for <b>.pdf</b> and choose Simple PDF reader. The installer's last page has a shortcut to this setting.</p></article>
+<p>In Windows, open <span class="path">Settings › Apps › Default apps</span>, search for <b>.pdf</b> and choose Navo PDF Reader &amp; Editor. The installer's last page has a shortcut to this setting.</p></article>
 
 <article class="topic" id="data"><h3>Where settings and reading progress are kept</h3>
 <div class="where">Where: <span class="tag">Edit › Preferences › Advanced › Data folder</span></div>

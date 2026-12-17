@@ -17,12 +17,12 @@ def register_pdf():
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER,path) as key:
             winreg.SetValueEx(key,name,0,winreg.REG_SZ,value)
     prefix = r'Software\Classes\SimplePDFreader.Document'
-    set_value(prefix,'','PDF Document — Simple PDF reader')
+    set_value(prefix,'','PDF Document — Navo PDF Reader & Editor')
     set_value(prefix+r'\shell\open\command','',command)
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER,r'Software\Classes\.pdf\OpenWithProgids') as key:
         winreg.SetValueEx(key,'SimplePDFreader.Document',0,winreg.REG_NONE,b'')
     caps = r'Software\Simple PDF reader\Capabilities'
-    set_value(caps,'ApplicationName','Simple PDF reader')
+    set_value(caps,'ApplicationName','Navo PDF Reader & Editor')
     set_value(caps,'ApplicationDescription','Free local PDF reader and editor')
     set_value(caps+r'\FileAssociations','.pdf','SimplePDFreader.Document')
     set_value(r'Software\RegisteredApplications','Simple PDF reader',caps)

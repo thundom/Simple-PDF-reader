@@ -49,7 +49,7 @@ HELP_URL='https://thundom.github.io/Simple-PDF-reader/help.html'
 
 class DesktopFeatures(EditingFeatures,ThemeFeatures):
     def update_title(self):
-        title='Simple PDF reader — '+tr('你的私人 PDF 书库  ·  免费 / MIT')
+        title='Navo PDF Reader & Editor — '+tr('你的私人 PDF 书库  ·  免费 / MIT')
         if self.doc: title=self.doc.path.name+(' *' if self.doc.dirty else '')+' — '+title
         self.title(title)
 
@@ -112,7 +112,7 @@ class DesktopFeatures(EditingFeatures,ThemeFeatures):
         view.add_checkbutton(label=tr('夜间阅读（页面反色）'),variable=self.night_var,accelerator='Ctrl+Shift+N',command=lambda:self.guard(lambda:self.set_night(self.night_var.get())))
         self.bind('<Control-Shift-N>',lambda e:self.guard(self.toggle_night))
         for label,action,key,shortcut in [('放大',lambda:self.zoom(.15),'plus',''),('缩小',lambda:self.zoom(-.15),'minus',''),('实际大小',self.actual_size,'single','Ctrl+0'),('适应宽度',self.fit,'fit',''),('显示／隐藏页面导航',lambda:self.toggle_panel('left'),'sidebar',''),('显示／隐藏工具栏',lambda:self.toggle_panel('right'),'tools',''),('自定义快捷工具栏',self.settings,'settings',''),('主页',self.show_home,'home',''),('全屏',self.fullscreen,'fullscreen','F11')]: command(view,label,action,key,shortcut)
-        sign=menu('签名'); command(sign,'填写表单',self.fill_form,'form'); command(sign,'填写和签名',self.signature,'signature');command(sign,'删除页面签名',self.placed_signatures,'delete')
+        sign=menu('签名'); command(sign,'填写表单',self.fill_form,'form'); command(sign,'填写和签名',self.signature,'signature');command(sign,'删除页面签名',self.placed_signatures,'delete');sign.add_separator();command(sign,'数字证书签名',self.certificate_signature,'signature');command(sign,'查看数字签名',self.digital_signatures,'properties')
         tools=menu('工具')
         for label,action,key in [('组织页面',self.page_tools_menu,'organize'),('合并文件',self.merge,'merge'),('提取页面',self.extract,'extract'),('分割 PDF',self.split_pdf,'split'),('加密 PDF',self.encrypt,'lock'),('去掉加密',self.decrypt,'unlock'),('去掉水印',self.remove_watermark,'watermark'),('选择文字',self.select_text,'text'),('扫描和 OCR',self.ocr,'ocr'),('检查文档链接',self.check_links,'link'),('云端书库',self.cloud_window,'cloud'),('阅读进度同步文件夹…',self.choose_progress_folder,'cloud')]: command(tools,label,action,key)
         window=menu('窗口');command(window,'下一个标签页',lambda:self.cycle_tabs(1),'next','Ctrl+Tab');command(window,'上一个标签页',lambda:self.cycle_tabs(-1),'previous','Ctrl+Shift+Tab'); command(window,'最小化',self.iconify,'minus'); command(window,'全屏',self.fullscreen,'fullscreen','F11')
@@ -209,7 +209,7 @@ class DesktopFeatures(EditingFeatures,ThemeFeatures):
             frame._home_images.append(image)
             tk.Label(brand,image=image,bg=p['bg']).pack(side='left',padx=(0,13))
         words=tk.Frame(brand,bg=p['bg']);words.pack(side='left')
-        tk.Label(words,text='Simple PDF reader',font=('Segoe UI',10),bg=p['bg'],fg=p['muted']).pack(anchor='w')
+        tk.Label(words,text='Navo PDF Reader & Editor',font=('Segoe UI',10),bg=p['bg'],fg=p['muted']).pack(anchor='w')
         tk.Label(words,text=tr('主页'),font=('Segoe UI',25,'bold'),bg=p['bg'],fg=p['text']).pack(anchor='w')
         actions=tk.Frame(title,bg=p['bg']);actions.pack(side='right',anchor='center')
         if self.doc:ttk.Button(actions,text=tr('返回文档'),command=self.hide_home).pack(side='left',padx=(0,8))

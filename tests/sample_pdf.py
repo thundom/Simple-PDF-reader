@@ -63,7 +63,7 @@ def build(path):
     cjk = cjk_font()
     c = canvas.Canvas(path if hasattr(path, 'write') else str(path), pagesize=(595.28, 841.89))
     c.setTitle('Edit PDF sample (fictional)')
-    c.setAuthor('Simple PDF reader tests')
+    c.setAuthor('Navo PDF Reader & Editor tests')
     # Page 1: letter layout similar to a typical claims receipt.
     c.drawImage(ImageReader(logo()), 400, 735, width=150, height=49)
     right = 550
@@ -93,7 +93,7 @@ def build(path):
     c.drawString(60, 183, '请点击这段文字并直接修改内容。')
     c.setFont('Helvetica-Oblique', 7.5)
     c.setFillColorRGB(.45, .45, .45)
-    c.drawString(60, 60, 'Fictional sample document generated for testing Simple PDF reader. Not a real company or claim.')
+    c.drawString(60, 60, 'Fictional sample document generated for testing Navo PDF Reader & Editor. Not a real company or claim.')
     c.showPage()
     # Page 2: fonts, colours, vector shapes and a movable photo.
     c.setFillColorRGB(.13, .2, .36)
