@@ -11,6 +11,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
 nav a.link{color:var(--ink);font-size:15px}nav a.link[aria-current]{color:var(--accent);font-weight:600}
 .button{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:600;padding:11px 20px;border-radius:999px;border:1px solid var(--accent)}
 .button:hover{text-decoration:none;filter:brightness(1.07)}.button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.button .win{width:16px;height:16px;fill:currentColor;vertical-align:-2px;margin-right:9px}
 .button.small{padding:7px 14px;font-size:14px}
 h1{font-size:clamp(34px,5.2vw,56px);line-height:1.08;letter-spacing:-.02em;margin:0 0 18px}h1 span{color:var(--accent)}
 h2{font-size:clamp(26px,3.2vw,36px);line-height:1.2;letter-spacing:-.01em;margin:0 0 10px}
@@ -51,3 +52,4 @@ kbd{font:13px/1 ui-monospace,Consolas,monospace;background:var(--soft);border:1p
 .tip{font-size:14px;color:var(--muted)}
 [hidden]{display:none!important}
 @media (max-width:640px){nav a.link:not([aria-current]){display:none}nav a.link[href$='help.html']{display:inline}.brand{white-space:nowrap}.hero{padding-top:48px}section{padding:52px 0}table{font-size:14px}th,td{padding:10px 12px}}
+@media (max-width:480px){nav .wrap{gap:12px;padding:0 16px}.brand{white-space:normal;font-size:15px;line-height:1.2}.brand img{flex:none}nav .button{white-space:nowrap}}
