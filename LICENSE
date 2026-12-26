@@ -1,0 +1,56 @@
+﻿Navo PDF Reader & Editor 许可协议 / License Agreement
+
+版权所有 © 2026 thundom。保留所有权利。
+Copyright © 2026 thundom. All rights reserved.
+
+
+ENGLISH
+
+This agreement covers the Navo PDF Reader & Editor program (formerly Simple PDF reader) and its installers, from version 0.15.0 on (the "Software").
+
+You may:
+
+1. Download, install and use the Software free of charge on your own devices for personal, non-commercial use.
+2. Keep, print and share the documents you make with it. They are yours; this agreement claims no rights in them.
+3. Make backup copies of the installer for yourself.
+
+You may not, without written permission from the author:
+
+1. Use the Software for any commercial purpose, including use inside a company, institution or organization, and use to provide paid or for-profit services.
+2. Sell, rent, lend or sublicense the Software, distribute it for a fee, or bundle it with other products.
+3. Modify the Software, or decompile or reverse engineer it, except where the law allows this regardless of an agreement.
+4. Publish modified copies, or copies with the copyright notices removed.
+
+For a commercial license, contact the author at https://github.com/thundom/Simple-PDF-reader/issues
+
+Versions: This agreement applies to the version it comes with. Later versions may change features, prices and terms, and some features may become paid. You may keep using a version you already have under the terms it came with. Versions up to 0.14.1 were published under the MIT license and stay under it.
+
+Third-party components: The open-source components that come with the Software, and the AI programs and models it downloads when you ask for them, stay under their own licenses. The limits in this agreement do not apply to those components themselves. See THIRD_PARTY_NOTICES.md and the third-party-licenses folder.
+
+No warranty: The Software is provided "as is", without warranty of any kind, express or implied. As far as the law allows, the author is not liable for any damage arising from its use. Nothing here limits rights that consumer law gives you and that cannot be excluded.
+
+
+中文
+
+本协议适用于 Navo PDF Reader & Editor 程序（曾用名 Simple PDF reader）及其安装包，自 0.15.0 版起（以下称“本软件”）。
+
+允许：
+
+1. 个人在自己的设备上免费下载、安装和使用本软件，用于非商业用途。
+2. 保存、打印和分享你用它制作的文档。文档属于你，本协议不主张任何权利。
+3. 为自己备份安装包。
+
+未经作者书面许可，禁止：
+
+1. 任何商业用途，包括在公司、机构或组织内部使用，以及用于提供收费或营利性服务。
+2. 出售、出租、出借、再许可本软件，收费分发，或捆绑进其他产品。
+3. 修改、反编译或反向工程本软件，法律规定不受协议限制的情形除外。
+4. 发布修改过的版本，或去除版权信息的版本。
+
+如需商业授权，请在 https://github.com/thundom/Simple-PDF-reader/issues 联系作者。
+
+版本：本协议适用于随它一同发布的版本。以后的版本可能调整功能、价格和条款，部分功能可能改为收费。你已经取得的版本，可以继续按取得时的协议使用。0.14.1 及更早的版本以 MIT 许可证发布，仍按该许可证执行。
+
+第三方组件：本软件附带的开源组件，以及应你的要求下载的 AI 程序和模型，各自遵循其原有许可证。本协议的限制不适用于这些组件本身，详见 THIRD_PARTY_NOTICES.md 和 third-party-licenses 文件夹。
+
+免责声明：本软件按“现状”提供，不附带任何明示或默示的担保。在法律允许的范围内，作者不对使用本软件造成的损失负责。本协议不限制消费者保护法赋予你的、不能被排除的权利。
