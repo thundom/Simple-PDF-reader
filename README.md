@@ -2,7 +2,7 @@
 
 # Navo PDF Reader & Editor
 
-A Windows PDF reader and editor, free for personal use. It was called Simple PDF reader before version 0.14.0; settings, library and download links carry over. Version **0.15.0**. The interface speaks eleven languages: English, Simplified and Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese (Brazil), Italian and Russian.
+A free Windows PDF reader and editor. It was called Simple PDF reader before version 0.14.0; settings, library and download links carry over. Version **0.14.1**. English by default, with Simplified Chinese and Japanese interfaces.
 
 [Homepage](https://thundom.github.io/navopdf/) · [Help](https://thundom.github.io/navopdf/help.html) · [Downloads](https://github.com/thundom/navo-pdf-reader-editor/releases) · [Microsoft Store](https://apps.microsoft.com/detail/9PKHNWZ6BBQJ)
 
@@ -12,7 +12,7 @@ The Apple-inspired desktop appearance uses rounded surfaces, a compact segmented
 
 The redundant colored File button is removed from the ribbon; the native File menu remains available.
 
-View > Theme offers ten presets: **True red and white** (the default for new installs), **Coral Light**, **Cupertino Light**, **Sage Mist**, **Ocean Blue**, **Ivory Paper**, **Lavender Mist**, **Cupertino Dark**, **Midnight Blue** and **Graphite Dark**, plus **Custom colors**. Custom colors cover accent, toolbars and sidebars, collapse rails, the reading canvas, window background and content surfaces. Text and icon contrast adjust to the chosen colors. Existing theme preferences migrate to a light or dark preset; custom colors remain persistent.
+View > Theme offers nine presets: **Coral Light**, **Cupertino Light**, **Sage Mist**, **Ocean Blue**, **Ivory Paper**, **Lavender Mist**, **Cupertino Dark**, **Midnight Blue** and **Graphite Dark**, plus **Custom colors**. Coral Light keeps the default orange-red accent on neutral light surfaces. Custom colors cover accent, toolbars and sidebars, collapse rails, the reading canvas, window background and content surfaces. Text and icon contrast adjust to the chosen colors. Existing theme preferences migrate to a light or dark preset; custom colors remain persistent.
 
 The compact Home tab is 80 px wide. Every PDF tab uses a consistent 156 px width, with shortened long names and full-path tooltips. Toolbar groups have centered captions, compact controls and saved positions. Drag a group outside the dock to float it; closing its floating window returns it to the dock. Floating groups remain usable when the main ribbon is collapsed. View > Toolbars restores hidden groups, and View > Reset toolbar layout restores the standard arrangement. Collapsing the ribbon removes its whole reserved area.
 
@@ -30,7 +30,7 @@ Single-page and two-page layouts are independent of paged or continuous scrollin
 
 Home and each open PDF have separate top tabs. Each document keeps independent edits, undo history, zoom, layout and reading position. Reopening the same path focuses its existing tab. Close a tab with its × button or Ctrl+W, and switch with Ctrl+Tab or Ctrl+Shift+Tab. Closing or exiting checks unsaved documents. Preferences separately control reopening the last file at startup and restoring its reading position. Reading progress is stored locally.
 
-The navigation pane has Pages and Bookmarks tabs. Add, rename, remove and follow PDF bookmarks; saving preserves them. F11 enters toolbar-only fullscreen, hiding the menu, document tabs, sidebars and status bar. F5 presents the document like slides, with transitions, a pen, a laser pointer and automatic turning; Shift+F5 starts at the first page. Escape or F11 restores the regular workspace. A tab-switch control remains available in fullscreen. The native File, Edit and View menus remain available in the normal workspace.
+The navigation pane has Pages and Bookmarks tabs. Add, rename, remove and follow PDF bookmarks; saving preserves them. F11 enters toolbar-only fullscreen, hiding the menu, document tabs, sidebars and status bar. Escape or F11 restores the regular workspace. A tab-switch control remains available in fullscreen. The native File, Edit and View menus remain available in the normal workspace.
 
 ## Edit and organize
 
@@ -50,25 +50,27 @@ Print preview, page ranges, odd/even selection, sizing, orientation, multiple pa
 
 ## Conversion and OCR
 
-Export PDF writes Word, Excel, PowerPoint, RTF, CSV, web pages, plain text and images. Tables are recognized from ruling lines and from text alignment and arrive as real tables; headings, lists, columns and pictures are rebuilt where the page allows it. A PDF does not store its structure, so unusual layouts can need corrections afterwards. The export needs no Office installation.
-
-Pictures, text files and web pages convert to PDF locally. Word, Excel and PowerPoint files are converted with the Microsoft Office installed on the computer, or with LibreOffice when Office is absent. Batch processing runs conversions, compression, OCR, watermarks, page numbers, passwords, rotation and printing over many files or a folder, in background processes.
-
-OCR is built in: the open models of PP-OCRv6 run on the computer's own processor and read English, Chinese, Japanese and the languages written in Latin letters, including short table cells, vertical Japanese and slightly tilted scans. Korean and Russian use the recognition engine of Windows with its language packs. With automatic recognition enabled, an image-only page is recognized when visited, and the result is cached for selection, copying and highlighting. Pages with text use their existing text layer. Reading OCR stays in memory without marking the document edited; saving an unrotated, uncropped page includes the invisible OCR text layer. Rotated or cropped pages must be normalized first; scans tilted by more than five degrees need deskewing.
+Images and text can be converted locally to PDF. Word, Excel and PowerPoint files are converted with the Microsoft Office installed on the computer, or with LibreOffice when Office is absent. PDF export supports images and extracted text. OCR uses the local Windows recognition engine and installed language packs. With automatic recognition enabled, an image-only page is recognized when visited, and the result is cached for selection, copying and highlighting. Pages with text use their existing text layer. Reading OCR stays in memory without marking the document edited; saving an unrotated, uncropped page includes the invisible OCR text layer. English, Chinese and Japanese depend on the corresponding Windows OCR language packs. Rotated or cropped pages must be normalized first; tilted scans need deskewing.
 
 Sign > Sign with a certificate adds a certificate-based digital signature from a `.pfx` / `.p12` file, with an optional saved handwritten signature as its appearance; a self-signed certificate can be created in the dialog. Signing writes a new file and appends to the document, so earlier signatures stay valid. Sign > View digital signatures reports each signer, whether the document changed after signing, and whether Windows trusts the certificate. Saving changes to a signed document asks first, because it invalidates the signature. Hardware tokens, smart cards and trusted timestamps are not supported.
 
 This is a basic editor: existing paragraph reflow, remote signature requests and managed review services are not implemented. Handwritten signatures on their own are visual marks, not cryptographic certificates.
-
-## AI assistant (optional)
-
-Tools > AI assistant summarizes a document, explains a page and answers questions, naming the page each statement comes from. It runs on the computer: the app starts llama.cpp's `llama-server` on a random local port with a random key and talks only to that. Nothing is installed with the app; on request it downloads about 2.8 GB, a fixed version of Qwen3.5 4B (Apache 2.0) from Hugging Face and llama.cpp (MIT) from GitHub, and checks both by SHA-256. The menu in the panel removes them. Page numbers are checked against the passages the model was given, but its statements can still be wrong, most often with large tables.
 
 ## Install or use portable
 
 Use the EXE setup wizard to choose a destination and optional desktop shortcut, and select **Launch Navo PDF Reader & Editor** on completion. The completion page also offers a default PDF application option; Windows default-app settings handle the final user confirmation. A protected Windows default is not silently overridden.
 
 The portable EXE needs no installation and writes its `Data` directory beside the executable. Keep that directory to retain preferences, reading progress and saved signatures, and place the program in a writable folder. The first portable launch extracts bundled dependencies and can take a moment. Packages are not code-signed.
+
+## This repository
+
+This repository holds the releases and the issue tracker. The source code of the app is not published here. The "Source code" archives that GitHub attaches to each release contain only this page, the license and the notices.
+
+Something does not work, or an idea is missing? [Open an issue](https://github.com/thundom/navo-pdf-reader-editor/issues) and say which version you have (Help > About).
+
+## License
+
+The terms are in [LICENSE](https://github.com/thundom/navo-pdf-reader-editor/blob/main/LICENSE). Version 0.14.1 and earlier stay under the license they came with. Bundled components keep their own licenses; see `THIRD_PARTY_NOTICES.md` and the license files installed with the app. The brand icon and interface icons are original project artwork. No Adobe artwork is included.
 
 ## Cloud library (Google Drive)
 
@@ -91,15 +93,3 @@ The top-left Hide toolbar / Show toolbar control remains visible when the dock i
 Startup restoration now reopens the entire saved workspace and its active tab. Recent history deduplicates local paths across saved edits while keeping separate file copies independent.
 
 When Auto sync is enabled, closing linked books or exiting silently waits for smart synchronization. Failed synchronization keeps the reader open; unassociated local PDFs retain their normal unsaved-edit confirmation. Repeated cloud caches are grouped by their stable book identity in Recent files.
-
-## This repository
-
-This repository holds the releases and the issue tracker. The source code of the app is not published here. The "Source code" archives that GitHub attaches to each release contain only this page, the license and the notices.
-
-Something does not work, or an idea is missing? [Open an issue](https://github.com/thundom/navo-pdf-reader-editor/issues) and say which version you have (Help > About).
-
-## License
-
-**Free for personal use; commercial use needs a license.** The full terms are in [LICENSE](https://github.com/thundom/navo-pdf-reader-editor/blob/main/LICENSE). Commercial use includes use inside a company or organization. To ask for a commercial license, [open an issue](https://github.com/thundom/navo-pdf-reader-editor/issues). Version 0.14.1 and earlier were published under the MIT license and stay under it.
-
-Bundled components keep their own licenses; see `THIRD_PARTY_NOTICES.md` and the license files installed with the app. The brand icon and interface icons are original project artwork. No Adobe artwork is included.
