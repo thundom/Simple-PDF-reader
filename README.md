@@ -1,10 +1,10 @@
-<p align="center"><img src="https://thundom.github.io/pdf-reader-editor-navo/brand.svg" width="112" alt="Navo PDF Reader & Editor icon"></p>
+<p align="center"><img src="https://thundom.github.io/navopdf/brand.svg" width="112" alt="Navo PDF Reader & Editor icon"></p>
 
-# PDF Reader & Editor Navo
+# Navo PDF Reader & Editor
 
-Navo PDF Reader & Editor is a Windows PDF reader and editor, free for personal use. It was called Simple PDF reader before version 0.14.0; settings, library and download links carry over. Version **0.15.0**. The interface speaks eleven languages: English, Simplified and Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese (Brazil), Italian and Russian.
+A Windows PDF reader and editor, free for personal use. It was called Simple PDF reader before version 0.14.0; settings, library and download links carry over. Version **0.15.0**. The interface speaks eleven languages: English, Simplified and Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese (Brazil), Italian and Russian.
 
-[Homepage](https://thundom.github.io/pdf-reader-editor-navo/) · [Help](https://thundom.github.io/pdf-reader-editor-navo/help.html) · [Downloads](https://github.com/thundom/pdf-reader-editor-navo/releases) · [Microsoft Store](https://apps.microsoft.com/detail/9PKHNWZ6BBQJ)
+[Homepage](https://thundom.github.io/navopdf/) · [Help](https://thundom.github.io/navopdf/help.html) · [Downloads](https://github.com/thundom/navo-pdf-reader-editor/releases) · [Microsoft Store](https://apps.microsoft.com/detail/9PKHNWZ6BBQJ)
 
 ## Appearance
 
@@ -72,7 +72,7 @@ The portable EXE needs no installation and writes its `Data` directory beside th
 
 ## Cloud library (Google Drive)
 
-The optional Cloud library signs in to Google Drive in your browser and keeps your books in a named private app-data folder. It is off until you sign in, and the app can see only that folder, nothing else in your Drive; see the [privacy policy](https://thundom.github.io/pdf-reader-editor-navo/privacy.html). The default folder name is `simple PDF library`. Account status and Sign in / Sign out are grouped beside the provider icon. Save a folder name in the compact folder row. These backups use private app storage and remain hidden from the normal Drive file list.
+The optional Cloud library signs in to Google Drive in your browser and keeps your books in a named private app-data folder. It is off until you sign in, and the app can see only that folder, nothing else in your Drive; see the [privacy policy](https://thundom.github.io/navopdf/privacy.html). The default folder name is `simple PDF library`. Account status and Sign in / Sign out are grouped beside the provider icon. Save a folder name in the compact folder row. These backups use private app storage and remain hidden from the normal Drive file list.
 
 **Smart sync** detects what changed. It uploads the PDF for a first sync or changes to document content, updates reading progress and bookmarks alone when only that information changed, and skips uploading unchanged books. **Sync PDF file** explicitly saves current edits and backs up the PDF, bookmarks and reading progress. **Sync progress & bookmarks** updates the separate reading-state information while leaving the cloud PDF content unchanged; a full PDF must have been synchronized first.
 
@@ -94,12 +94,12 @@ When Auto sync is enabled, closing linked books or exiting silently waits for sm
 
 ## This repository
 
-This repository holds the homepage, the releases and the issue tracker. The source code of the app is not published here. The "Source code" archives that GitHub attaches to each release contain the homepage files only.
+This repository holds the releases and the issue tracker. The source code of the app is not published here. The "Source code" archives that GitHub attaches to each release contain only this page, the license and the notices.
 
-Something does not work, or an idea is missing? [Open an issue](https://github.com/thundom/pdf-reader-editor-navo/issues) and say which version you have (Help > About).
+Something does not work, or an idea is missing? [Open an issue](https://github.com/thundom/navo-pdf-reader-editor/issues) and say which version you have (Help > About).
 
 ## License
 
-**Free for personal use; commercial use needs a license.** The full terms are in [LICENSE](https://github.com/thundom/pdf-reader-editor-navo/blob/main/LICENSE). Commercial use includes use inside a company or organization. To ask for a commercial license, [open an issue](https://github.com/thundom/pdf-reader-editor-navo/issues). Version 0.14.1 and earlier were published under the MIT license and stay under it.
+**Free for personal use; commercial use needs a license.** The full terms are in [LICENSE](https://github.com/thundom/navo-pdf-reader-editor/blob/main/LICENSE). Commercial use includes use inside a company or organization. To ask for a commercial license, [open an issue](https://github.com/thundom/navo-pdf-reader-editor/issues). Version 0.14.1 and earlier were published under the MIT license and stay under it.
 
 Bundled components keep their own licenses; see `THIRD_PARTY_NOTICES.md` and the license files installed with the app. The brand icon and interface icons are original project artwork. No Adobe artwork is included.
